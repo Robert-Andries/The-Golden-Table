@@ -32,10 +32,18 @@ internal sealed class DishUpdatedNameIntegrationEventHandler(
             throw new GoldenTableException(nameof(DishUpdatedNameIntegrationEventHandler), DishErrors.NotFound);
         }
 
-        Result result = dish.UpdateName(new Name(integrationEvent.NewName), dateTimeProvider.UtcNow);
+        // An unchanged name counts as applied, so a retried event is a no-op
+        Result result = dish.SyncName(new Name(integrationEvent.NewName), integrationEvent.OccurredOnUtc,
+            dateTimeProvider.UtcNow);
 
-        // SameName means the copy is already up to date (e.g. a retried event)
-        if (result.IsFailure && result.Error != DishErrors.SameName)
+        if (result.IsFailure && result.Error == DishErrors.StaleChange)
+        {
+            // Delivered late (e.g. a retry): a newer change is already applied, so this one is dropped
+            DishLogs.StaleChangeIgnored(logger, integrationEvent.DishId, integrationEvent.Id);
+            return;
+        }
+
+        if (result.IsFailure)
         {
             DishLogs.UpdateCopyError(logger, integrationEvent.DishId, result.Error);
             throw new GoldenTableException(nameof(DishUpdatedNameIntegrationEventHandler), result.Error);

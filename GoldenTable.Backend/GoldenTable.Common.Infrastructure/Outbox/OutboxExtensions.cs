@@ -19,7 +19,7 @@ public static class OutboxExtensions
                                       ?? throw new InvalidOperationException(
                                           $"Missing outbox configuration section '{section.Path}'.");
 
-        if (outboxOptions.IntervalInSeconds <= 0 || outboxOptions.BatchSize <= 0)
+        if (outboxOptions.IntervalInSeconds <= 0 || outboxOptions.BatchSize <= 0 || outboxOptions.MaxAttempts <= 0)
         {
             throw new InvalidOperationException($"Invalid outbox configuration in '{section.Path}'.");
         }

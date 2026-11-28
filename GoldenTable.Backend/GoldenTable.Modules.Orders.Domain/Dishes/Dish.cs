@@ -29,6 +29,15 @@ public sealed class Dish : Entity
     /// <summary>The sizes of a dish (e.g. small, medium, large)</summary>
     public IReadOnlyCollection<DishSize> Sizes => _sizes.AsReadOnly();
 
+    /// <summary>When the Catalog made the name change this copy last applied</summary>
+    public DateTime? NameChangedOnUtc { get; private set; }
+
+    /// <summary>When the Catalog made the price change this copy last applied</summary>
+    public DateTime? PriceChangedOnUtc { get; private set; }
+
+    /// <summary>When the Catalog made the sizes change this copy last applied</summary>
+    public DateTime? SizesChangedOnUtc { get; private set; }
+
     /// <summary>
     ///     Factory method to create a dish
     /// </summary>
@@ -129,6 +138,80 @@ public sealed class Dish : Entity
         _sizes.AddRange(sizes);
         ModifiedOnUtc = nowUtc;
         Raise(new DishUpdatedSizesDomainEvent(Id, _sizes.ToList()));
+        return Result.Success();
+    }
+
+    /// <summary>
+    ///     Applies a name change made in the Catalog, unless a newer one was already applied
+    /// </summary>
+    /// <param name="name">The new name</param>
+    /// <param name="changedOnUtc">When the Catalog changed the name</param>
+    /// <param name="nowUtc">When the change is applied to this copy</param>
+    /// <returns><see cref="DishErrors.StaleChange" /> when a newer change was already applied</returns>
+    public Result SyncName(Name name, DateTime changedOnUtc, DateTime nowUtc)
+    {
+        if (changedOnUtc < NameChangedOnUtc)
+        {
+            return DishErrors.StaleChange;
+        }
+
+        Result result = UpdateName(name, nowUtc);
+        if (result.IsFailure && result.Error != DishErrors.SameName)
+        {
+            return result;
+        }
+
+        // Recorded even when the name didn't change, so an older change can't overwrite it later
+        NameChangedOnUtc = changedOnUtc;
+        return Result.Success();
+    }
+
+    /// <summary>
+    ///     Applies a price change made in the Catalog, unless a newer one was already applied
+    /// </summary>
+    /// <param name="newPrice">The new price</param>
+    /// <param name="changedOnUtc">When the Catalog changed the price</param>
+    /// <param name="nowUtc">When the change is applied to this copy</param>
+    /// <returns><see cref="DishErrors.StaleChange" /> when a newer change was already applied</returns>
+    public Result SyncBasePrice(Money newPrice, DateTime changedOnUtc, DateTime nowUtc)
+    {
+        if (changedOnUtc < PriceChangedOnUtc)
+        {
+            return DishErrors.StaleChange;
+        }
+
+        Result result = UpdateBasePrice(newPrice, nowUtc);
+        if (result.IsFailure && result.Error != DishErrors.SamePrice)
+        {
+            return result;
+        }
+
+        // Recorded even when the price didn't change, so an older change can't overwrite it later
+        PriceChangedOnUtc = changedOnUtc;
+        return Result.Success();
+    }
+
+    /// <summary>
+    ///     Applies a sizes change made in the Catalog, unless a newer one was already applied
+    /// </summary>
+    /// <param name="sizes">The new sizes</param>
+    /// <param name="changedOnUtc">When the Catalog changed the sizes</param>
+    /// <param name="nowUtc">When the change is applied to this copy</param>
+    /// <returns><see cref="DishErrors.StaleChange" /> when a newer change was already applied</returns>
+    public Result SyncSizes(IReadOnlyList<DishSize> sizes, DateTime changedOnUtc, DateTime nowUtc)
+    {
+        if (changedOnUtc < SizesChangedOnUtc)
+        {
+            return DishErrors.StaleChange;
+        }
+
+        Result result = UpdateSizes(sizes, nowUtc);
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        SizesChangedOnUtc = changedOnUtc;
         return Result.Success();
     }
 }

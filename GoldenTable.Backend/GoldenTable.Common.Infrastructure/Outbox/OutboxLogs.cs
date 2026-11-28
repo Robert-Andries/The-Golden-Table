@@ -16,4 +16,8 @@ internal static partial class OutboxLogs
     [LoggerMessage(LogLevel.Error, "{module} - Exception while handling outbox message {messageId} with {handler}")]
     internal static partial void HandlerError(ILogger logger, string module, Guid messageId, string handler,
         Exception exception);
+
+    [LoggerMessage(LogLevel.Error,
+        "{module} - Giving up on outbox message {messageId} after {attempts} failed attempts")]
+    internal static partial void GaveUp(ILogger logger, string module, Guid messageId, int attempts);
 }

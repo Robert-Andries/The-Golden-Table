@@ -33,6 +33,9 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
 
     protected Faker Faker { get; } = new();
 
+    /// <summary>Makes the dish handlers' dependencies fail for chosen dishes</summary>
+    protected FaultInjection Faults => Factory.Services.GetRequiredService<FaultInjection>();
+
     /// <summary>
     ///     Used to seed and inspect the database. Read with AsNoTracking so assertions see what was saved,
     ///     not an instance this context already tracks.
@@ -139,7 +142,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
     }
 
     /// <summary>
-    ///     Waits until the inbox job has processed the message, successfully or not
+    ///     Waits until the inbox job is done with the message: processed, or failed on its last allowed attempt
     /// </summary>
     protected async Task<InboxMessage> WaitForProcessedInboxMessageAsync(Guid messageId)
     {
@@ -148,7 +151,7 @@ public abstract class BaseIntegrationTest : IAsyncLifetime
         {
             message = await Context.Set<InboxMessage>()
                 .AsNoTracking()
-                .FirstOrDefaultAsync(m => m.Id == messageId && m.ProcessedOnUtc != null);
+                .FirstOrDefaultAsync(m => m.Id == messageId && (m.ProcessedOnUtc != null || m.FailedOnUtc != null));
             return message is not null;
         }, $"the inbox message '{messageId}' to be processed");
 
