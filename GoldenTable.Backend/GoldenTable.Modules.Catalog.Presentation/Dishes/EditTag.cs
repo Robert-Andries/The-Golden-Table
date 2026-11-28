@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Presentation.Endpoints;
 using GoldenTable.Common.Presentation.Results;
@@ -26,8 +27,9 @@ internal sealed class EditTag : IEndpoint
             .WithTags(Tags.Dish);
     }
 
-    internal sealed class Request
+    public sealed class Request
     {
+        [Required] 
         public string Value { get; set; } = string.Empty;
     }
 }

@@ -26,6 +26,8 @@ public static class CatalogModule
     {
         services.AddEndpoints(AssemblyReference.Assembly);
 
+        services.AddCatalogRequestValidation();
+
         services.AddDomainEventHandlers(Application.AssemblyReference.Assembly);
 
         services.AddIntegrationEventHandlers(AssemblyReference.Assembly);

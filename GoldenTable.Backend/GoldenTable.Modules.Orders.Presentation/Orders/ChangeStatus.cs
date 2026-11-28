@@ -36,7 +36,6 @@ internal sealed class ChangeStatus : IEndpoint
     {
         public Guid OrderId { get; init; }
         public OrderStatus NewOrderStatus { get; init; }
-        /// <summary>The version of the order the client read; a stale one is answered with 409 Conflict</summary>
         public int ExpectedVersion { get; init; }
     }
 }

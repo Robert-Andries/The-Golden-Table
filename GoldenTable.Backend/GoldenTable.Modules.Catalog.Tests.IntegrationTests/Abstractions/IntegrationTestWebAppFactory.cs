@@ -1,6 +1,9 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redis;
 
@@ -42,5 +45,10 @@ public class IntegrationTestWebAppFactory : WebApplicationFactory<Program>, IAsy
         // Few attempts, so the tests that wait for a message to fail for good stay short
         Environment.SetEnvironmentVariable("Catalog:Outbox:MaxAttempts", MaxAttempts.ToString(CultureInfo.InvariantCulture));
         Environment.SetEnvironmentVariable("Catalog:Inbox:MaxAttempts", MaxAttempts.ToString(CultureInfo.InvariantCulture));
+
+        // Lets tests call the endpoints over HTTP without a Keycloak token
+        builder.ConfigureTestServices(services =>
+            services.AddAuthentication(TestAuthHandler.SchemeName)
+                .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, null));
     }
 }

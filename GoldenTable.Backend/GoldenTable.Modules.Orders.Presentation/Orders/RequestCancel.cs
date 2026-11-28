@@ -31,7 +31,6 @@ internal sealed class RequestCancel : IEndpoint
 
     internal sealed class Request
     {
-        /// <summary>The version of the order the client read; a stale one is answered with 409 Conflict</summary>
         public int ExpectedVersion { get; init; }
     }
 }

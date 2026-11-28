@@ -29,6 +29,7 @@ internal sealed class GetByTags : IEndpoint
 
     internal sealed class Request
     {
-        [FromQuery] public Guid[] TagIds { get; set; } = [];
+        [FromQuery] 
+        public Guid[] TagIds { get; set; } = [];
     }
 }
