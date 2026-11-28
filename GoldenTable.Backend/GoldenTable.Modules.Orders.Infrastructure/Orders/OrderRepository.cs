@@ -12,6 +12,8 @@ internal sealed class OrderRepository(OrdersDbContext context) : IOrderRepositor
         await context.Orders.AddAsync(order, cancellationToken);
     }
 
+    // Tracked on purpose: the caller changes the order and saves, and EF writes only the changed columns,
+    // guarded by the version it loaded
     public Task<Order?> GetAsync(Guid orderId, CancellationToken cancellationToken = default)
     {
         return context.Orders.FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
@@ -32,12 +34,6 @@ internal sealed class OrderRepository(OrdersDbContext context) : IOrderRepositor
             .Where(o => o.CustomerId == customerId)
             .OrderByDescending(o => o.CreatedOnUtc)
             .ToListAsync(cancellationToken);
-    }
-
-    public Task UpdateAsync(Order order, CancellationToken cancellationToken = default)
-    {
-        context.Orders.Update(order);
-        return Task.CompletedTask;
     }
 
     public void Remove(Order order)

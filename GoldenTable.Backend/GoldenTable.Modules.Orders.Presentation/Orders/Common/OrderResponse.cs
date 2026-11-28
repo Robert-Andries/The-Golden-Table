@@ -16,7 +16,8 @@ internal sealed record OrderResponse(
     IReadOnlyCollection<OrderItemResponse> Items,
     AddressResponse Address,
     DateTime CreatedOnUtc,
-    DateTime ModifiedOnUtc)
+    DateTime ModifiedOnUtc,
+    int Version)
 {
     internal static OrderResponse FromOrder(Order order)
     {
@@ -31,7 +32,8 @@ internal sealed record OrderResponse(
             new AddressResponse(order.Address.County, order.Address.City, order.Address.Street,
                 order.Address.StreetNumber, order.Address.ZipCode),
             order.CreatedOnUtc,
-            order.ModifiedOnUtc);
+            order.ModifiedOnUtc,
+            order.Version);
     }
 
     internal static IReadOnlyCollection<OrderResponse> FromOrders(IEnumerable<Order> orders)

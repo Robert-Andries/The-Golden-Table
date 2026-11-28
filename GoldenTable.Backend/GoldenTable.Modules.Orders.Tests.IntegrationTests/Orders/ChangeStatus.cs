@@ -23,7 +23,7 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
         Order order = await PutOrderInDbAsync(Guid.NewGuid(), from);
 
         // Act
-        Result result = await SendAsync(new ChangeStatusCommand(order.Id, to));
+        Result result = await SendAsync(new ChangeStatusCommand(order.Id, to, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -46,7 +46,7 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
         Order order = await PutOrderInDbAsync(Guid.NewGuid(), from);
 
         // Act
-        Result result = await SendAsync(new ChangeStatusCommand(order.Id, to));
+        Result result = await SendAsync(new ChangeStatusCommand(order.Id, to, order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidStatus);
@@ -60,7 +60,7 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
         Order order = await PutOrderInDbAsync(Guid.NewGuid(), OrderStatus.Confirmed);
 
         // Act
-        Result result = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed));
+        Result result = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -75,9 +75,9 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
 
         // Act
         // Every step after the first starts from the order cached by the previous step
-        Result confirmed = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed));
-        Result preparing = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Preparing));
-        Result sent = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Sent));
+        Result confirmed = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed, order.Version));
+        Result preparing = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Preparing, order.Version + 1));
+        Result sent = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Sent, order.Version + 2));
 
         // Assert
         confirmed.IsSuccess.Should().BeTrue();
@@ -95,8 +95,8 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
         Order second = await PutOrderInDbAsync(Guid.NewGuid());
 
         // Act
-        Result firstResult = await SendAsync(new ChangeStatusCommand(first.Id, OrderStatus.Confirmed));
-        Result secondResult = await SendAsync(new ChangeStatusCommand(second.Id, OrderStatus.Rejected));
+        Result firstResult = await SendAsync(new ChangeStatusCommand(first.Id, OrderStatus.Confirmed, first.Version));
+        Result secondResult = await SendAsync(new ChangeStatusCommand(second.Id, OrderStatus.Rejected, second.Version));
 
         // Assert
         firstResult.IsSuccess.Should().BeTrue();
@@ -110,7 +110,7 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
         Order order = await PutOrderInDbAsync(Guid.NewGuid());
 
         // Act
-        Result result = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed));
+        Result result = await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -121,7 +121,7 @@ public sealed class ChangeStatus(IntegrationTestWebAppFactory factory) : BaseInt
     public async Task Should_ReturnNotFound_WhenOrderDoesNotExist()
     {
         // Act
-        Result result = await SendAsync(new ChangeStatusCommand(Guid.NewGuid(), OrderStatus.Confirmed));
+        Result result = await SendAsync(new ChangeStatusCommand(Guid.NewGuid(), OrderStatus.Confirmed, 0));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);

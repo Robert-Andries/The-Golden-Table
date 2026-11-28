@@ -21,7 +21,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Address newAddress = NewAddress();
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, newAddress));
+        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, newAddress, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -36,10 +36,10 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId);
         Address lastAddress = NewAddress();
         // The first change caches the order, so the second one starts from the cached copy
-        Result first = await SendAsync(new UpdateAddressCommand(customerId, order.Id, NewAddress()));
+        Result first = await SendAsync(new UpdateAddressCommand(customerId, order.Id, NewAddress(), order.Version));
 
         // Act
-        Result second = await SendAsync(new UpdateAddressCommand(customerId, order.Id, lastAddress));
+        Result second = await SendAsync(new UpdateAddressCommand(customerId, order.Id, lastAddress, order.Version + 1));
 
         // Assert
         first.IsSuccess.Should().BeTrue();
@@ -55,7 +55,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, NewAddress()));
+        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, NewAddress(), order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -66,7 +66,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
     public async Task Should_ReturnNotFound_WhenOrderDoesNotExist()
     {
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(Guid.NewGuid(), Guid.NewGuid(), NewAddress()));
+        Result result = await SendAsync(new UpdateAddressCommand(Guid.NewGuid(), Guid.NewGuid(), NewAddress(), 0));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
@@ -79,7 +79,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(Guid.NewGuid());
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(Guid.NewGuid(), order.Id, NewAddress()));
+        Result result = await SendAsync(new UpdateAddressCommand(Guid.NewGuid(), order.Id, NewAddress(), order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
@@ -97,7 +97,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId, status);
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, NewAddress()));
+        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, NewAddress(), order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.CannotUpdateAddress);
@@ -112,7 +112,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, order.Address with { }));
+        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, order.Address with { }, order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.SameAddress);
@@ -126,7 +126,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, null!));
+        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, null!, order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidAddress);
@@ -142,7 +142,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
         Address blankStreet = NewAddress() with { Street = " " };
 
         // Act
-        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, blankStreet));
+        Result result = await SendAsync(new UpdateAddressCommand(customerId, order.Id, blankStreet, order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidAddress);

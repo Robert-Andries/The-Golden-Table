@@ -17,6 +17,8 @@ type props = {
 /** Mount it only while open, so every opening starts from the order's current address. */
 export default function UpdateAddressModal({ order, onClose, onSaved }: props): ReactNode {
   const [errors, setErrors] = useState<string[]>([]);
+  // The version the form was opened on: a background refetch must not make stale edits look current
+  const [expectedVersion] = useState(order.version);
   const updateAddress = useUpdateAddress();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -30,7 +32,7 @@ export default function UpdateAddressModal({ order, onClose, onSaved }: props): 
     if (validationErrors.length > 0) return;
 
     updateAddress.mutate(
-      { orderId: order.id, address },
+      { orderId: order.id, address, expectedVersion },
       {
         onSuccess: () => {
           onSaved("The delivery address was updated.");

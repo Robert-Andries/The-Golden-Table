@@ -34,8 +34,10 @@ public sealed class ModifyItems : OrderBaseTest
             return options.Excluding(o => o.Items)
                 .Excluding(o => o.TotalPrice)
                 .Excluding(o => o.ModifiedOnUtc)
+                .Excluding(o => o.Version)
                 .Excluding(o => o.DomainEvents);
         });
+        sut.Version.Should().Be(original.Version + 1);
         sut.Items.Should().BeEquivalentTo(newItems);
         sut.TotalPrice.Should().Be(newTotalPrice);
         sut.ModifiedOnUtc.Should().Be(SometimeUtc);

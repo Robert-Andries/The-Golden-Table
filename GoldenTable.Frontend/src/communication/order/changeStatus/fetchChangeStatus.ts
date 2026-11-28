@@ -6,13 +6,19 @@ import FetchError from "../../common/fetchError.ts";
 type requestBody = {
   orderId: string;
   newOrderStatus: OrderStatus;
+  expectedVersion: number;
 };
 
-export default async function fetchChangeStatus(orderId: string, status: OrderStatus): Promise<void> {
+export default async function fetchChangeStatus(
+  orderId: string,
+  status: OrderStatus,
+  expectedVersion: number,
+): Promise<void> {
   const url = baseUrl + "/orders/change-status";
   const requestBody: requestBody = {
     orderId: orderId,
-    newOrderStatus: status
+    newOrderStatus: status,
+    expectedVersion: expectedVersion
   };
   
   const response = await apiFetch(url, {

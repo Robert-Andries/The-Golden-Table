@@ -44,7 +44,7 @@ function DisplayAdminOrder({ order, dishes }: props): ReactNode {
   function applyStatus(status: OrderStatus) {
     setErrors([]);
     changeStatus.mutate(
-      { orderId: order.id, status },
+      { orderId: order.id, status, expectedVersion: order.version },
       {
         onSuccess: () => notify(`The order is now ${status.toLowerCase()}.`),
         onError: (error) => setErrors([errorMessage(error)]),

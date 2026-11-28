@@ -1,4 +1,5 @@
 ﻿using GoldenTable.Common.Application.Clock;
+using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Application.Messaging;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Domain.Money;
@@ -36,6 +37,12 @@ internal sealed class ModifyItemsCommandHandler (
         if (order is null || order.CustomerId != request.CustomerId)
         {
             return Result.Failure(OrderErrors.NotFound);
+        }
+
+        // The client acted on the version it read; if the order changed since, its request is based on stale data
+        if (order.Version != request.ExpectedVersion)
+        {
+            return Result.Failure(OrderErrors.ConcurrencyConflict);
         }
         
         Money? totalPrice = null;
@@ -100,8 +107,16 @@ internal sealed class ModifyItemsCommandHandler (
             return Result.Failure(modifyItemsResult.Error);
         }
         
-        await orderRepository.UpdateAsync(order, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyException)
+        {
+            // Someone else saved the order between loading it above and saving it here
+            return Result.Failure(OrderErrors.ConcurrencyConflict);
+        }
+
         await orderCacheService.UpdateAsync(order, cancellationToken);
 
         return Result.Success();

@@ -23,7 +23,8 @@ internal sealed class ModifyItems : IEndpoint
                 Result result = await sender.Send(new ModifyItemsCommand(
                     user.GetUserId(),
                     request.OrderId,
-                    OrderItemRequest.ToCommandItems(request.Items)));
+                    OrderItemRequest.ToCommandItems(request.Items),
+                    request.ExpectedVersion));
 
                 return result.Match(Results.NoContent, ApiResults.Problem);
             })
@@ -35,5 +36,7 @@ internal sealed class ModifyItems : IEndpoint
     {
         public Guid OrderId { get; init; }
         public IReadOnlyCollection<OrderItemRequest>? Items { get; init; }
+        /// <summary>The version of the order the client read; a stale one is answered with 409 Conflict</summary>
+        public int ExpectedVersion { get; init; }
     }
 }

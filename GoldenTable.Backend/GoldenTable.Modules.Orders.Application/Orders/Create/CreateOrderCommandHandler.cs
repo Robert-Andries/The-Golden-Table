@@ -70,7 +70,6 @@ internal sealed class CreateOrderCommandHandler(
             }
             else
             {
-                // Money is immutable: Add returns the new total
                 Result<Money> totalResult = priceAmount.Add(currentDishPriceResult.Value);
                 if (totalResult.IsFailure)
                 {

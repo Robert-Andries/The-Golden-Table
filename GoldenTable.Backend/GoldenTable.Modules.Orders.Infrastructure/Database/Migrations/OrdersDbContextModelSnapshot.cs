@@ -169,6 +169,10 @@ namespace GoldenTable.Modules.Orders.Infrastructure.Database.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Address", "GoldenTable.Modules.Orders.Domain.Orders.Order.Address#Address", b1 =>
                         {
                             b1.IsRequired();

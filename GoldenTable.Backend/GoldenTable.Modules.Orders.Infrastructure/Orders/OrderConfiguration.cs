@@ -14,6 +14,11 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         // Customers list their own orders, so this is the common lookup
         builder.HasIndex(o => o.CustomerId);
 
+        // The save only goes through if the row still has the version that was loaded:
+        // UPDATE ... WHERE "Id" = @id AND "Version" = @loadedVersion
+        builder.Property(o => o.Version)
+            .IsConcurrencyToken();
+
         builder.Property(o => o.Status)
             .IsRequired()
             .HasConversion<string>()

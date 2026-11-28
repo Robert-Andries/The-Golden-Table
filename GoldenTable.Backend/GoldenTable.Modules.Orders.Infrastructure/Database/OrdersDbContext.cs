@@ -1,3 +1,4 @@
+using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Infrastructure.Inbox;
 using GoldenTable.Common.Infrastructure.Outbox;
 using GoldenTable.Modules.Orders.Application.Abstractions.Data;
@@ -28,5 +29,19 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options)
         modelBuilder.ApplyConfiguration(new DishConfiguration());
         modelBuilder.Entity<Order>().Ignore(o => o.DomainEvents);
         modelBuilder.Entity<Dish>().Ignore(d => d.DomainEvents);
+    }
+
+    public override async Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyException("The data was changed by someone else since it was loaded.", exception);
+        }
     }
 }
