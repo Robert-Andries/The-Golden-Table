@@ -25,4 +25,6 @@ export type order = {
   address: address;
   createdOnUtc: string;
   modifiedOnUtc: string;
+  /** Grows with every change; sent back as expectedVersion so a change made from stale data is rejected. */
+  version: number;
 };

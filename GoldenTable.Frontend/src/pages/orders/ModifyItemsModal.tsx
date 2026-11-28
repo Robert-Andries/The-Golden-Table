@@ -19,6 +19,8 @@ type props = {
 /** Mount it only while open, so every opening starts from the order's current items. */
 export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: props): ReactNode {
   const [items, setItems] = useState<orderItem[]>(order.items);
+  // The version the form was opened on: a background refetch must not make stale edits look current
+  const [expectedVersion] = useState(order.version);
   const [errors, setErrors] = useState<string[]>([]);
   const modifyItems = useModifyItems();
 
@@ -29,7 +31,7 @@ export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: pr
     if (validationErrors.length > 0) return;
 
     modifyItems.mutate(
-      { orderId: order.id, items },
+      { orderId: order.id, items, expectedVersion },
       {
         onSuccess: () => {
           onSaved("The order items were updated.");

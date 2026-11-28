@@ -23,7 +23,8 @@ internal sealed class UpdateAddress : IEndpoint
                 Result result = await sender.Send(new UpdateAddressCommand(
                     user.GetUserId(),
                     request.OrderId,
-                    AddressRequest.ToAddress(request.Address)!));
+                    AddressRequest.ToAddress(request.Address)!,
+                    request.ExpectedVersion));
 
                 return result.Match(Results.NoContent, ApiResults.Problem);
             })
@@ -35,5 +36,7 @@ internal sealed class UpdateAddress : IEndpoint
     {
         public Guid OrderId { get; init; }
         public AddressRequest? Address { get; init; }
+        /// <summary>The version of the order the client read; a stale one is answered with 409 Conflict</summary>
+        public int ExpectedVersion { get; init; }
     }
 }

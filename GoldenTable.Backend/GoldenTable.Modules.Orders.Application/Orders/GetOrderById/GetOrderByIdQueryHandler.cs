@@ -19,7 +19,6 @@ internal sealed class GetOrderByIdQueryHandler(
         Order? order = await orderCacheService.GetAsync(request.OrderId, cancellationToken) ??
                        await orderRepository.GetAsync(request.OrderId, cancellationToken);
 
-        // Someone else's order is reported as missing so its existence isn't revealed
         if (order is null || request.CustomerId is { } customerId && order.CustomerId != customerId)
         {
             OrderLogs.OrderNotFound(logger, request.OrderId);

@@ -72,7 +72,7 @@ public sealed class GetOrderById(IntegrationTestWebAppFactory factory) : BaseInt
         var customerId = Guid.NewGuid();
         Order order = await PutOrderInDbAsync(customerId);
         // Updating an order also stores it in the cache
-        Result cancelResult = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result cancelResult = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Act
         Result<Order> result = await SendAsync(new GetOrderByIdQuery(order.Id, customerId));
@@ -89,7 +89,7 @@ public sealed class GetOrderById(IntegrationTestWebAppFactory factory) : BaseInt
         // Arrange
         var customerId = Guid.NewGuid();
         Order order = await PutOrderInDbAsync(customerId);
-        await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Act
         Result<Order> result = await SendAsync(new GetOrderByIdQuery(order.Id, Guid.NewGuid()));

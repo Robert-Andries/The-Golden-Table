@@ -34,7 +34,7 @@ function DisplayMyOrder({ order, dishes }: props): ReactNode {
 
   function handleRequestCancel() {
     setErrors([]);
-    requestCancel.mutate(order.id, {
+    requestCancel.mutate({ orderId: order.id, expectedVersion: order.version }, {
       onSuccess: () => notify("Your cancellation request was sent."),
       onError: (error) => setErrors([errorMessage(error)]),
     });

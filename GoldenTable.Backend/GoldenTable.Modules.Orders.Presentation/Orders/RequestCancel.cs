@@ -18,13 +18,20 @@ internal sealed class RequestCancel : IEndpoint
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapPost("orders/request-cancel/{orderId:guid}",
-                async ([FromRoute] Guid orderId, ClaimsPrincipal user, ISender sender) =>
+                async ([FromRoute] Guid orderId, [FromBody] Request request, ClaimsPrincipal user, ISender sender) =>
                 {
-                    Result result = await sender.Send(new RequestCancelCommand(user.GetUserId(), orderId));
+                    Result result = await sender.Send(
+                        new RequestCancelCommand(user.GetUserId(), orderId, request.ExpectedVersion));
 
                     return result.Match(Results.NoContent, ApiResults.Problem);
                 })
             .RequirePermission(Permissions.RequestCancel)
             .WithTags(Tags.Order);
+    }
+
+    internal sealed class Request
+    {
+        /// <summary>The version of the order the client read; a stale one is answered with 409 Conflict</summary>
+        public int ExpectedVersion { get; init; }
     }
 }
