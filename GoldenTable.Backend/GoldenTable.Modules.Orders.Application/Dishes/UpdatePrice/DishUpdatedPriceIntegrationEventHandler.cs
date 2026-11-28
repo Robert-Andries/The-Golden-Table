@@ -41,10 +41,18 @@ internal sealed class DishUpdatedPriceIntegrationEventHandler(
             throw new GoldenTableException(nameof(DishUpdatedPriceIntegrationEventHandler), priceResult.Error);
         }
 
-        Result result = dish.UpdateBasePrice(priceResult.Value, dateTimeProvider.UtcNow);
+        // An unchanged price counts as applied, so a retried event is a no-op
+        Result result = dish.SyncBasePrice(priceResult.Value, integrationEvent.OccurredOnUtc,
+            dateTimeProvider.UtcNow);
 
-        // SamePrice means the copy is already up to date (e.g. a retried event)
-        if (result.IsFailure && result.Error != DishErrors.SamePrice)
+        if (result.IsFailure && result.Error == DishErrors.StaleChange)
+        {
+            // Delivered late (e.g. a retry): a newer change is already applied, so this one is dropped
+            DishLogs.StaleChangeIgnored(logger, integrationEvent.DishId, integrationEvent.Id);
+            return;
+        }
+
+        if (result.IsFailure)
         {
             DishLogs.UpdateCopyError(logger, integrationEvent.DishId, result.Error);
             throw new GoldenTableException(nameof(DishUpdatedPriceIntegrationEventHandler), result.Error);

@@ -38,7 +38,15 @@ internal sealed class DishUpdatedSizesIntegrationEventHandler(
             .ToList();
 
         // Same sizes already present returns success, so a retried event is a no-op
-        Result result = dish.UpdateSizes(sizes, dateTimeProvider.UtcNow);
+        Result result = dish.SyncSizes(sizes, integrationEvent.OccurredOnUtc, dateTimeProvider.UtcNow);
+
+        if (result.IsFailure && result.Error == DishErrors.StaleChange)
+        {
+            // Delivered late (e.g. a retry): a newer change is already applied, so this one is dropped
+            DishLogs.StaleChangeIgnored(logger, integrationEvent.DishId, integrationEvent.Id);
+            return;
+        }
+
         if (result.IsFailure)
         {
             DishLogs.UpdateCopyError(logger, integrationEvent.DishId, result.Error);

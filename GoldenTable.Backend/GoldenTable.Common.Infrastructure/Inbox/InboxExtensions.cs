@@ -19,7 +19,7 @@ public static class InboxExtensions
                                     ?? throw new InvalidOperationException(
                                         $"Missing inbox configuration section '{section.Path}'.");
 
-        if (inboxOptions.IntervalInSeconds <= 0 || inboxOptions.BatchSize <= 0)
+        if (inboxOptions.IntervalInSeconds <= 0 || inboxOptions.BatchSize <= 0 || inboxOptions.MaxAttempts <= 0)
         {
             throw new InvalidOperationException($"Invalid inbox configuration in '{section.Path}'.");
         }

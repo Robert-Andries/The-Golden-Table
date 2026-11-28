@@ -45,12 +45,18 @@ namespace GoldenTable.Modules.Catalog.Infrastructure.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("jsonb");
 
                     b.Property<string>("Error")
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("FailedOnUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("OccurredOnUtc")
                         .HasColumnType("timestamp with time zone");
@@ -87,12 +93,18 @@ namespace GoldenTable.Modules.Catalog.Infrastructure.Database.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Content")
                         .IsRequired()
                         .HasColumnType("jsonb");
 
                     b.Property<string>("Error")
                         .HasColumnType("text");
+
+                    b.Property<DateTime?>("FailedOnUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("OccurredOnUtc")
                         .HasColumnType("timestamp with time zone");
@@ -276,7 +288,7 @@ namespace GoldenTable.Modules.Catalog.Infrastructure.Database.Migrations
 
             modelBuilder.Entity("GoldenTable.Modules.Catalog.Domain.Dishes.Dish", b =>
                 {
-                    b.OwnsOne("GoldenTable.Modules.Catalog.Domain.Common.ValueTypes.Description", "Description", b1 =>
+                    b.OwnsOne("GoldenTable.Common.Domain.Description", "Description", b1 =>
                         {
                             b1.Property<Guid>("DishId")
                                 .HasColumnType("uuid");

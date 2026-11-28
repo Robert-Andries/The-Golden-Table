@@ -54,6 +54,51 @@ public sealed class ProcessInboxMessages : BaseIntegrationTest
         inboxMessage.Error.Should().BeNull();
     }
 
+    [Fact]
+    public async Task Should_RetryTheMessage_ThenMarkItAsFailed_AfterTheLastAllowedAttempt()
+    {
+        // Arrange
+        await ClearDatabaseAsync();
+        var inboxMessageId = Guid.NewGuid();
+
+        // Act
+        // Valid JSON, but of a type that doesn't exist, so every attempt fails to read it
+        context.Set<InboxMessage>().Add(new InboxMessage
+        {
+            Id = inboxMessageId,
+            Type = "UnknownIntegrationEvent",
+            Content = """{"$type": "Unknown.UnknownIntegrationEvent, Unknown"}""",
+            OccurredOnUtc = DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+
+        // Assert
+        InboxMessage inboxMessage = await WaitUntilFailedAsync(inboxMessageId);
+        inboxMessage.Attempts.Should().Be(IntegrationTestWebAppFactory.MaxAttempts);
+        inboxMessage.ProcessedOnUtc.Should().BeNull();
+        inboxMessage.Error.Should().NotBeNullOrEmpty();
+    }
+
+    private static async Task<InboxMessage> WaitUntilFailedAsync(Guid inboxMessageId)
+    {
+        DateTime deadlineUtc = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < deadlineUtc)
+        {
+            InboxMessage? inboxMessage = await context.Set<InboxMessage>()
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == inboxMessageId && m.FailedOnUtc != null);
+
+            if (inboxMessage is not null)
+            {
+                return inboxMessage;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(200));
+        }
+
+        throw new TimeoutException($"The inbox message '{inboxMessageId}' did not fail in time.");
+    }
+
     private static async Task<InboxMessage> WaitUntilProcessedAsync(Guid inboxMessageId)
     {
         // The inbox job runs every second in the background, so poll until it picks the message up

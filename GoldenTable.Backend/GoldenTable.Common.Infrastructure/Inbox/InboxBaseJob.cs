@@ -37,9 +37,9 @@ public abstract class InboxBaseJob : IJob
     {
         InboxLogs.BeginProcess(_logger, _moduleName);
 
-        int batchSize = _inboxOptions.Get(GetType().FullName!).BatchSize;
+        InboxOptions options = _inboxOptions.Get(GetType().FullName!);
         IReadOnlyList<InboxMessageResponse> inboxMessages =
-            await GetInboxMessagesAsync(batchSize, cancellationToken);
+            await GetInboxMessagesAsync(options.BatchSize, cancellationToken);
 
         foreach (InboxMessageResponse inboxMessage in inboxMessages)
         {
@@ -62,10 +62,35 @@ public abstract class InboxBaseJob : IJob
                 exception = e;
             }
 
-            await UpdateInboxMessageAsync(inboxMessage, exception, cancellationToken);
+            InboxMessageResult result = ToResult(inboxMessage, exception, options.MaxAttempts);
+            if (result.Status == ProcessingStatus.Failed)
+            {
+                InboxLogs.GaveUp(_logger, _moduleName, inboxMessage.Id, result.Attempts);
+            }
+
+            await UpdateInboxMessageAsync(result, cancellationToken);
         }
 
         InboxLogs.CompleteProcess(_logger, _moduleName);
+    }
+
+    /// <summary>
+    ///     A failed message stays pending, so the next run tries it again, until it runs out of attempts.
+    ///     The handlers that already consumed it are skipped on the retry.
+    /// </summary>
+    private static InboxMessageResult ToResult(InboxMessageResponse inboxMessage, Exception? exception,
+        int maxAttempts)
+    {
+        int attempts = inboxMessage.Attempts + 1;
+
+        ProcessingStatus status = exception switch
+        {
+            null => ProcessingStatus.Processed,
+            _ when attempts >= maxAttempts => ProcessingStatus.Failed,
+            _ => ProcessingStatus.Retry
+        };
+
+        return new InboxMessageResult(inboxMessage.Id, status, attempts, exception);
     }
 
     private async Task<Exception?> RunHandlersAsync(
@@ -90,16 +115,18 @@ public abstract class InboxBaseJob : IJob
                 await using AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
                 var handler = (IIntegrationEventHandler)scope.ServiceProvider.GetRequiredService(handlerType);
 
-                await handler.Handle(integrationEvent, cancellationToken);
+                await HandleAndMarkConsumedAsync(
+                    scope.ServiceProvider,
+                    inboxMessageId,
+                    consumerName,
+                    ct => handler.Handle(integrationEvent, ct),
+                    cancellationToken);
             }
             catch (Exception e) when (!cancellationToken.IsCancellationRequested)
             {
                 InboxLogs.HandlerError(_logger, _moduleName, inboxMessageId, consumerName, e);
                 errors.Add(e);
-                continue;
             }
-
-            await MarkConsumedAsync(inboxMessageId, consumerName, cancellationToken);
         }
 
         return errors.Count switch
@@ -110,17 +137,37 @@ public abstract class InboxBaseJob : IJob
         };
     }
 
+    /// <summary>
+    ///     Reads the messages that are neither processed nor failed for good, oldest first
+    /// </summary>
     protected abstract Task<IReadOnlyList<InboxMessageResponse>> GetInboxMessagesAsync(int batchSize,
         CancellationToken cancellationToken);
 
-    protected abstract Task UpdateInboxMessageAsync(InboxMessageResponse inboxMessage, Exception? exception,
+    protected abstract Task UpdateInboxMessageAsync(InboxMessageResult result,
         CancellationToken cancellationToken);
 
     protected abstract Task<bool> IsConsumedAsync(Guid inboxMessageId, string consumerName,
         CancellationToken cancellationToken);
 
-    protected abstract Task MarkConsumedAsync(Guid inboxMessageId, string consumerName,
+    /// <summary>
+    ///     Runs the handler and records that it consumed the message, both or neither.
+    ///     If they were saved separately, a crash in between would run the handler again.
+    /// </summary>
+    /// <param name="scopedServices">The handler's scope, so the consumer is saved with the handler's own DbContext</param>
+    protected abstract Task HandleAndMarkConsumedAsync(
+        IServiceProvider scopedServices,
+        Guid inboxMessageId,
+        string consumerName,
+        Func<CancellationToken, Task> handle,
         CancellationToken cancellationToken);
 
-    protected sealed record InboxMessageResponse(Guid Id, string Content);
+    protected sealed record InboxMessageResponse(Guid Id, string Content, int Attempts);
+
+    /// <param name="Attempts">The attempts made so far, this one included</param>
+    /// <param name="Exception">Why this attempt failed, null when it succeeded</param>
+    protected sealed record InboxMessageResult(
+        Guid Id,
+        ProcessingStatus Status,
+        int Attempts,
+        Exception? Exception);
 }
