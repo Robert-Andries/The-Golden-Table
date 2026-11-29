@@ -13,7 +13,7 @@ function MainHeader(): ReactNode {
   const canViewOwnOrders = authenticated && hasRole("orders:view-own-orders");
 
   const displayName =
-    user?.fullName || user?.username || user?.email || "Utilizator";
+    user?.fullName || user?.username || user?.email || "User";
   const initial = (user?.firstName?.[0] || user?.username?.[0] || "U").toUpperCase();
 
   return (

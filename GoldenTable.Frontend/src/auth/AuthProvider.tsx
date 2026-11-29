@@ -254,7 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   if (!initialized) {
-    return <LoadingScreen message="Se inițializează autentificarea..." />;
+    return <LoadingScreen message="Initialising authentication..." />;
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
