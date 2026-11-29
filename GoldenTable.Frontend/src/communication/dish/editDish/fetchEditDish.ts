@@ -1,8 +1,9 @@
+import type { EditDishPayload } from "./editDishPayload";
 import baseUrl from "../../common/baseUrl";
 import fetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
 
-export async function fetchEditDish(id: string, payload: unknown) {
+export async function fetchEditDish(id: string, payload: EditDishPayload) {
   const url = baseUrl + `/dishes/edit/${id}`;
 
   const response = await apiFetch(url, {

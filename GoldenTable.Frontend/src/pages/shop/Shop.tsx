@@ -4,13 +4,13 @@ import styles from "./Shop.module.css";
 import searchDish from "../../common/searchDish";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
 import ShopDishCard from "./ShopDishCard";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 
-type props = {
-  dishes: dish[]
+type Props = {
+  dishes: Dish[]
 }
 
-function DisplayShop({dishes} : props) : ReactNode {
+function DisplayShop({dishes} : Props) : ReactNode {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const displayedDishes = searchDish(dishes ?? [], searchTerm);
 

@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import Input from "../Input";
 import { addressFieldNames } from "../../common/orders";
-import type { address } from "../../types/order";
+import type { Address } from "../../types/order";
 import styles from "./Order.module.css";
 
-type props = {
-  defaultAddress?: address;
+type Props = {
+  defaultAddress?: Address;
 };
 
-export default function AddressFields({ defaultAddress }: props): ReactNode {
+export default function AddressFields({ defaultAddress }: Props): ReactNode {
   return (
     <div className={styles.addressGrid}>
       <Input type="text" name={addressFieldNames.county} defaultText={defaultAddress?.county ?? ""} autoComplete="address-level1" />

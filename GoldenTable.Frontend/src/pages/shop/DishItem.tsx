@@ -8,13 +8,13 @@ import placeholderImg from "../../assets/default-placeholder-food.png";
 import NutritionalInformation from "../../components/NutritionalInformation";
 import AddToCart from "./AddToCart";
 import styles from "./DishItem.module.css";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 
-type props = {
-  dish: dish;
+type Props = {
+  dish: Dish;
 };
 
-function DisplayDishItem({ dish }: props): ReactNode {
+function DisplayDishItem({ dish }: Props): ReactNode {
   const [selectedDishImage, setSelectedDishImage] = useState<string>(
     dish.imagesUris.at(0) || "",
   );

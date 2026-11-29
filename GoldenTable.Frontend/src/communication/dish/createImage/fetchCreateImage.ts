@@ -1,9 +1,9 @@
 import baseUrl from "../../common/baseUrl";
 import FetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
-import type { createImagePayload } from "./createImagePayload";
+import type { CreateImagePayload } from "./createImagePayload";
 
-export async function fetchCreateImage(payload: createImagePayload) {
+export async function fetchCreateImage(payload: CreateImagePayload) {
   const url = baseUrl + `/images/create`;
 
   const response = await apiFetch(url, {

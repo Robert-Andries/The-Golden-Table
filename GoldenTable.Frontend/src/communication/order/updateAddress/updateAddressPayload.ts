@@ -1,7 +1,7 @@
-import type { address } from "../../../types/order";
+import type { Address } from "../../../types/order";
 
-export type updateAddressPayload = {
+export type UpdateAddressPayload = {
   orderId: string;
-  address: address;
+  address: Address;
   expectedVersion: number;
 };

@@ -7,11 +7,11 @@ import fetchDeleteTag from "../../../communication/dish/deleteTag/fetchDeleteTag
 import modifyTagAction from "./modifyTagAction";
 import styles from "./Tags.module.css";
 import queryClient from "../../../communication/common/queryClient";
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
 import { Can } from "../../../auth/Can";
 
-type props = {
-  tag: dishTag;
+type Props = {
+  tag: DishTag;
   isOpen: boolean;
   onClose: () => void;
 };
@@ -20,7 +20,7 @@ export default function ModifyTagModal({
   tag,
   isOpen,
   onClose,
-}: props): ReactNode {
+}: Props): ReactNode {
   const {
     isOpen: confirmationIsOpen,
     open: confirmationOpen,

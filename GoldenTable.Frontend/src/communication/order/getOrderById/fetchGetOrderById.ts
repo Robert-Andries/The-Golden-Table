@@ -1,10 +1,10 @@
-import type { order } from "../../../types/order";
+import type { Order } from "../../../types/order";
 import baseUrl from "../../common/baseUrl";
 import apiFetch from "../../common/apiFetch";
 import FetchError from "../../common/fetchError";
 
 /** Staff call: reads any order. Customers use fetchGetMyOrderById. */
-export default async function fetchGetOrderById(id: string, signal?: AbortSignal): Promise<order> {
+export default async function fetchGetOrderById(id: string, signal?: AbortSignal): Promise<Order> {
   const url = baseUrl + `/orders/get/${id}`;
 
   const response = await apiFetch(url, { signal });
@@ -14,5 +14,5 @@ export default async function fetchGetOrderById(id: string, signal?: AbortSignal
   }
 
   const body = await response.json();
-  return body as order;
+  return body as Order;
 }

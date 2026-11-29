@@ -2,7 +2,7 @@
 import apiFetch from "../../common/apiFetch.ts";
 import fetchError from "../../common/fetchError.ts";
 
-type requestBody = {
+type RequestBody = {
     expectedVersion: number;
 };
 
@@ -14,7 +14,7 @@ export default async function fetchRequestCancel(orderId: string, expectedVersio
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({ expectedVersion } satisfies requestBody)
+        body: JSON.stringify({ expectedVersion } satisfies RequestBody)
     });
     if (!response.ok) {
         throw await fetchError.createAsync(`An error occured trying to request the cancellation of specified order`, response);

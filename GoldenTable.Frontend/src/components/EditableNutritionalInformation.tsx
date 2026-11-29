@@ -1,22 +1,22 @@
 import type { ReactNode } from "react";
-import type { nutritionalInformation } from "../types/dish";
+import type { NutritionalInformation } from "../types/dish";
 import styles from "./EditableNutritionalInformation.module.css";
 import Input from "./Input";
 import { isGreaterOrEqualTo0 } from "../common/validators";
 import { KCalToKJ } from "../common/convertors";
 
-type nutritionalProps = {
-  nutritional: nutritionalInformation;
+type NutritionalProps = {
+  nutritional: NutritionalInformation;
 };
 
-type nutritionalFormData = {
+type NutritionalFormData = {
   errors: string[];
-  enteredValues: nutritionalInformation;
+  enteredValues: NutritionalInformation;
 };
 
 export default function EditableNutritionalInformation({
   nutritional,
-}: nutritionalProps): ReactNode {
+}: NutritionalProps): ReactNode {
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>Nutritional Information per 100g</h2>
@@ -60,7 +60,7 @@ export default function EditableNutritionalInformation({
 // eslint-disable-next-line react-refresh/only-export-components
 export function getInputNutritionsFromFormData(
   formdata: FormData,
-): nutritionalFormData {
+): NutritionalFormData {
   const errors: string[] = [];
 
   const energyValue = Number(formdata.get("Energy (Kcal)"));
@@ -83,7 +83,7 @@ export function getInputNutritionsFromFormData(
   if (isGreaterOrEqualTo0(saltValue) === false)
     errors.push("Salt field is invalid!");
 
-  const output: nutritionalFormData = {
+  const output: NutritionalFormData = {
     errors,
     enteredValues: {
       energy: {

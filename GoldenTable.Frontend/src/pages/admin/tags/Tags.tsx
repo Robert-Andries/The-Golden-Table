@@ -5,16 +5,16 @@ import ModifyTagModal from "./ModifyTagModal";
 import useModal from "../../../components/useModal";
 import { Can } from "../../../auth/Can";
 import styles from "./Tags.module.css";
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
 
-type props = {
-  tags: dishTag[];
+type Props = {
+  tags: DishTag[];
 };
 
-function DisplayTags({ tags }: props): ReactNode {
+function DisplayTags({ tags }: Props): ReactNode {
   const { isOpen: createModalIsOpen, close: createModalClose, open: createModalOpen } = useModal();
   const { isOpen: modifyModalIsOpen, close: modifyModalClose, open: modifyModalOpen } = useModal();
-  const [selectedTag, setSelectedTag] = useState<dishTag | null>(null);
+  const [selectedTag, setSelectedTag] = useState<DishTag | null>(null);
 
   function handleTagClick(tagId: string) {
     const tag = tags.find((t) => t.id === tagId);

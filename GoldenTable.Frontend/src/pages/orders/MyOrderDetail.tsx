@@ -11,18 +11,18 @@ import FormErrors from "../../components/order/FormErrors";
 import OrderSummary from "../../components/order/OrderSummary";
 import useNotification from "../../components/order/useNotification";
 import useModal from "../../components/useModal";
-import type { dish } from "../../types/dish";
-import type { order } from "../../types/order";
+import type { Dish } from "../../types/dish";
+import type { Order } from "../../types/order";
 import ModifyItemsModal from "./ModifyItemsModal";
 import UpdateAddressModal from "./UpdateAddressModal";
 import styles from "./Orders.module.css";
 
-type props = {
-  order: order;
-  dishes: dish[];
+type Props = {
+  order: Order;
+  dishes: Dish[];
 };
 
-function DisplayMyOrder({ order, dishes }: props): ReactNode {
+function DisplayMyOrder({ order, dishes }: Props): ReactNode {
   const { message, notify } = useNotification();
   const itemsModal = useModal();
   const addressModal = useModal();

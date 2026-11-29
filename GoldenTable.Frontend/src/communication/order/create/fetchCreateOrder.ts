@@ -1,10 +1,10 @@
-import type { order } from "../../../types/order";
+import type { Order } from "../../../types/order";
 import baseUrl from "../../common/baseUrl";
 import apiFetch from "../../common/apiFetch";
 import FetchError from "../../common/fetchError";
-import type { createOrderPayload } from "./createOrderPayload";
+import type { CreateOrderPayload } from "./createOrderPayload";
 
-export default async function fetchCreateOrder(payload: createOrderPayload): Promise<order> {
+export default async function fetchCreateOrder(payload: CreateOrderPayload): Promise<Order> {
   const url = baseUrl + "/orders/create";
 
   const response = await apiFetch(url, {
@@ -20,5 +20,5 @@ export default async function fetchCreateOrder(payload: createOrderPayload): Pro
   }
 
   const body = await response.json();
-  return body as order;
+  return body as Order;
 }

@@ -4,32 +4,32 @@ import { Link } from "react-router-dom";
 import { allOrderStatuses } from "../../../common/orders";
 import useGetAllDishes from "../../../communication/dish/getAllDishes/useGetAllDishes";
 import useGetOrders from "../../../communication/order/getOrders/useGetOrders";
-import type { dish } from "../../../types/dish";
-import type { order } from "../../../types/order";
+import type { Dish } from "../../../types/dish";
+import type { Order } from "../../../types/order";
 import type { OrderStatus } from "../../../types/orderStatus";
 import OrderList from "../../orders/OrderList";
 import styles from "../../orders/Orders.module.css";
 
 const CANCEL_REQUESTED = "CancelRequested";
-type filter = "All" | OrderStatus | typeof CANCEL_REQUESTED;
+type Filter = "All" | OrderStatus | typeof CANCEL_REQUESTED;
 
-type props = {
-  orders: order[];
-  dishes: dish[];
+type Props = {
+  orders: Order[];
+  dishes: Dish[];
 };
 
-function matchesFilter(order: order, selected: filter): boolean {
+function matchesFilter(order: Order, selected: Filter): boolean {
   if (selected === "All") return true;
   if (selected === CANCEL_REQUESTED) return order.cancelRequested;
   return order.status === selected;
 }
 
-function DisplayOrders({ orders, dishes }: props): ReactNode {
-  const [selected, setSelected] = useState<filter>("All");
-  const filters: filter[] = ["All", ...allOrderStatuses, CANCEL_REQUESTED];
+function DisplayOrders({ orders, dishes }: Props): ReactNode {
+  const [selected, setSelected] = useState<Filter>("All");
+  const filters: Filter[] = ["All", ...allOrderStatuses, CANCEL_REQUESTED];
   const displayed = orders.filter((o) => matchesFilter(o, selected));
 
-  function label(f: filter): string {
+  function label(f: Filter): string {
     const count = orders.filter((o) => matchesFilter(o, f)).length;
     const name = f === CANCEL_REQUESTED ? "Cancel requested" : f;
     return `${name} (${count})`;

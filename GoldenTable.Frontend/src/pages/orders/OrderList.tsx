@@ -4,19 +4,19 @@ import { Link } from "react-router-dom";
 import { describeItem, formatDate, formatMoney, shortId } from "../../common/orders";
 import OrderStatusBadge from "../../components/order/OrderStatusBadge";
 import orderStyles from "../../components/order/Order.module.css";
-import type { dish } from "../../types/dish";
-import type { order } from "../../types/order";
+import type { Dish } from "../../types/dish";
+import type { Order } from "../../types/order";
 import styles from "./Orders.module.css";
 
-type props = {
-  orders: order[];
-  dishes: dish[];
+type Props = {
+  orders: Order[];
+  dishes: Dish[];
   /** Shows the customer id on each row, for staff views */
   showCustomer?: boolean;
 };
 
 /** Orders, newest first, each linking to its detail page (relative to the current route). */
-export default function OrderList({ orders, dishes, showCustomer = false }: props): ReactNode {
+export default function OrderList({ orders, dishes, showCustomer = false }: Props): ReactNode {
   const sorted = [...orders].sort((a, b) => b.createdOnUtc.localeCompare(a.createdOnUtc));
 
   return (

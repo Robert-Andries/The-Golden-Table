@@ -1,7 +1,7 @@
 import baseUrl from "../../common/baseUrl";
 import FetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
-import type { response as getAllImagesResponse } from "./response";
+import type { GetAllImagesResponse as getAllImagesResponse } from "./response";
 
 export async function fetchGetAllImages(signal?: AbortSignal) {
   const requestUrl = baseUrl + "/images/get-all";

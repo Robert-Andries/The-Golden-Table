@@ -2,9 +2,9 @@ import { ApplicationError } from "../../../common/ApplicationError";
 import { hasMinLength } from "../../../common/validators";
 import queryClient from "../../../communication/common/queryClient";
 import fetchEditTag from "../../../communication/dish/editTag/fetchEditTag";
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
 
-type actionType = {
+type ActionType = {
   errors: string[],
   name: string
 }
@@ -15,14 +15,14 @@ export default async function modifyTagAction(_formState: unknown, formData : Fo
 
   if(hasMinLength(name, 3) === false) errors.push("The name should have at least 3 characters!");
 
-  const output : actionType = {
+  const output : ActionType = {
     errors,
     name
   }
 
   if(errors.length > 0) return output;
 
-  const payload : dishTag = {
+  const payload : DishTag = {
     id: tagId,
     value:name
   }

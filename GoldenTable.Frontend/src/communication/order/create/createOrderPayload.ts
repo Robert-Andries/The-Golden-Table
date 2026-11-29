@@ -1,6 +1,6 @@
-import type { address, orderItem } from "../../../types/order";
+import type { Address, OrderItem } from "../../../types/order";
 
-export type createOrderPayload = {
-  items: orderItem[];
-  address: address;
+export type CreateOrderPayload = {
+  items: OrderItem[];
+  address: Address;
 };

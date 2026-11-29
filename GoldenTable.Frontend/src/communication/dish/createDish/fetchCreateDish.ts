@@ -1,8 +1,9 @@
+import type { CreateDishPayload } from "./createDishPayload";
 import baseUrl from "../../common/baseUrl";
 import fetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
 
-export async function fetchCreateDish(payload: unknown) {
+export async function fetchCreateDish(payload: CreateDishPayload) {
   const url = baseUrl + `/dishes/create`;
 
   const response = await apiFetch(url, {

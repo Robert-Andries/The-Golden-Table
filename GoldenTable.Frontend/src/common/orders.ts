@@ -1,5 +1,5 @@
-import type { dish } from "../types/dish";
-import type { address, orderItem } from "../types/order";
+import type { Dish } from "../types/dish";
+import type { Address, OrderItem } from "../types/order";
 import { OrderStatus } from "../types/orderStatus";
 
 /** Mirrors Order.AllowedTransitions in the backend domain. */
@@ -46,12 +46,12 @@ export function shortId(id: string): string {
 }
 
 /** Price of one unit of a dish in the given size, the way the backend computes it. */
-export function unitPrice(dish: dish, sizeName: string | null): number {
+export function unitPrice(dish: Dish, sizeName: string | null): number {
   const size = sizeName === null ? undefined : dish.sizes.find((s) => s.name === sizeName);
   return dish.basePriceAmount + (size?.priceAdded ?? 0);
 }
 
-export type estimatedTotal = {
+export type EstimatedTotal = {
   amount: number;
   currency: string;
 };
@@ -60,7 +60,7 @@ export type estimatedTotal = {
  * Estimates the total of a list of items. Returns null when a dish is unknown
  * or the dishes are priced in different currencies (the backend rejects those).
  */
-export function estimateTotal(items: orderItem[], dishes: dish[]): estimatedTotal | null {
+export function estimateTotal(items: OrderItem[], dishes: Dish[]): EstimatedTotal | null {
   let amount = 0;
   let currency: string | null = null;
 
@@ -75,13 +75,13 @@ export function estimateTotal(items: orderItem[], dishes: dish[]): estimatedTota
   return currency === null ? null : { amount, currency };
 }
 
-export function describeItem(item: orderItem, dishes: dish[]): string {
+export function describeItem(item: OrderItem, dishes: Dish[]): string {
   const itemDish = dishes.find((d) => d.id === item.dishId);
   const name = itemDish?.name ?? "Unknown dish";
   return item.sizeName ? `${name} (${item.sizeName})` : name;
 }
 
-export function validateItems(items: orderItem[]): string[] {
+export function validateItems(items: OrderItem[]): string[] {
   const errors: string[] = [];
   if (items.length === 0) errors.push("Add at least one dish.");
   if (items.some((i) => !Number.isInteger(i.quantity) || i.quantity <= 0)) {
@@ -96,9 +96,9 @@ export const addressFieldNames = {
   street: "Street",
   streetNumber: "Street number",
   zipCode: "Zip code",
-} as const satisfies Record<keyof address, string>;
+} as const satisfies Record<keyof Address, string>;
 
-export function readAddress(formData: FormData): address {
+export function readAddress(formData: FormData): Address {
   const read = (name: string) => ((formData.get(name) as string | null) ?? "").trim();
   return {
     county: read(addressFieldNames.county),
@@ -109,16 +109,16 @@ export function readAddress(formData: FormData): address {
   };
 }
 
-export function validateAddress(value: address): string[] {
+export function validateAddress(value: Address): string[] {
   const errors: string[] = [];
-  for (const key of Object.keys(addressFieldNames) as (keyof address)[]) {
+  for (const key of Object.keys(addressFieldNames) as (keyof Address)[]) {
     if (value[key].length === 0) errors.push(`${addressFieldNames[key]} is required.`);
   }
   return errors;
 }
 
-export function sameAddress(a: address, b: address): boolean {
-  return (Object.keys(addressFieldNames) as (keyof address)[]).every((key) => a[key] === b[key]);
+export function sameAddress(a: Address, b: Address): boolean {
+  return (Object.keys(addressFieldNames) as (keyof Address)[]).every((key) => a[key] === b[key]);
 }
 
 export function errorMessage(error: unknown): string {

@@ -1,9 +1,9 @@
 import baseUrl from "../../common/baseUrl";
 import apiFetch from "../../common/apiFetch";
 import FetchError from "../../common/fetchError";
-import type { modifyItemsPayload } from "./modifyItemsPayload";
+import type { ModifyItemsPayload } from "./modifyItemsPayload";
 
-export default async function fetchModifyItems(payload: modifyItemsPayload): Promise<void> {
+export default async function fetchModifyItems(payload: ModifyItemsPayload): Promise<void> {
   const url = baseUrl + "/orders/modify-items";
 
   const response = await apiFetch(url, {

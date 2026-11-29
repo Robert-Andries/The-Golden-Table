@@ -3,13 +3,13 @@ import { useState, useEffect } from "react";
 import Modal from "./Modal";
 import useGetAllImages from "../communication/dish/getAllImages/useGetAllImages";
 import styles from "./ImageModal.module.css";
-import type { image } from "../types/image";
+import type { Image } from "../types/image";
 
-type props = {
+type Props = {
   isOpen: boolean;
   onClose: () => void;
   preSelectedImageIds?: string[];
-  extractedImages: (selectedImages: image[]) => void;
+  extractedImages: (selectedImages: Image[]) => void;
 };
 
 export default function ImageModal({
@@ -17,7 +17,7 @@ export default function ImageModal({
   onClose,
   preSelectedImageIds = [],
   extractedImages,
-}: props): ReactNode {
+}: Props): ReactNode {
   const { data: images, isLoading, isError } = useGetAllImages();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(preSelectedImageIds)

@@ -1,4 +1,4 @@
-export type dishTag = {
+export type DishTag = {
   id: string;
   value: string;
 };

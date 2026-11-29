@@ -11,14 +11,14 @@ import ConfirmationDialog from "../../../components/ConfirmationDialog";
 import FormErrors from "../../../components/order/FormErrors";
 import OrderSummary from "../../../components/order/OrderSummary";
 import useNotification from "../../../components/order/useNotification";
-import type { dish } from "../../../types/dish";
-import type { order } from "../../../types/order";
+import type { Dish } from "../../../types/dish";
+import type { Order } from "../../../types/order";
 import { OrderStatus } from "../../../types/orderStatus";
 import styles from "../../orders/Orders.module.css";
 
-type props = {
-  order: order;
-  dishes: dish[];
+type Props = {
+  order: Order;
+  dishes: Dish[];
 };
 
 const actionLabels: Record<OrderStatus, string> = {
@@ -33,7 +33,7 @@ const actionLabels: Record<OrderStatus, string> = {
 /** Final statuses: ask before applying them. */
 const needsConfirmation: OrderStatus[] = [OrderStatus.Rejected, OrderStatus.Cancelled];
 
-function DisplayAdminOrder({ order, dishes }: props): ReactNode {
+function DisplayAdminOrder({ order, dishes }: Props): ReactNode {
   const { message, notify } = useNotification();
   const changeStatus = useChangeStatus();
   const [errors, setErrors] = useState<string[]>([]);

@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
 import { formatDate, formatMoney, unitPrice } from "../../common/orders";
-import type { dish } from "../../types/dish";
-import type { order } from "../../types/order";
+import type { Dish } from "../../types/dish";
+import type { Order } from "../../types/order";
 import OrderStatusBadge from "./OrderStatusBadge";
 import styles from "./Order.module.css";
 
-type props = {
-  order: order;
-  dishes: dish[];
+type Props = {
+  order: Order;
+  dishes: Dish[];
   showCustomer?: boolean;
 };
 
-export default function OrderSummary({ order, dishes, showCustomer = false }: props): ReactNode {
+export default function OrderSummary({ order, dishes, showCustomer = false }: Props): ReactNode {
   const { address } = order;
 
   return (

@@ -9,11 +9,11 @@ import useCreateOrder from "../../communication/order/create/useCreateOrder";
 import AddressFields from "../../components/order/AddressFields";
 import FormErrors from "../../components/order/FormErrors";
 import OrderItemsEditor from "../../components/order/OrderItemsEditor";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 import styles from "../orders/Orders.module.css";
 
-type props = {
-  dishes: dish[];
+type Props = {
+  dishes: Dish[];
 };
 
 function Checkout(): ReactNode {
@@ -37,7 +37,7 @@ function Checkout(): ReactNode {
   return null;
 }
 
-function DisplayCart({ dishes }: props): ReactNode {
+function DisplayCart({ dishes }: Props): ReactNode {
   const { authenticated, hasRole } = useAuth();
   const { items, setItems, clear } = useCart();
   const navigate = useNavigate();

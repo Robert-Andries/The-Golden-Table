@@ -4,16 +4,16 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { useCart } from "../../cart/useCart";
 import { formatMoney, unitPrice } from "../../common/orders";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 import styles from "./AddToCart.module.css";
 
-type props = {
-  dish: dish;
+type Props = {
+  dish: Dish;
 };
 
 const STANDARD_SIZE = "";
 
-export default function AddToCart({ dish }: props): ReactNode {
+export default function AddToCart({ dish }: Props): ReactNode {
   const { authenticated, hasRole } = useAuth();
   const { addItem } = useCart();
   const [sizeName, setSizeName] = useState<string>(STANDARD_SIZE);

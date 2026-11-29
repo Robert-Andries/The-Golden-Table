@@ -3,12 +3,12 @@ import { hasMinLength } from "../../../common/validators";
 import queryClient from "../../../communication/common/queryClient";
 import fetchCreateTag from "../../../communication/dish/createTag/fetchCreateTag";
 
-type actionType = {
+type ActionType = {
   errors: string[],
   name: string
 };
 
-export default async function createTagAction(_prevState: unknown, formData : FormData, onClose : () => void) : Promise<actionType> {
+export default async function createTagAction(_prevState: unknown, formData : FormData, onClose : () => void) : Promise<ActionType> {
   const errors : string[] = [];
   const name = formData.get("Name") as string;
   
