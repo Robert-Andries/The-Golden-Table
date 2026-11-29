@@ -40,7 +40,7 @@ export async function addAction(
   if (hasMinLength(descriptionValue, 5) === false)
     errors.push("Description has to be at least 5 characters long!");
   if (isGreaterThan0(basePriceValue) === false)
-    errors.push("Base price has to be at least 0!");
+    errors.push("Base price has to be greater than 0!");
   if (isValidCurrency(basePriceCurrencyValue) === false)
     errors.push("Currency is not valid!");
   if (nutritionalInfoValue.errors.length > 0)

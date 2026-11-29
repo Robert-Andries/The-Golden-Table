@@ -10,7 +10,7 @@ export default function searchDish(
     if (
       dish.name.toLowerCase().includes(searchTermLower) ||
       dish.description.toLowerCase().includes(searchTermLower) ||
-      dish.category.toLowerCase().includes(searchTerm)
+      dish.category.toLowerCase().includes(searchTermLower)
     ) {
       output.push(dish);
       return;
