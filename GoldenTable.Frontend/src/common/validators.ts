@@ -1,6 +1,6 @@
 import { validCurrencies } from "./constants";
 
-export function isGreaterThen0(number: number | null): boolean {
+export function isGreaterThan0(number: number | null): boolean {
   if (number === null) return false;
   return number > 0;
 }
@@ -10,9 +10,9 @@ export function isGreaterOrEqualTo0(number: number | null): boolean {
   return number >= 0;
 }
 
-export function hasMinLenght(text: string | null, lenght: number): boolean {
+export function hasMinLength(text: string | null, length: number): boolean {
   if (text === null) return false;
-  return text.trim().length >= lenght;
+  return text.trim().length >= length;
 }
 
 export function isValidCurrency(currency: string | null): boolean {

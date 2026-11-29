@@ -1,4 +1,4 @@
-import { hasMinLenght, isValidUri } from "../../../common/validators";
+import { hasMinLength, isValidUri } from "../../../common/validators";
 import queryClient from "../../../communication/common/queryClient";
 import type { createImagePayload } from "../../../communication/dish/createImage/createImagePayload";
 import { fetchCreateImage } from "../../../communication/dish/createImage/fetchCreateImage";
@@ -16,8 +16,8 @@ export default async function actionFunction(_prevState: unknown, formData : For
     const description = formData.get("Description") as string;
     const uri = formData.get("Uri") as string;
 
-    if(hasMinLenght(name, 3) === false) errors.push("The name should have at least 3 characters.");
-    if(hasMinLenght(description, 10) === false) errors.push("The description should have at least 10 characters.");
+    if(hasMinLength(name, 3) === false) errors.push("The name should have at least 3 characters.");
+    if(hasMinLength(description, 10) === false) errors.push("The description should have at least 10 characters.");
     if(isValidUri(uri) === false) errors.push("The uri is invalid.");
 
     const output : actionType = {

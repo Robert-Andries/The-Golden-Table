@@ -1,7 +1,7 @@
 import { fetchCreateDish } from "../../../communication/dish/createDish/fetchCreateDish";
 import {
-  hasMinLenght,
-  isGreaterThen0,
+  hasMinLength,
+  isGreaterThan0,
   isValidCurrency,
 } from "../../../common/validators";
 import { getInputNutritionsFromFormData } from "../../../components/EditableNutritionalInformation";
@@ -34,11 +34,11 @@ export async function addAction(
   const basePriceCurrencyValue = formData.get("Base price currency") as string;
   const nutritionalInfoValue = getInputNutritionsFromFormData(formData);
 
-  if (hasMinLenght(nameValue, 3) === false)
+  if (hasMinLength(nameValue, 3) === false)
     errors.push("Name has to be at least 3 characters long!");
-  if (hasMinLenght(descriptionValue, 5) === false)
+  if (hasMinLength(descriptionValue, 5) === false)
     errors.push("Description has to be at least 5 characters long!");
-  if (isGreaterThen0(basePriceValue) === false)
+  if (isGreaterThan0(basePriceValue) === false)
     errors.push("Base price has to be at least 0!");
   if (isValidCurrency(basePriceCurrencyValue) === false)
     errors.push("Currency is not valid!");
