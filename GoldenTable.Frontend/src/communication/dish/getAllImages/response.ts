@@ -1,3 +1,3 @@
-import type { image } from "../../../types/image";
+import type { Image } from "../../../types/image";
 
-export type response = image[];
+export type GetAllImagesResponse = Image[];

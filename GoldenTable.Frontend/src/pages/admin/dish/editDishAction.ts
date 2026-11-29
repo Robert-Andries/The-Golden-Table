@@ -1,14 +1,15 @@
 import { fetchEditDish } from "../../../communication/dish/editDish/fetchEditDish";
+import type { EditDishPayload } from "../../../communication/dish/editDish/editDishPayload";
 import {
-  hasMinLenght,
-  isGreaterThen0,
+  hasMinLength,
+  isGreaterThan0,
   isValidCurrency,
 } from "../../../common/validators";
 import { getInputNutritionsFromFormData } from "../../../components/EditableNutritionalInformation";
-import type { dish, nutritionalInformation } from "../../../types/dish";
-import type { dishTag } from "../../../types/dishTag";
+import type { Dish, NutritionalInformation } from "../../../types/dish";
+import type { DishTag } from "../../../types/dishTag";
 
-export type actionObject = {
+export type ActionObject = {
   errors: string[] | null;
   success?: boolean;
   enteredValues: {
@@ -16,18 +17,18 @@ export type actionObject = {
     description: string;
     basePriceAmount: number;
     basePriceCurrency: string;
-    nutritionalInformation: nutritionalInformation;
+    nutritionalInformation: NutritionalInformation;
   };
 };
 
 export async function editAction(
   prevFormState: unknown,
   formData: FormData,
-  originalData: dish,
+  originalData: Dish,
   activeTags: string[],
-  tagData: dishTag[],
+  tagData: DishTag[],
   imageIds: string[]
-): Promise<actionObject> {
+): Promise<ActionObject> {
   if(prevFormState !== FormData) {
     // TODO return if that is the case
   }
@@ -39,18 +40,18 @@ export async function editAction(
   const basePriceCurrencyValue = formData.get("Base price currency") as string;
   const nutritionalInfoValue = getInputNutritionsFromFormData(formData);
 
-  if (hasMinLenght(nameValue, 3) === false)
+  if (hasMinLength(nameValue, 3) === false)
     errors.push("Name has to be at least 3 characters long!");
-  if (hasMinLenght(descriptionValue, 5) === false)
+  if (hasMinLength(descriptionValue, 5) === false)
     errors.push("Description has to be at least 5 characters long!");
-  if (isGreaterThen0(basePriceValue) === false)
-    errors.push("Base price has to be at least 0!");
+  if (isGreaterThan0(basePriceValue) === false)
+    errors.push("Base price has to be greater than 0!");
   if (isValidCurrency(basePriceCurrencyValue) === false)
     errors.push("Currency is not valid!");
   if (nutritionalInfoValue.errors.length > 0)
     errors.push(...nutritionalInfoValue.errors);
 
-  const output: actionObject = {
+  const output: ActionObject = {
     errors,
     success: false,
     enteredValues: {
@@ -70,7 +71,7 @@ export async function editAction(
     .map(tagValue => tagData.find(t => t.value === tagValue)?.id)
     .filter(id => id !== undefined);
 
-  const payload = {
+  const payload: EditDishPayload = {
     name: nameValue,
     description: descriptionValue,
     basePriceAmount: basePriceValue,

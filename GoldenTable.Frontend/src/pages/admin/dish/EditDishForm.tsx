@@ -9,13 +9,13 @@ import placeholderImg from "../../../assets/default-placeholder-food.png";
 import styles from "./EditDish.module.css";
 import { editAction } from "./editDishAction";
 import DishTagSelector from "./DishTagSelector";
-import type { image } from "../../../types/image";
-import type { dish } from "../../../types/dish";
-import type { dishTag } from "../../../types/dishTag";
+import type { Image } from "../../../types/image";
+import type { Dish } from "../../../types/dish";
+import type { DishTag } from "../../../types/dishTag";
 
 type Props = {
-  data: dish;
-  tagData: dishTag[];
+  data: Dish;
+  tagData: DishTag[];
 };
 
 export default function EditDishForm({ data, tagData }: Props): ReactNode {
@@ -35,7 +35,7 @@ export default function EditDishForm({ data, tagData }: Props): ReactNode {
     });
   }
 
-  function handleImagesSelected(selectedImages: image[]) {
+  function handleImagesSelected(selectedImages: Image[]) {
     setImageIds(selectedImages.map((img) => img.id));
     setImageUris(selectedImages.map((img) => img.uri));
   }

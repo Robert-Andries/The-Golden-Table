@@ -1,9 +1,9 @@
 import baseUrl from "../../common/baseUrl";
 import fetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
-import type { editImagePayload } from "./editImagePayload";
+import type { EditImagePayload } from "./editImagePayload";
 
-export async function fetchEditImage(id: string, payload: editImagePayload) {
+export async function fetchEditImage(id: string, payload: EditImagePayload) {
   const url = baseUrl + `/images/edit/${id}`;
 
   const response = await apiFetch(url, {

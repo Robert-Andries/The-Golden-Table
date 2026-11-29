@@ -50,3 +50,10 @@
 .error {
   color: #e74c3c;
 }
+
+.emptyState {
+  color: var(--color-gray-400, #9ca3af);
+  font-size: 1.1rem;
+  text-align: center;
+  padding: 3rem;
+}

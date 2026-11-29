@@ -43,18 +43,18 @@ export function Forbidden({
 
         {user && (
           <div className={styles.userInfo}>
-            <span>Utilizator curent</span>
-            <strong>{user.fullName || user.username || user.email || "Utilizator"}</strong>
+            <span>Current user</span>
+            <strong>{user.fullName || user.username || user.email || "User"}</strong>
             {user.email && <div className={styles.userEmail}>{user.email}</div>}
           </div>
         )}
 
         <div className={styles.actions}>
           <Link to="/" className={styles.primaryButton}>
-            Pagina Principală
+            Home
           </Link>
           <button type="button" onClick={() => logout()} className={styles.secondaryButton}>
-            Deconectare
+            Disconnect
           </button>
         </div>
       </div>

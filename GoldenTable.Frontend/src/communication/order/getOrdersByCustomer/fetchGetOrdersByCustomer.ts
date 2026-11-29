@@ -1,7 +1,7 @@
 import baseUrl from "../../common/baseUrl";
 import apiFetch from "../../common/apiFetch";
 import FetchError from "../../common/fetchError";
-import type { response as getOrdersByCustomerResponse } from "./response";
+import type { GetOrdersByCustomerResponse as getOrdersByCustomerResponse } from "./response";
 
 export default async function fetchGetOrdersByCustomer(signal?: AbortSignal): Promise<getOrdersByCustomerResponse> {
   const url = baseUrl + "/orders/my-orders";

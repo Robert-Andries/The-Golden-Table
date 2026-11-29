@@ -5,20 +5,21 @@ import { Can } from "../../../auth/Can";
 import { ApplicationError } from "../../../common/ApplicationError";
 import { allowedStatusTransitions, errorMessage, shortId } from "../../../common/orders";
 import useGetAllDishes from "../../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../../components/QueryError";
 import useChangeStatus from "../../../communication/order/changeStatus/useChangeStatus";
 import useGetOrderById from "../../../communication/order/getOrderById/useGetOrderById";
 import ConfirmationDialog from "../../../components/ConfirmationDialog";
 import FormErrors from "../../../components/order/FormErrors";
 import OrderSummary from "../../../components/order/OrderSummary";
 import useNotification from "../../../components/order/useNotification";
-import type { dish } from "../../../types/dish";
-import type { order } from "../../../types/order";
+import type { Dish } from "../../../types/dish";
+import type { Order } from "../../../types/order";
 import { OrderStatus } from "../../../types/orderStatus";
 import styles from "../../orders/Orders.module.css";
 
-type props = {
-  order: order;
-  dishes: dish[];
+type Props = {
+  order: Order;
+  dishes: Dish[];
 };
 
 const actionLabels: Record<OrderStatus, string> = {
@@ -33,7 +34,7 @@ const actionLabels: Record<OrderStatus, string> = {
 /** Final statuses: ask before applying them. */
 const needsConfirmation: OrderStatus[] = [OrderStatus.Rejected, OrderStatus.Cancelled];
 
-function DisplayAdminOrder({ order, dishes }: props): ReactNode {
+function DisplayAdminOrder({ order, dishes }: Props): ReactNode {
   const { message, notify } = useNotification();
   const changeStatus = useChangeStatus();
   const [errors, setErrors] = useState<string[]>([]);
@@ -116,7 +117,14 @@ export default function AdminOrderDetail(): ReactNode {
   if (orderQuery.isPending) {
     content = <div className={styles.loading}>Loading the order...</div>;
   } else if (orderQuery.isError) {
-    content = <div className={styles.error}>Error: {orderQuery.error.message}</div>;
+content = (
+      <QueryError
+        title="Could not load the order"
+        error={orderQuery.error}
+        onRetry={() => orderQuery.refetch()}
+        retrying={orderQuery.isFetching}
+      />
+    );
   } else {
     content = <DisplayAdminOrder order={orderQuery.data} dishes={dishes.data ?? []} />;
   }
@@ -129,6 +137,14 @@ export default function AdminOrderDetail(): ReactNode {
           ← All orders
         </Link>
       </div>
+      {dishes.isError && (
+        <QueryError
+          title="Dish names and prices could not be loaded"
+          error={dishes.error}
+          onRetry={() => dishes.refetch()}
+          retrying={dishes.isFetching}
+        />
+      )}
       {content}
     </div>
   );

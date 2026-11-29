@@ -2,22 +2,24 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
+import { Permissions } from "../../auth/permissions";
 import { useCart } from "../../cart/useCart";
 import { errorMessage, readAddress, validateAddress, validateItems } from "../../common/orders";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../components/QueryError";
 import useCreateOrder from "../../communication/order/create/useCreateOrder";
 import AddressFields from "../../components/order/AddressFields";
 import FormErrors from "../../components/order/FormErrors";
 import OrderItemsEditor from "../../components/order/OrderItemsEditor";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 import styles from "../orders/Orders.module.css";
 
-type props = {
-  dishes: dish[];
+type Props = {
+  dishes: Dish[];
 };
 
 function Checkout(): ReactNode {
-  const { authenticated, hasRole, login } = useAuth();
+  const { authenticated, hasPermission, login } = useAuth();
 
   if (!authenticated) {
     return (
@@ -30,21 +32,21 @@ function Checkout(): ReactNode {
     );
   }
 
-  if (!hasRole("orders:create")) {
+  if (!hasPermission(Permissions.CreateOrder)) {
     return <p className={styles.note}>Your account is not allowed to place orders.</p>;
   }
 
   return null;
 }
 
-function DisplayCart({ dishes }: props): ReactNode {
-  const { authenticated, hasRole } = useAuth();
+function DisplayCart({ dishes }: Props): ReactNode {
+  const { authenticated, hasPermission } = useAuth();
   const { items, setItems, clear } = useCart();
   const navigate = useNavigate();
   const createOrder = useCreateOrder();
   const [errors, setErrors] = useState<string[]>([]);
 
-  const canOrder = authenticated && hasRole("orders:create");
+  const canOrder = authenticated && hasPermission(Permissions.CreateOrder);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -109,15 +111,22 @@ function DisplayCart({ dishes }: props): ReactNode {
 }
 
 export default function Cart(): ReactNode {
-  const { data, isPending, isError, error } = useGetAllDishes();
+  const dishes = useGetAllDishes();
 
   let content: ReactNode;
-  if (isPending) {
+  if (dishes.isPending) {
     content = <div className={styles.loading}>Loading dishes, please wait...</div>;
-  } else if (isError) {
-    content = <div className={styles.error}>{`An error occurred while getting dishes, ${error.message}`}</div>;
+  } else if (dishes.isError) {
+    content = (
+      <QueryError
+        title="Could not load the dishes in your cart"
+        error={dishes.error}
+        onRetry={() => dishes.refetch()}
+        retrying={dishes.isFetching}
+      />
+    );
   } else {
-    content = <DisplayCart dishes={data} />;
+    content = <DisplayCart dishes={dishes.data} />;
   }
 
   return (

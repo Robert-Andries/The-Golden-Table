@@ -1,7 +1,7 @@
-import type { orderItem } from "../../../types/order";
+import type { OrderItem } from "../../../types/order";
 
-export type modifyItemsPayload = {
+export type ModifyItemsPayload = {
   orderId: string;
-  items: orderItem[];
+  items: OrderItem[];
   expectedVersion: number;
 };

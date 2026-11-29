@@ -1,8 +1,8 @@
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
 import styles from "./EditDish.module.css";
 
 type Props = {
-  tagData: dishTag[];
+  tagData: DishTag[];
   activeTags: string[];
   onTagClick: (tagValue: string) => void;
 };

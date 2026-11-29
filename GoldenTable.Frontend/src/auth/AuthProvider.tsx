@@ -10,6 +10,7 @@ import { keycloak, getValidToken } from "./keycloak";
 import { AuthContext } from "./AuthContext";
 import type { AuthContextValue, UserProfile } from "./types";
 import { LoadingScreen } from "../components/LoadingScreen";
+import { extractApiRoles, type Permission } from "./permissions";
 
 interface ExtendedTokenParsed extends KeycloakTokenParsed {
   given_name?: string;
@@ -40,19 +41,12 @@ function extractUserProfile(): UserProfile | null {
   };
 }
 
-function extractAllRoles(): string[] {
+/** The roles the API will see, so the UI grants exactly what the API grants. */
+function extractRoles(): string[] {
   if (!keycloak.authenticated) {
     return [];
   }
-
-  const realmRoles = keycloak.realmAccess?.roles ?? [];
-
-  // Extract client roles from all configured resources in resource_access
-  const clientRoles = Object.values(keycloak.resourceAccess ?? {}).flatMap(
-    (resource) => resource.roles ?? []
-  );
-
-  return Array.from(new Set([...realmRoles, ...clientRoles]));
+  return extractApiRoles(keycloak.resourceAccess);
 }
 
 // Module-level guard: init must only ever run once
@@ -93,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthenticated(isAuth);
     setToken(keycloak.token);
     setUser(extractUserProfile());
-    setRoles(extractAllRoles());
+    setRoles(extractRoles());
   }, []);
 
   useEffect(() => {
@@ -164,35 +158,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [syncAuthState]);
 
-  const hasRole = useCallback(
-    (role: string): boolean => {
-      return roles.includes(role);
-    },
-    [roles]
-  );
-
-  const hasAnyRole = useCallback(
-    (requiredRoles: string[]): boolean => {
-      if (roles.includes("admin")) return true;
-      return requiredRoles.some((role) => roles.includes(role));
-    },
-    [roles]
-  );
-
-  const hasAllRoles = useCallback(
-    (requiredRoles: string[]): boolean => {
-      if (roles.includes("admin")) return true;
-      return requiredRoles.every((role) => roles.includes(role));
-    },
-    [roles]
-  );
-
+  // Exact name match, like the API's RequireRole: no role (not even "admin") stands in for another
   const hasPermission = useCallback(
-    (permission: string): boolean => {
-      // Admin has all permissions, or check explicit role/permission
-      if (roles.includes("admin")) return true;
-      return roles.includes(permission);
-    },
+    (permission: Permission): boolean => roles.includes(permission),
+    [roles]
+  );
+
+  const hasAnyPermission = useCallback(
+    (permissions: Permission[]): boolean => permissions.some((p) => roles.includes(p)),
     [roles]
   );
 
@@ -227,10 +200,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: user?.email,
       roles,
       token,
-      hasRole,
-      hasAnyRole,
-      hasAllRoles,
       hasPermission,
+      hasAnyPermission,
       login,
       logout,
       register,
@@ -242,10 +213,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       roles,
       token,
-      hasRole,
-      hasAnyRole,
-      hasAllRoles,
       hasPermission,
+      hasAnyPermission,
       login,
       logout,
       register,
@@ -254,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   if (!initialized) {
-    return <LoadingScreen message="Se inițializează autentificarea..." />;
+    return <LoadingScreen message="Initialising authentication..." />;
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

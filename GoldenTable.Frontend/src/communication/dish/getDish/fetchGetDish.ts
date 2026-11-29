@@ -1,4 +1,4 @@
-import type { dish } from "../../../types/dish";
+import type { Dish } from "../../../types/dish";
 import baseUrl from "../../common/baseUrl";
 import fetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
@@ -12,6 +12,6 @@ export async function fetchGetDish(id: string, signal?: AbortSignal) {
   }
 
   const body = await response.json();
-  const output = body as dish;
+  const output = body as Dish;
   return output;
 }

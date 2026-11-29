@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import type { nutritionalInformation } from "../types/dish";
+import type { NutritionalInformation } from "../types/dish";
 import styles from "./NutritionalInformation.module.css";
 
 type NutritionalProps = {
-    nutritional: nutritionalInformation;
+    nutritional: NutritionalInformation;
 };
 
 export default function NutritionalInformation({ nutritional }: NutritionalProps) : ReactNode {

@@ -2,17 +2,18 @@ import { useState, type ReactNode } from "react";
 import ImageItem from "./ImageItem";
 import ModifyImageModal from "./ModifyImageModal";
 import styles from "./ManageImages.module.css";
-import fetchDeleteImage from "../../../communication/dish/deleteImage/fetchDeleteImage";
-import queryClient from "../../../communication/common/queryClient";
+import useDeleteImage from "../../../communication/dish/deleteImage/useDeleteImage";
 import useGetAllImages from "../../../communication/dish/getAllImages/useGetAllImages";
 import ConfirmationDialog from "../../../components/ConfirmationDialog";
-import { ApplicationError } from "../../../common/ApplicationError";
+import QueryError from "../../../components/QueryError";
+import { errorMessage } from "../../../common/orders";
 import useModal from "../../../components/useModal";
 import AddImageModal from "./AddImageModal";
 import { Can } from "../../../auth/Can";
 
 function ManageImages(): ReactNode {
-  const { data: images, isPending, isError, error } = useGetAllImages();
+  const imagesQuery = useGetAllImages();
+  const deleteImage = useDeleteImage();
   const {
     isOpen: addImageModalOpen,
     open: openAddImageModal,
@@ -32,6 +33,7 @@ function ManageImages(): ReactNode {
 
   function onDeleteImage(id: string) {
     setFocusedImageId(id);
+    deleteImage.reset();
     openConfirmation();
   }
 
@@ -40,37 +42,38 @@ function ManageImages(): ReactNode {
     openImageModal();
   }
 
-  function deleteImage(id: string) {
-    async function deleteAsyncFunction() {
-      try {
-        await fetchDeleteImage(id);
-        queryClient.invalidateQueries({ queryKey: ["images"] });
-      } catch (error: unknown) {
-        if (error instanceof ApplicationError) {
-          // Notification
-          return;
-        }
-        if (error instanceof Error) {
-          // Notification
-          return;
-        }
-        // Notification
-        console.error(
-          "An unknown error occured while trying to delete an image",
-          error,
-        );
-      }
-    }
-
-    deleteAsyncFunction();
+  function confirmDelete() {
+    // The dialog stays open until the server answers, so a failure is shown in it
+    deleteImage.mutate(focusedImageId, { onSuccess: closeConfirmation });
   }
 
-  if (isPending) {
-    return <div className={styles.loading}>Fetching images...</div>;
-  }
-
-  if (isError) {
-    return <div className={styles.error}>{`There was an error getting the images: ${error.message}`}</div>;
+  let content: ReactNode;
+  if (imagesQuery.isPending) {
+    content = <div className={styles.loading}>Fetching images...</div>;
+  } else if (imagesQuery.isError) {
+    content = (
+      <QueryError
+        title="Could not load the images"
+        error={imagesQuery.error}
+        onRetry={() => imagesQuery.refetch()}
+        retrying={imagesQuery.isFetching}
+      />
+    );
+  } else if (imagesQuery.data.length === 0) {
+    content = <p className={styles.emptyState}>No images yet.</p>;
+  } else {
+    content = (
+      <div className={styles.list}>
+        {imagesQuery.data.map((image) => (
+          <ImageItem
+            image={image}
+            onDelete={onDeleteImage}
+            onModify={onModifyImage}
+            key={image.id}
+          />
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -83,19 +86,7 @@ function ManageImages(): ReactNode {
           </button>
         </Can>
       </div>
-      <div className={styles.list}>
-        {images?.map((image) => (
-          <ImageItem
-            image={image}
-            onDelete={onDeleteImage}
-            onModify={onModifyImage}
-            key={image.id}
-          />
-        ))}
-      </div>
-      <div>
-        
-      </div>
+      {content}
 
       <AddImageModal
         isOpen={addImageModalOpen}
@@ -110,12 +101,12 @@ function ManageImages(): ReactNode {
 
       <ConfirmationDialog
         isOpen={confirmationIsOpen}
-        onClose={() => {
-          closeConfirmation();
-        }}
-        onSubmit={() => deleteImage(focusedImageId)}
+        onClose={closeConfirmation}
+        onSubmit={confirmDelete}
+        pending={deleteImage.isPending}
+        errors={deleteImage.isError ? [errorMessage(deleteImage.error)] : []}
         title="Are you sure?"
-        message="This action is ireversable and the image will be deleted forever (a very long time). Think carefully before pressing submit!"
+        message="This action is irreversible and the image will be deleted forever. Think carefully before pressing submit!"
       />
     </div>
   );

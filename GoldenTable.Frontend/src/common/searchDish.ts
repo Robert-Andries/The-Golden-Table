@@ -1,16 +1,16 @@
-import type { dish } from "../types/dish";
+import type { Dish } from "../types/dish";
 
 export default function searchDish(
-  dishes: dish[],
+  dishes: Dish[],
   searchTerm: string,
-): dish[] {
-  const output: dish[] = [];
+): Dish[] {
+  const output: Dish[] = [];
   const searchTermLower = searchTerm.toLowerCase();
   dishes.forEach((dish) => {
     if (
       dish.name.toLowerCase().includes(searchTermLower) ||
       dish.description.toLowerCase().includes(searchTermLower) ||
-      dish.category.toLowerCase().includes(searchTerm)
+      dish.category.toLowerCase().includes(searchTermLower)
     ) {
       output.push(dish);
       return;

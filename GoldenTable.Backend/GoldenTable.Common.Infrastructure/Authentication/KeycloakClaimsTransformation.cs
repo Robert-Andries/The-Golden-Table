@@ -23,6 +23,9 @@ internal sealed class KeycloakClaimsTransformation(IConfiguration configuration)
 
         identity.AddClaim(new Claim(TransformedClaimType, "true"));
 
+        // Only the roles of the configured API client become role claims. Realm roles and
+        // other clients' roles are ignored, so a role named like a permission elsewhere
+        // (e.g. a realm role "admin" or "dishes:create") grants nothing here.
         string? clientId = configuration["Keycloak:ClientId"];
 
         string? resourceAccessJson = principal.FindFirst("resource_access")?.Value;
@@ -48,30 +51,6 @@ internal sealed class KeycloakClaimsTransformation(IConfiguration configuration)
                             {
                                 AddRoleClaim(identity, r);
                             }
-                        }
-                    }
-                }
-            }
-            catch (JsonException)
-            {
-                // Ignore tokens with invalid JSON in claims
-            }
-        }
-
-        string? realmAccessJson = principal.FindFirst("realm_access")?.Value;
-        if (!string.IsNullOrWhiteSpace(realmAccessJson))
-        {
-            try
-            {
-                using var doc = JsonDocument.Parse(realmAccessJson);
-                if (doc.RootElement.TryGetProperty("roles", out JsonElement roles) &&
-                    roles.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (JsonElement role in roles.EnumerateArray())
-                    {
-                        if (role.GetString() is { } r)
-                        {
-                            AddRoleClaim(identity, r);
                         }
                     }
                 }

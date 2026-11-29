@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import styles from "./Order.module.css";
 
-type props = {
+type Props = {
   errors: string[];
 };
 
-export default function FormErrors({ errors }: props): ReactNode {
+export default function FormErrors({ errors }: Props): ReactNode {
   if (errors.length === 0) return null;
 
   return (

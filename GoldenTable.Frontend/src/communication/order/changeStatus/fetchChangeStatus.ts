@@ -3,7 +3,7 @@ import baseUrl from "../../common/baseUrl.ts";
 import apiFetch from "../../common/apiFetch.ts";
 import FetchError from "../../common/fetchError.ts";
 
-type requestBody = {
+type RequestBody = {
   orderId: string;
   newOrderStatus: OrderStatus;
   expectedVersion: number;
@@ -15,7 +15,7 @@ export default async function fetchChangeStatus(
   expectedVersion: number,
 ): Promise<void> {
   const url = baseUrl + "/orders/change-status";
-  const requestBody: requestBody = {
+  const requestBody: RequestBody = {
     orderId: orderId,
     newOrderStatus: status,
     expectedVersion: expectedVersion

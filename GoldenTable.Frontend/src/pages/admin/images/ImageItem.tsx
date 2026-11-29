@@ -2,16 +2,16 @@ import type { ReactNode } from "react";
 import placeholderImage from "../../../assets/default-placeholder-food.png";
 import styles from "./ImageItem.module.css";
 import { isValidUri } from "../../../common/validators";
-import type { image } from "../../../types/image";
+import type { Image } from "../../../types/image";
 import { Can } from "../../../auth/Can";
 
-type props = {
-  image: image;
+type Props = {
+  image: Image;
   onDelete: (id: string) => void;
   onModify: (id: string) => void;
 };
 
-function ImageItem({ image, onDelete, onModify }: props): ReactNode {
+function ImageItem({ image, onDelete, onModify }: Props): ReactNode {
   return (
     <div className={styles.card}>
       <img

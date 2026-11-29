@@ -1,7 +1,7 @@
-import type { ReactNode, InputHTMLAttributes } from "react";
+import { useId, type ReactNode, type InputHTMLAttributes } from "react";
 import styles from "./Input.module.css";
 
-interface props extends InputHTMLAttributes<HTMLInputElement> {
+interface Props extends InputHTMLAttributes<HTMLInputElement> {
   defaultText: string | number;
 }
 
@@ -9,17 +9,22 @@ export default function Input({
   name,
   type,
   defaultText,
+  id,
   ...rest
-}: props): ReactNode {
+}: Props): ReactNode {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+
   return (
     <div className={styles.container}>
-      <label className={styles.label}>{name}</label>
-      <input 
-        className={styles.input} 
-        name={name} 
-        type={type} 
-        defaultValue={defaultText} 
-        {...rest} 
+      <label className={styles.label} htmlFor={inputId}>{name}</label>
+      <input
+        id={inputId}
+        className={styles.input}
+        name={name}
+        type={type}
+        defaultValue={defaultText}
+        {...rest}
       />
     </div>
   );

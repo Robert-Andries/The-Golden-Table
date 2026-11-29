@@ -1,9 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Can } from "../../auth/Can";
+import { Permissions } from "../../auth/permissions";
 
 import { ApplicationError } from "../../common/ApplicationError";
 import { errorMessage, isOrderFinished, shortId } from "../../common/orders";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../components/QueryError";
 import useGetMyOrderById from "../../communication/order/getMyOrderById/useGetMyOrderById";
 import useRequestCancel from "../../communication/order/requestCancel/useRequestCancel";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
@@ -11,18 +14,18 @@ import FormErrors from "../../components/order/FormErrors";
 import OrderSummary from "../../components/order/OrderSummary";
 import useNotification from "../../components/order/useNotification";
 import useModal from "../../components/useModal";
-import type { dish } from "../../types/dish";
-import type { order } from "../../types/order";
+import type { Dish } from "../../types/dish";
+import type { Order } from "../../types/order";
 import ModifyItemsModal from "./ModifyItemsModal";
 import UpdateAddressModal from "./UpdateAddressModal";
 import styles from "./Orders.module.css";
 
-type props = {
-  order: order;
-  dishes: dish[];
+type Props = {
+  order: Order;
+  dishes: Dish[];
 };
 
-function DisplayMyOrder({ order, dishes }: props): ReactNode {
+function DisplayMyOrder({ order, dishes }: Props): ReactNode {
   const { message, notify } = useNotification();
   const itemsModal = useModal();
   const addressModal = useModal();
@@ -49,20 +52,26 @@ function DisplayMyOrder({ order, dishes }: props): ReactNode {
           <p className={styles.note}>This order is {order.status.toLowerCase()} and can no longer be changed.</p>
         ) : (
           <div className={styles.actions}>
-            <button type="button" className={styles.secondaryBtn} onClick={itemsModal.open}>
-              Modify items
-            </button>
-            <button type="button" className={styles.secondaryBtn} onClick={addressModal.open}>
-              Change address
-            </button>
-            <button
-              type="button"
-              className={styles.dangerBtn}
-              onClick={cancelDialog.open}
-              disabled={order.cancelRequested || requestCancel.isPending}
-            >
-              {order.cancelRequested ? "Cancellation requested" : "Request cancellation"}
-            </button>
+            <Can permission={Permissions.ModifyItems}>
+              <button type="button" className={styles.secondaryBtn} onClick={itemsModal.open}>
+                Modify items
+              </button>
+            </Can>
+            <Can permission={Permissions.UpdateAddress}>
+              <button type="button" className={styles.secondaryBtn} onClick={addressModal.open}>
+                Change address
+              </button>
+            </Can>
+            <Can permission={Permissions.RequestCancel}>
+              <button
+                type="button"
+                className={styles.dangerBtn}
+                onClick={cancelDialog.open}
+                disabled={order.cancelRequested || requestCancel.isPending}
+              >
+                {order.cancelRequested ? "Cancellation requested" : "Request cancellation"}
+              </button>
+            </Can>
           </div>
         )}
         <FormErrors errors={errors} />
@@ -100,7 +109,14 @@ export default function MyOrderDetail(): ReactNode {
   if (orderQuery.isPending) {
     content = <div className={styles.loading}>Loading the order...</div>;
   } else if (orderQuery.isError) {
-    content = <div className={styles.error}>Error: {orderQuery.error.message}</div>;
+content = (
+      <QueryError
+        title="Could not load the order"
+        error={orderQuery.error}
+        onRetry={() => orderQuery.refetch()}
+        retrying={orderQuery.isFetching}
+      />
+    );
   } else {
     content = <DisplayMyOrder order={orderQuery.data} dishes={dishes.data ?? []} />;
   }
@@ -113,6 +129,14 @@ export default function MyOrderDetail(): ReactNode {
           ← All my orders
         </Link>
       </div>
+      {dishes.isError && (
+        <QueryError
+          title="Dish names and prices could not be loaded"
+          error={dishes.error}
+          onRetry={() => dishes.refetch()}
+          retrying={dishes.isFetching}
+        />
+      )}
       {content}
     </div>
   );

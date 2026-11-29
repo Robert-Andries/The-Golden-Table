@@ -5,17 +5,17 @@ import useUpdateAddress from "../../communication/order/updateAddress/useUpdateA
 import Modal from "../../components/Modal";
 import AddressFields from "../../components/order/AddressFields";
 import FormErrors from "../../components/order/FormErrors";
-import type { order } from "../../types/order";
+import type { Order } from "../../types/order";
 import styles from "./Orders.module.css";
 
-type props = {
-  order: order;
+type Props = {
+  order: Order;
   onClose: () => void;
   onSaved: (message: string) => void;
 };
 
 /** Mount it only while open, so every opening starts from the order's current address. */
-export default function UpdateAddressModal({ order, onClose, onSaved }: props): ReactNode {
+export default function UpdateAddressModal({ order, onClose, onSaved }: Props): ReactNode {
   const [errors, setErrors] = useState<string[]>([]);
   // The version the form was opened on: a background refetch must not make stale edits look current
   const [expectedVersion] = useState(order.version);

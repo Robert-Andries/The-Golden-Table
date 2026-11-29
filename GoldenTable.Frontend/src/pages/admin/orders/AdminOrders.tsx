@@ -1,35 +1,39 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../../auth/useAuth";
+import { Permissions } from "../../../auth/permissions";
 
 import { allOrderStatuses } from "../../../common/orders";
 import useGetAllDishes from "../../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../../components/QueryError";
 import useGetOrders from "../../../communication/order/getOrders/useGetOrders";
-import type { dish } from "../../../types/dish";
-import type { order } from "../../../types/order";
+import type { Dish } from "../../../types/dish";
+import type { Order } from "../../../types/order";
 import type { OrderStatus } from "../../../types/orderStatus";
 import OrderList from "../../orders/OrderList";
 import styles from "../../orders/Orders.module.css";
 
 const CANCEL_REQUESTED = "CancelRequested";
-type filter = "All" | OrderStatus | typeof CANCEL_REQUESTED;
+type Filter = "All" | OrderStatus | typeof CANCEL_REQUESTED;
 
-type props = {
-  orders: order[];
-  dishes: dish[];
+type Props = {
+  orders: Order[];
+  dishes: Dish[];
 };
 
-function matchesFilter(order: order, selected: filter): boolean {
+function matchesFilter(order: Order, selected: Filter): boolean {
   if (selected === "All") return true;
   if (selected === CANCEL_REQUESTED) return order.cancelRequested;
   return order.status === selected;
 }
 
-function DisplayOrders({ orders, dishes }: props): ReactNode {
-  const [selected, setSelected] = useState<filter>("All");
-  const filters: filter[] = ["All", ...allOrderStatuses, CANCEL_REQUESTED];
+function DisplayOrders({ orders, dishes }: Props): ReactNode {
+  const { hasPermission } = useAuth();
+  const [selected, setSelected] = useState<Filter>("All");
+  const filters: Filter[] = ["All", ...allOrderStatuses, CANCEL_REQUESTED];
   const displayed = orders.filter((o) => matchesFilter(o, selected));
 
-  function label(f: filter): string {
+  function label(f: Filter): string {
     const count = orders.filter((o) => matchesFilter(o, f)).length;
     const name = f === CANCEL_REQUESTED ? "Cancel requested" : f;
     return `${name} (${count})`;
@@ -53,7 +57,12 @@ function DisplayOrders({ orders, dishes }: props): ReactNode {
       {displayed.length === 0 ? (
         <div className={styles.emptyState}>No orders match this filter.</div>
       ) : (
-        <OrderList orders={displayed} dishes={dishes} showCustomer />
+        <OrderList
+          orders={displayed}
+          dishes={dishes}
+          showCustomer
+          linkToDetails={hasPermission(Permissions.GetOrderById)}
+        />
       )}
     </>
   );
@@ -67,7 +76,14 @@ export default function AdminOrders(): ReactNode {
   if (orders.isPending) {
     content = <div className={styles.loading}>Loading orders, please wait...</div>;
   } else if (orders.isError) {
-    content = <div className={styles.error}>{`An error occurred while getting orders, ${orders.error.message}`}</div>;
+content = (
+      <QueryError
+        title="Could not load the orders"
+        error={orders.error}
+        onRetry={() => orders.refetch()}
+        retrying={orders.isFetching}
+      />
+    );
   } else if (orders.data.length === 0) {
     content = <div className={styles.emptyState}>No orders yet.</div>;
   } else {
@@ -82,6 +98,14 @@ export default function AdminOrders(): ReactNode {
           ← Admin dashboard
         </Link>
       </div>
+      {dishes.isError && (
+        <QueryError
+          title="Dish names and prices could not be loaded"
+          error={dishes.error}
+          onRetry={() => dishes.refetch()}
+          retrying={dishes.isFetching}
+        />
+      )}
       {content}
     </div>
   );
