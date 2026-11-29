@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../../../auth/useAuth";
+import { Permissions } from "../../../auth/permissions";
 
 import { allOrderStatuses } from "../../../common/orders";
 import useGetAllDishes from "../../../communication/dish/getAllDishes/useGetAllDishes";
@@ -26,6 +28,7 @@ function matchesFilter(order: Order, selected: Filter): boolean {
 }
 
 function DisplayOrders({ orders, dishes }: Props): ReactNode {
+  const { hasPermission } = useAuth();
   const [selected, setSelected] = useState<Filter>("All");
   const filters: Filter[] = ["All", ...allOrderStatuses, CANCEL_REQUESTED];
   const displayed = orders.filter((o) => matchesFilter(o, selected));
@@ -54,7 +57,12 @@ function DisplayOrders({ orders, dishes }: Props): ReactNode {
       {displayed.length === 0 ? (
         <div className={styles.emptyState}>No orders match this filter.</div>
       ) : (
-        <OrderList orders={displayed} dishes={dishes} showCustomer />
+        <OrderList
+          orders={displayed}
+          dishes={dishes}
+          showCustomer
+          linkToDetails={hasPermission(Permissions.GetOrderById)}
+        />
       )}
     </>
   );

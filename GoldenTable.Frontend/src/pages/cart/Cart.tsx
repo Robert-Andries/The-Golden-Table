@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
+import { Permissions } from "../../auth/permissions";
 import { useCart } from "../../cart/useCart";
 import { errorMessage, readAddress, validateAddress, validateItems } from "../../common/orders";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
@@ -18,7 +19,7 @@ type Props = {
 };
 
 function Checkout(): ReactNode {
-  const { authenticated, hasRole, login } = useAuth();
+  const { authenticated, hasPermission, login } = useAuth();
 
   if (!authenticated) {
     return (
@@ -31,7 +32,7 @@ function Checkout(): ReactNode {
     );
   }
 
-  if (!hasRole("orders:create")) {
+  if (!hasPermission(Permissions.CreateOrder)) {
     return <p className={styles.note}>Your account is not allowed to place orders.</p>;
   }
 
@@ -39,13 +40,13 @@ function Checkout(): ReactNode {
 }
 
 function DisplayCart({ dishes }: Props): ReactNode {
-  const { authenticated, hasRole } = useAuth();
+  const { authenticated, hasPermission } = useAuth();
   const { items, setItems, clear } = useCart();
   const navigate = useNavigate();
   const createOrder = useCreateOrder();
   const [errors, setErrors] = useState<string[]>([]);
 
-  const canOrder = authenticated && hasRole("orders:create");
+  const canOrder = authenticated && hasPermission(Permissions.CreateOrder);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

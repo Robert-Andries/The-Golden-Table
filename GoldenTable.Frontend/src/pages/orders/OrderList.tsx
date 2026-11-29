@@ -13,16 +13,24 @@ type Props = {
   dishes: Dish[];
   /** Shows the customer id on each row, for staff views */
   showCustomer?: boolean;
+  /** Whether rows open the order's detail page; off when the user may not view it */
+  linkToDetails?: boolean;
 };
 
 /** Orders, newest first, each linking to its detail page (relative to the current route). */
-export default function OrderList({ orders, dishes, showCustomer = false }: Props): ReactNode {
+export default function OrderList({
+  orders,
+  dishes,
+  showCustomer = false,
+  linkToDetails = true,
+}: Props): ReactNode {
   const sorted = [...orders].sort((a, b) => b.createdOnUtc.localeCompare(a.createdOnUtc));
 
   return (
     <div className={styles.list}>
-      {sorted.map((order) => (
-        <Link key={order.id} to={order.id} className={styles.row}>
+      {sorted.map((order) => {
+        const row = (
+          <>
           <div className={styles.rowMain}>
             <h2 className={styles.rowTitle}>Order #{shortId(order.id)}</h2>
             <div className={styles.rowMeta}>
@@ -36,8 +44,18 @@ export default function OrderList({ orders, dishes, showCustomer = false }: Prop
             </span>
           </div>
           <span className={styles.rowTotal}>{formatMoney(order.totalPriceAmount, order.totalPriceCurrency)}</span>
-        </Link>
-      ))}
+          </>
+        );
+        return linkToDetails ? (
+          <Link key={order.id} to={order.id} className={styles.row}>
+            {row}
+          </Link>
+        ) : (
+          <div key={order.id} className={styles.row}>
+            {row}
+          </div>
+        );
+      })}
     </div>
   );
 }

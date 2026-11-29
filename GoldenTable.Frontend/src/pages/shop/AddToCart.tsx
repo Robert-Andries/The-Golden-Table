@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
+import { Permissions } from "../../auth/permissions";
 import { useCart } from "../../cart/useCart";
 import { formatMoney, unitPrice } from "../../common/orders";
 import type { Dish } from "../../types/dish";
@@ -14,7 +15,7 @@ type Props = {
 const STANDARD_SIZE = "";
 
 export default function AddToCart({ dish }: Props): ReactNode {
-  const { authenticated, hasRole } = useAuth();
+  const { authenticated, hasPermission } = useAuth();
   const { addItem } = useCart();
   const [sizeName, setSizeName] = useState<string>(STANDARD_SIZE);
   const [quantity, setQuantity] = useState<number>(1);
@@ -30,7 +31,7 @@ export default function AddToCart({ dish }: Props): ReactNode {
   }, [added]);
 
   // Guests may fill a cart and connect at checkout; signed-in accounts need the permission
-  if (authenticated && !hasRole("orders:create")) return null;
+  if (authenticated && !hasPermission(Permissions.CreateOrder)) return null;
 
   function handleAdd() {
     if (!validQuantity) return;

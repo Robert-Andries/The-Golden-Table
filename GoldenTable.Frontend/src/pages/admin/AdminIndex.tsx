@@ -4,6 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import placeholderImg from "../../assets/default-placeholder-food.png";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
 import { Can } from "../../auth/Can";
+import { ImagePermissions, TagPermissions } from "../../auth/permissions";
 import QueryError from "../../components/QueryError";
 import styles from "./AdminIndex.module.css";
 
@@ -84,12 +85,12 @@ export default function AdminIndex(): ReactNode {
             Manage Orders
           </NavLink>
         </Can>
-        <Can permission="dishes:create-image">
+        <Can permissions={ImagePermissions}>
           <NavLink to="images" className={styles.addButton}>
             Manage Images
           </NavLink>
         </Can>
-        <Can permission="dishes:create-tag">
+        <Can permissions={TagPermissions}>
           <NavLink to="tags" className={styles.addButton}>
             Manage Tags
           </NavLink>

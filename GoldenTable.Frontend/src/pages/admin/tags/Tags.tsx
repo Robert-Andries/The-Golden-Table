@@ -4,6 +4,8 @@ import CreateTagModal from "./CreateTagModal";
 import ModifyTagModal from "./ModifyTagModal";
 import useModal from "../../../components/useModal";
 import { Can } from "../../../auth/Can";
+import { useAuth } from "../../../auth/useAuth";
+import { Permissions } from "../../../auth/permissions";
 import QueryError from "../../../components/QueryError";
 import styles from "./Tags.module.css";
 import type { DishTag } from "../../../types/dishTag";
@@ -17,8 +19,12 @@ function DisplayTags({ tagsQuery }: Props): ReactNode {
   const { isOpen: createModalIsOpen, close: createModalClose, open: createModalOpen } = useModal();
   const { isOpen: modifyModalIsOpen, close: modifyModalClose, open: modifyModalOpen } = useModal();
   const [selectedTag, setSelectedTag] = useState<DishTag | null>(null);
+  const { hasAnyPermission } = useAuth();
+  // The tag dialog only offers edit and delete, so it opens only for someone who can do either
+  const canModifyTags = hasAnyPermission([Permissions.EditTag, Permissions.DeleteTag]);
 
   function handleTagClick(tagId: string) {
+    if (!canModifyTags) return;
     const tag = tags.find((t) => t.id === tagId);
     if (tag) {
       setSelectedTag(tag);
@@ -54,7 +60,12 @@ function DisplayTags({ tagsQuery }: Props): ReactNode {
           <p className={styles.emptyState}>No tags found!</p>
         ) : (
           tags.map((tag) => (
-            <div key={tag.id} className={styles.tagCard} onClick={() => handleTagClick(tag.id)} role="button">
+            <div
+              key={tag.id}
+              className={styles.tagCard}
+              onClick={canModifyTags ? () => handleTagClick(tag.id) : undefined}
+              role={canModifyTags ? "button" : undefined}
+            >
               <h3 className={styles.tagValue}>{tag.value}</h3>
             </div>
           ))

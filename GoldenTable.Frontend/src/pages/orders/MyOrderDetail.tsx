@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Can } from "../../auth/Can";
+import { Permissions } from "../../auth/permissions";
 
 import { ApplicationError } from "../../common/ApplicationError";
 import { errorMessage, isOrderFinished, shortId } from "../../common/orders";
@@ -50,20 +52,26 @@ function DisplayMyOrder({ order, dishes }: Props): ReactNode {
           <p className={styles.note}>This order is {order.status.toLowerCase()} and can no longer be changed.</p>
         ) : (
           <div className={styles.actions}>
-            <button type="button" className={styles.secondaryBtn} onClick={itemsModal.open}>
-              Modify items
-            </button>
-            <button type="button" className={styles.secondaryBtn} onClick={addressModal.open}>
-              Change address
-            </button>
-            <button
-              type="button"
-              className={styles.dangerBtn}
-              onClick={cancelDialog.open}
-              disabled={order.cancelRequested || requestCancel.isPending}
-            >
-              {order.cancelRequested ? "Cancellation requested" : "Request cancellation"}
-            </button>
+            <Can permission={Permissions.ModifyItems}>
+              <button type="button" className={styles.secondaryBtn} onClick={itemsModal.open}>
+                Modify items
+              </button>
+            </Can>
+            <Can permission={Permissions.UpdateAddress}>
+              <button type="button" className={styles.secondaryBtn} onClick={addressModal.open}>
+                Change address
+              </button>
+            </Can>
+            <Can permission={Permissions.RequestCancel}>
+              <button
+                type="button"
+                className={styles.dangerBtn}
+                onClick={cancelDialog.open}
+                disabled={order.cancelRequested || requestCancel.isPending}
+              >
+                {order.cancelRequested ? "Cancellation requested" : "Request cancellation"}
+              </button>
+            </Can>
           </div>
         )}
         <FormErrors errors={errors} />
