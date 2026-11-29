@@ -19,5 +19,12 @@ export default defineConfig({
       VITE_KEYCLOAK_API_CLIENT_ID: 'goldentable-confidential-client',
     },
     css: { modules: { classNameStrategy: 'non-scoped' } },
+    // lcov is the format SonarQube Cloud reads; only used by `npm run test:coverage`
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'lcovonly'],
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**'],
+    },
   },
 })

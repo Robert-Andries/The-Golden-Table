@@ -9,7 +9,7 @@ on:
     branches: [ "main", "development", "release", "hot-fix" ]
     paths:
       - 'GoldenTable.Backend/**'
-      - '.github/workflows/ci-pipeline.yml'
+      - '.github/workflows/backend-ci.yml'
   workflow_dispatch:
 
 # A new push to the same branch or PR cancels the run that is still going for the old commit
@@ -33,6 +33,7 @@ jobs:
       # Secrets are not passed to PRs from forks, so SonarQube Cloud is skipped there
       RUN_SONAR: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
     steps:
+      # Full history so SonarQube Cloud can tell which code is new
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -72,6 +73,7 @@ jobs:
       - name: Restore
         run: dotnet restore "${{ env.Solution_Name }}"
 
+      # The frontend is analyzed by its own SonarQube Cloud project in frontend-ci.yml
       - name: Begin SonarQube Analysis
         if: env.RUN_SONAR == 'true'
         run: >
@@ -81,6 +83,7 @@ jobs:
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
           /d:sonar.host.url="https://sonarcloud.io"
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+          /d:sonar.exclusions="GoldenTable.Frontend/**"
 
       - name: Build
         run: dotnet build "${{ env.Solution_Name }}" --configuration Release --no-restore
