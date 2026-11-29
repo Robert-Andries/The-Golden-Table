@@ -4,7 +4,7 @@ on:
     branches: [ "main", "development", "release", "hot-fix" ]
     paths:
       - 'GoldenTable.Backend/**'
-      - '.github/workflows/ci-pipeline.yml'
+      - '.github/workflows/backend-ci.yml'
   pull_request:
     branches: [ "main", "development", "release", "hot-fix" ]
     paths:
