@@ -26,7 +26,7 @@ export default function ConfirmationDialog({
   message,
   pending,
   errors = [],
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   const tracksOperation = pending !== undefined;
 
   function handleSubmit() {

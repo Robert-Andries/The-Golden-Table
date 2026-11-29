@@ -5,7 +5,7 @@ type Props = {
   errors: string[];
 };
 
-export default function FormErrors({ errors }: Props): ReactNode {
+export default function FormErrors({ errors }: Readonly<Props>): ReactNode {
   if (errors.length === 0) return null;
 
   return (

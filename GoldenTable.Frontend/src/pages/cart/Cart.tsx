@@ -39,7 +39,7 @@ function Checkout(): ReactNode {
   return null;
 }
 
-function DisplayCart({ dishes }: Props): ReactNode {
+function DisplayCart({ dishes }: Readonly<Props>): ReactNode {
   const { authenticated, hasPermission } = useAuth();
   const { items, setItems, clear } = useCart();
   const navigate = useNavigate();

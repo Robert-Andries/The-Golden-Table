@@ -8,7 +8,7 @@ type Props = {
   dish: Dish;
 };
 
-function ShopDishCard({ dish }: Props): ReactNode {
+function ShopDishCard({ dish }: Readonly<Props>): ReactNode {
   const [displayedImage, setDisplayedImage] = useState<string>(
     dish.imagesUris.at(0) ?? "",
   );

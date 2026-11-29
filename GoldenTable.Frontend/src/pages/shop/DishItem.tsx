@@ -15,7 +15,7 @@ type Props = {
   dish: Dish;
 };
 
-function DisplayDishItem({ dish }: Props): ReactNode {
+function DisplayDishItem({ dish }: Readonly<Props>): ReactNode {
   const [selectedDishImage, setSelectedDishImage] = useState<string>(
     dish.imagesUris.at(0) || "",
   );

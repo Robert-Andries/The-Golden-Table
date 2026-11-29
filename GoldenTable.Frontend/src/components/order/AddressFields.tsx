@@ -8,7 +8,7 @@ type Props = {
   defaultAddress?: Address;
 };
 
-export default function AddressFields({ defaultAddress }: Props): ReactNode {
+export default function AddressFields({ defaultAddress }: Readonly<Props>): ReactNode {
   return (
     <div className={styles.addressGrid}>
       <Input type="text" name={addressFieldNames.county} defaultText={defaultAddress?.county ?? ""} autoComplete="address-level1" />

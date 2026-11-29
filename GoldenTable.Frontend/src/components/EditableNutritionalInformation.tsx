@@ -16,7 +16,7 @@ type NutritionalFormData = {
 
 export default function EditableNutritionalInformation({
   nutritional,
-}: NutritionalProps): ReactNode {
+}: Readonly<NutritionalProps>): ReactNode {
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>Nutritional Information per 100g</h2>

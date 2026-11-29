@@ -11,7 +11,7 @@ type Props = {
   onModify: (id: string) => void;
 };
 
-function ImageItem({ image, onDelete, onModify }: Props): ReactNode {
+function ImageItem({ image, onDelete, onModify }: Readonly<Props>): ReactNode {
   return (
     <div className={styles.card}>
       <img

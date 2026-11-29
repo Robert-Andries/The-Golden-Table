@@ -25,7 +25,7 @@ type Props = {
   dishes: Dish[];
 };
 
-function DisplayMyOrder({ order, dishes }: Props): ReactNode {
+function DisplayMyOrder({ order, dishes }: Readonly<Props>): ReactNode {
   const { message, notify } = useNotification();
   const itemsModal = useModal();
   const addressModal = useModal();

@@ -17,7 +17,7 @@ type Props = {
 };
 
 /** Mount it only while open, so every opening starts from the order's current items. */
-export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: Props): ReactNode {
+export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: Readonly<Props>): ReactNode {
   const [items, setItems] = useState<OrderItem[]>(order.items);
   // The version the form was opened on: a background refetch must not make stale edits look current
   const [expectedVersion] = useState(order.version);

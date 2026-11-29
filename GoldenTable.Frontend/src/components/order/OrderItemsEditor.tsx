@@ -13,7 +13,7 @@ type Props = {
 
 const STANDARD_SIZE = "";
 
-export default function OrderItemsEditor({ items, dishes, onChange, disabled = false }: Props): ReactNode {
+export default function OrderItemsEditor({ items, dishes, onChange, disabled = false }: Readonly<Props>): ReactNode {
   const [dishToAdd, setDishToAdd] = useState<string>("");
   const total = estimateTotal(items, dishes);
 

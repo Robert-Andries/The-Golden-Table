@@ -23,7 +23,7 @@ export default function OrderList({
   dishes,
   showCustomer = false,
   linkToDetails = true,
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   const sorted = [...orders].sort((a, b) => b.createdOnUtc.localeCompare(a.createdOnUtc));
 
   return (

@@ -11,7 +11,7 @@ export default function Input({
   defaultText,
   id,
   ...rest
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   const generatedId = useId();
   const inputId = id ?? generatedId;
 

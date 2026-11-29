@@ -22,7 +22,12 @@ function EditDish(): ReactNode {
     return <div className={styles.loading}>Loading dish details...</div>;
   }
 
-  const failed = dishQuery.isError ? dishQuery : tagsQuery.isError ? tagsQuery : null;
+  let failed: typeof dishQuery | typeof tagsQuery | null = null;
+  if (dishQuery.isError) {
+    failed = dishQuery;
+  } else if (tagsQuery.isError) {
+    failed = tagsQuery;
+  }
   if (failed) {
     return (
       <QueryError

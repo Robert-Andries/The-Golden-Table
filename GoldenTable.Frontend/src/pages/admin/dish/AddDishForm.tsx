@@ -16,7 +16,7 @@ type Props = {
   tagData: DishTag[];
 };
 
-export default function AddDishForm({ tagData }: Props): ReactNode {
+export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTags, setActiveTags] = useState<string[]>([]);

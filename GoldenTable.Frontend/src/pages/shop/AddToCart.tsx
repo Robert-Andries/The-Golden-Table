@@ -14,7 +14,7 @@ type Props = {
 
 const STANDARD_SIZE = "";
 
-export default function AddToCart({ dish }: Props): ReactNode {
+export default function AddToCart({ dish }: Readonly<Props>): ReactNode {
   const { authenticated, hasPermission } = useAuth();
   const { addItem } = useCart();
   const [sizeName, setSizeName] = useState<string>(STANDARD_SIZE);

@@ -16,10 +16,10 @@ type Props = {
 function ModifyImageFormContent({
   image,
   onClose,
-}: {
+}: Readonly<{
   image: Image;
   onClose: () => void;
-}): ReactNode {
+}>): ReactNode {
   const boundEditAction = async (prevState: unknown, formData: FormData) => {
     return editImageAction(prevState, formData, image.id, onClose);
   };

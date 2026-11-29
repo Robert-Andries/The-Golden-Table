@@ -48,6 +48,18 @@
   align-items: center;
   justify-content: center;
   min-width: 120px;
+  border: none;
+  font: inherit;
+  color: inherit;
+}
+
+.tagCard.readOnly {
+  cursor: default;
+}
+
+.tagCard.readOnly:hover {
+  transform: none;
+  background-color: var(--color-gray-800, #1f2937);
 }
 
 .tagCard:hover {
@@ -58,6 +70,7 @@
 .tagValue {
   margin: 0;
   font-size: 1.1rem;
+  font-weight: bold;
   color: var(--color-gray-200, #e5e7eb);
   text-align: center;
 }
