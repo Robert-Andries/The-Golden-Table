@@ -32,7 +32,7 @@ jobs:
           cache-dependency-path: GoldenTable.Frontend/package-lock.json
 
       - name: Restore
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Test
         run: npm test
