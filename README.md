@@ -1,92 +1,152 @@
 # The Golden Table
-**STATUS: ALPHA (WORK IN PROGRESS)**
 
-This application is currently in active development. Features, architecture, and database schemas are subject to breaking changes.
+The Golden Table is a restaurant management application: customers browse the menu and place orders, and staff manage the menu and the orders from an admin dashboard.
 
-A highly scalable, technical robust solution for managing restaurant operations. This application acts as the digital backbone for a restaurant, handling real-time order processing, tracking of delivery, reviews, and a staff dashboard.
+## Features
 
-## Overview
-The Golden Table is engineered to handle the complex, high-concurrency environment of a modern restaurant. Core capabilities include:
-
- - **Order Processing**: End-to-end lifecycle management of tickets from floor to kitchen.
-
-- **Menu & Inventory Catalog**: Item availability and categorization.
-
-- **Staff dashboard for Order & Inventory operations**: Providing a user-friendly way for staff to manage the insights of the system.
-
-The system is architected as a Modular Monolith, each module strictly being build using Clean Architecture and utilizing Domain-Driven Design (DDD) principles. This provides the operational simplicity of a single deployment unit while maintaining the strict logical boundaries and isolation required to easily transition to microservices if future scale demands it.
-
-## Technical Architecture
-Instead of a single set deployable unit, the solution is divided into multiple Modules (e.g. Catalog Module). Each module is strictly isolated and implements its own Clean Architecture stack:
-
- - **Domain** (GoldenTable.Modules.[Name].Domain): The core domain model. Contains rich Entities, Value Objects, and Domain Events. Independent of all other layers and external concerns.
-
-- **Application** (GoldenTable.Modules.[Name].Application): Use case orchestration. Implements CQRS via the Mediator pattern. Contains Commands, Queries, Validators, and internal event handlers.
-
-- **Infrastructure** (GoldenTable.Modules.[Name].Infrastructure): Module-specific implementation details. Contains EF Core configurations for PostgreSQL, Redis caching implementations and module specific repositories.
-
-- **Presentation** (GoldenTable.Modules.[Name].Presentation): Containing methods to map Minimal API endpoints specific to the module's use case.
-
-- **Testing** (GoldenTable.Modules.[Name].Tests.[TestingStrategy]): Having multiple testing strategies (e.g. Unit, integration, E2E) ensuring bug-free operations.
-
-- **Modules** communicate with each other exclusively through an docker hosted RabbitMQ that act as a message broker (for asynchronous communication), ensuring no direct database or domain coupling. To mitigate eventual inconsistencies, the Outbox pattern is applied.
+- **Menu catalog**: dishes with prices, sizes, tags, images and nutritional information.
+- **Ordering**: customers add dishes to a cart, place orders, follow them, change items or the delivery address and request a cancellation.
+- **Staff dashboard**: staff create and edit dishes, tags and images, and move orders through their statuses.
+- **Authentication and roles**: sign-in and role-based permissions through Keycloak.
 
 ## Tech Stack
 
-**Framework**: .NET 10.0
+**Backend**
+- .NET 10, ASP.NET Core Minimal APIs
+- EF Core with PostgreSQL (Npgsql)
+- Redis (distributed cache)
+- MediatR, FluentValidation, MassTransit, Quartz
+- Serilog, Swagger (Swashbuckle), health checks for PostgreSQL and Redis
+- JWT authentication against Keycloak
 
-**Architecture**: Modular Monolith, Clean Architecture (per module), DDD, CQRS
+**Frontend**
+- React 19, TypeScript, Vite
+- TanStack Query, React Router
+- keycloak-js
 
-**Database**: PostgreSQL (Relational persistence)
+**Testing**
+- Backend: xUnit, FluentAssertions, Bogus, NetArchTest, Testcontainers (PostgreSQL, Redis)
+- Frontend: Vitest, Testing Library, jsdom
 
-**Caching**: Redis (Distributed caching & idempotency keys)
+**Infrastructure**
+- Docker and Docker Compose (PostgreSQL 17, Redis, Keycloak, the API)
+- GitHub Actions, SonarQube Cloud, Snyk
 
-**Containerization**: Docker & Docker Compose
+## Getting Started
 
-**Testing**: xUnit, FluentAssertions, RedisContainer, PostgreSqlContainer, Bongo
-
-**CI Pipeline**: GitHub Actions (Build, Test, Snyk, SonarQube)
-
-## Setup Instructions
 ### Prerequisites
-- **.NET 10.0 SDK**
-  
-- **Docker Desktop** (Required for local PostgreSQL and Redis instances)
+- .NET 10 SDK
+- Node.js 24 and npm
+- Docker Desktop
+- An IDE (Visual Studio, JetBrains Rider or VS Code)
 
-- **A preferred IDE** (Visual Studio, JetBrains Rider, or VS Code)
+### 1. Clone the repository
 
-## Installation
-### Clone the repository:
-
-```Bash
-git clone https://github.com/your-username/the-golden-table.git
-cd the-golden-table
-```
-### Spin up Infrastructure (Database & Cache):
-Ensure Docker is running, then start the required services using the provided compose file:
-
-```Bash
-docker-compose up -d
+```bash
+git clone https://github.com/Robert-Andries/The-Golden-Table.git
+cd The-Golden-Table
 ```
 
-### Apply Migrations:
-Because this is a modular monolith, each module manages its own schema. The main API that orchestrates the modules will automatically apply migration. All you have to do is provide the postgres and redis connection string into `src/Api/GoldenTable.Api/appsettings.json`
+### 2. Start the backend
 
-### Testing
-Quality assurance is embedded into the pipeline. The modular structure isolates unit and integration tests per module(Requires Docker to spin up Testcontainers for PostgreSQL/Redis).
-```Bash
-dotnet test
+The compose file in `GoldenTable.Backend` starts PostgreSQL, Redis, Keycloak and the API:
+
+```bash
+cd GoldenTable.Backend
+docker compose up -d
 ```
 
-## CI Pipeline
-The project uses a robust GitHub Actions workflow for Continuous Integration:
+| Service    | Address                  |
+|------------|--------------------------|
+| API        | http://localhost:5000    |
+| Swagger UI | http://localhost:5000/swagger |
+| Keycloak   | http://localhost:18080 (admin / admin) |
+| PostgreSQL | localhost:5432 (postgres / postgres, database `goldentable`) |
+| Redis      | localhost:6379           |
 
-Triggers on push and pull_request to the main, release or develop branches.
+The API must run with `ASPNETCORE_ENVIRONMENT=Development`: the connection strings and Keycloak settings are in `appsettings.Development.json` (they use the container host names), and CORS for the frontend, Swagger and the automatic migrations are only turned on in Development. Visual Studio and Rider set this when they run the compose project.
 
-Executes dotnet build in Release configuration.
+Database migrations are applied automatically when the API starts, so no manual migration step is needed.
 
-Runs the full test suite (Unit, Integration, Architecture).
+### 3. Set up Keycloak
 
-Snyk Security Scan: Analyzes NuGet dependencies and Dockerfiles for known vulnerabilities.
+The realm is not imported automatically. Open the Keycloak admin console at http://localhost:18080, sign in as `admin` / `admin` and create a realm from `GoldenTable.Backend/realm-export.json`. It contains the `goldentable` realm with two clients:
 
-SonarQube Analysis: Enforces code quality, checks for code smells, and validates maintainability indices.
+- `goldentable-public-client`, used by the frontend to sign users in
+- `goldentable-confidential-client`, whose roles the API checks
+
+Then create users in the realm and give them the roles they need.
+
+### 4. Start the frontend
+
+```bash
+cd GoldenTable.Frontend
+cp .env.example .env
+npm ci
+npm run dev
+```
+
+The app runs at http://localhost:5173. The values in `.env.example` match the default ports above.
+
+## Testing
+
+Backend (the integration tests need Docker running, because they start PostgreSQL and Redis with Testcontainers):
+
+```bash
+dotnet test GoldenTable.Backend/GoldenTable.sln
+```
+
+Frontend:
+
+```bash
+cd GoldenTable.Frontend
+npm test
+```
+
+## Repository Layout
+
+```
+.github/workflows/      CI pipelines (backend-ci.yml, frontend-ci.yml)
+GoldenTable.Backend/    .NET solution (GoldenTable.sln), compose.yaml, Keycloak realm export
+GoldenTable.Frontend/   React single-page application
+```
+
+## Backend Architecture
+
+The backend is a **Modular Monolith**: it is deployed as one API (`GoldenTable.Api`), but the code is split into modules with strict boundaries, so a module could later be extracted into its own service. Each module is built with Clean Architecture and Domain-Driven Design.
+
+Current modules:
+
+- **Catalog**: dishes, tags, images and nutritional information.
+- **Orders**: orders, plus its own copy of the dish data it needs to take orders.
+
+Each module is made of these projects:
+
+- **Domain** (`GoldenTable.Modules.[Name].Domain`): entities, value objects and domain events. It depends on no other layer.
+- **Application** (`GoldenTable.Modules.[Name].Application`): use cases implemented with CQRS through MediatR: commands, queries, FluentValidation validators and event handlers.
+- **Infrastructure** (`GoldenTable.Modules.[Name].Infrastructure`): EF Core persistence for PostgreSQL (each module has its own schema and migrations), repositories and the module's outbox and inbox.
+- **Presentation** (`GoldenTable.Modules.[Name].Presentation`): Minimal API endpoints for the module.
+- **IntegrationEvents** (`GoldenTable.Modules.[Name].IntegrationEvents`): the public events other modules can consume. This is the only project another module may reference.
+- **Tests** (`GoldenTable.Modules.[Name].Tests.UnitTests`, `.IntegrationTests`, `.ArchitectureTests`).
+
+Code shared by all modules lives in `GoldenTable.Common.*` (Domain, Application, Infrastructure, Presentation).
+
+### Communication between modules
+
+Modules never touch each other's database or domain. They exchange integration events through **MassTransit**, currently with its **in-memory transport**. Delivery is made reliable with the **Outbox** and **Inbox** patterns: events are saved in the same transaction as the change that raised them and are processed by **Quartz** background jobs, which retry failures and skip messages that were already handled. The intervals, batch sizes and retry counts are set per module in `appsettings.json` (`Catalog` and `Orders` sections).
+
+## CI Pipelines
+
+There are two GitHub Actions workflows. Each runs on pushes and pull requests to `main`, `development`, `release` and `hot-fix`, only when files in its part of the repository change, and can also be started by hand.
+
+**Backend** (`.github/workflows/backend-ci.yml`):
+- Builds the solution in Release configuration. Warnings are treated as errors and the Sonar analyzers run during the build (see `Directory.Build.props`).
+- Runs all unit, integration and architecture tests and collects code coverage.
+- Sends the results to SonarQube Cloud.
+- Scans the NuGet dependencies with Snyk and fails on vulnerabilities of medium severity or higher.
+
+**Frontend** (`.github/workflows/frontend-ci.yml`):
+- Installs dependencies, runs the tests and builds the app.
+- Runs the tests with coverage and sends the results to a separate SonarQube Cloud project.
+
+SonarQube Cloud and Snyk are skipped for pull requests from forks, because those runs have no access to the secrets.
