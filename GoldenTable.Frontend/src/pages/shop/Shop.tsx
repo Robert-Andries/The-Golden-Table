@@ -11,7 +11,7 @@ type Props = {
   dishes: Dish[]
 }
 
-function DisplayShop({dishes} : Props) : ReactNode {
+function DisplayShop({ dishes }: Readonly<Props>): ReactNode {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const displayedDishes = searchDish(dishes ?? [], searchTerm);
 

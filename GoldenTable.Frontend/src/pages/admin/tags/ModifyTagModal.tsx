@@ -20,7 +20,7 @@ export default function ModifyTagModal({
   tag,
   isOpen,
   onClose,
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   const {
     isOpen: confirmationIsOpen,
     open: confirmationOpen,

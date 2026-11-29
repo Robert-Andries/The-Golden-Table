@@ -14,7 +14,7 @@ type Props = {
   tagsQuery: ReturnType<typeof useGetAllTags>;
 };
 
-function DisplayTags({ tagsQuery }: Props): ReactNode {
+function DisplayTags({ tagsQuery }: Readonly<Props>): ReactNode {
   const tags = tagsQuery.data ?? [];
   const { isOpen: createModalIsOpen, close: createModalClose, open: createModalOpen } = useModal();
   const { isOpen: modifyModalIsOpen, close: modifyModalClose, open: modifyModalOpen } = useModal();
@@ -59,16 +59,22 @@ function DisplayTags({ tagsQuery }: Props): ReactNode {
         {tags.length === 0 ? (
           <p className={styles.emptyState}>No tags found!</p>
         ) : (
-          tags.map((tag) => (
-            <div
-              key={tag.id}
-              className={styles.tagCard}
-              onClick={canModifyTags ? () => handleTagClick(tag.id) : undefined}
-              role={canModifyTags ? "button" : undefined}
-            >
-              <h3 className={styles.tagValue}>{tag.value}</h3>
-            </div>
-          ))
+          tags.map((tag) =>
+            canModifyTags ? (
+              <button
+                key={tag.id}
+                type="button"
+                className={styles.tagCard}
+                onClick={() => handleTagClick(tag.id)}
+              >
+                <span className={styles.tagValue}>{tag.value}</span>
+              </button>
+            ) : (
+              <div key={tag.id} className={`${styles.tagCard} ${styles.readOnly}`}>
+                <h3 className={styles.tagValue}>{tag.value}</h3>
+              </div>
+            ),
+          )
         )}
       </div>
       )}

@@ -10,7 +10,7 @@ type Props = {
 };
 
 /** A visible, announced error for a failed request, with an optional way to try again. */
-export default function QueryError({ error, title, onRetry, retrying = false }: Props): ReactNode {
+export default function QueryError({ error, title, onRetry, retrying = false }: Readonly<Props>): ReactNode {
   return (
     <div className={styles.container} role="alert">
       <p className={styles.message}>

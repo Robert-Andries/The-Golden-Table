@@ -34,7 +34,7 @@ const actionLabels: Record<OrderStatus, string> = {
 /** Final statuses: ask before applying them. */
 const needsConfirmation: OrderStatus[] = [OrderStatus.Rejected, OrderStatus.Cancelled];
 
-function DisplayAdminOrder({ order, dishes }: Props): ReactNode {
+function DisplayAdminOrder({ order, dishes }: Readonly<Props>): ReactNode {
   const { message, notify } = useNotification();
   const changeStatus = useChangeStatus();
   const [errors, setErrors] = useState<string[]>([]);

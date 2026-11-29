@@ -27,7 +27,7 @@ function matchesFilter(order: Order, selected: Filter): boolean {
   return order.status === selected;
 }
 
-function DisplayOrders({ orders, dishes }: Props): ReactNode {
+function DisplayOrders({ orders, dishes }: Readonly<Props>): ReactNode {
   const { hasPermission } = useAuth();
   const [selected, setSelected] = useState<Filter>("All");
   const filters: Filter[] = ["All", ...allOrderStatuses, CANCEL_REQUESTED];

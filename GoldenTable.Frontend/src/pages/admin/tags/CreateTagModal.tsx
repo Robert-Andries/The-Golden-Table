@@ -9,7 +9,7 @@ type Props = {
   onClose: () => void;
 };
 
-function CreateTagModal({ isOpen, onClose }: Props): ReactNode {
+function CreateTagModal({ isOpen, onClose }: Readonly<Props>): ReactNode {
   function boundCreateAction(formState: unknown, formData: FormData) {
     return createTagAction(formState, formData, onClose);
   }

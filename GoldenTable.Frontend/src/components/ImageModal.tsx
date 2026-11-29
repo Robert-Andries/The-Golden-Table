@@ -18,7 +18,7 @@ export default function ImageModal({
   onClose,
   preSelectedImageIds = [],
   extractedImages,
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   const { data: images, isLoading, isError, error, refetch, isFetching } = useGetAllImages();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(preSelectedImageIds)

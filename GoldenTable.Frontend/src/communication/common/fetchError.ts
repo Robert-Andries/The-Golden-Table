@@ -28,10 +28,11 @@ export default class FetchError extends ApplicationError {
     }
     if (isTransientStatus(response.status)) {
       const seconds = retryAfterMs !== undefined ? Math.max(1, Math.ceil(retryAfterMs / 1000)) : undefined;
+      const unit = seconds === 1 ? "second" : "seconds";
       finalMessage +=
         seconds === undefined
           ? " Please try again in a moment."
-          : ` Please try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`;
+          : ` Please try again in ${seconds} ${unit}.`;
     }
 
     return new FetchError(finalMessage, response.status, retryAfterMs);

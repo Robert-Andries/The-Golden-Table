@@ -11,7 +11,7 @@ type Props = {
   showCustomer?: boolean;
 };
 
-export default function OrderSummary({ order, dishes, showCustomer = false }: Props): ReactNode {
+export default function OrderSummary({ order, dishes, showCustomer = false }: Readonly<Props>): ReactNode {
   const { address } = order;
 
   return (

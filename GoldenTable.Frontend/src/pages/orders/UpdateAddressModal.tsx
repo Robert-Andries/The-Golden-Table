@@ -15,7 +15,7 @@ type Props = {
 };
 
 /** Mount it only while open, so every opening starts from the order's current address. */
-export default function UpdateAddressModal({ order, onClose, onSaved }: Props): ReactNode {
+export default function UpdateAddressModal({ order, onClose, onSaved }: Readonly<Props>): ReactNode {
   const [errors, setErrors] = useState<string[]>([]);
   // The version the form was opened on: a background refetch must not make stale edits look current
   const [expectedVersion] = useState(order.version);
