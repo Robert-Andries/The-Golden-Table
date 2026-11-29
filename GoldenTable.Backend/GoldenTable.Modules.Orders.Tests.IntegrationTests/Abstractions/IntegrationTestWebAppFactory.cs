@@ -13,10 +13,10 @@ public class IntegrationTestWebAppFactory : WebApplicationFactory<Program>, IAsy
 {
     public const int MaxAttempts = 3;
 
-    private readonly RedisContainer _cacheContainer = new RedisBuilder("redis:latest")
+    private readonly RedisContainer _cacheContainer = new RedisBuilder("redis:8")
         .Build();
 
-    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:latest")
+    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:17")
         .WithDatabase("goldentable")
         .WithUsername("postgres")
         .WithPassword("postgres")
