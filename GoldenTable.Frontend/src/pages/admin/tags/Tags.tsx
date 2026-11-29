@@ -4,14 +4,16 @@ import CreateTagModal from "./CreateTagModal";
 import ModifyTagModal from "./ModifyTagModal";
 import useModal from "../../../components/useModal";
 import { Can } from "../../../auth/Can";
+import QueryError from "../../../components/QueryError";
 import styles from "./Tags.module.css";
 import type { DishTag } from "../../../types/dishTag";
 
 type Props = {
-  tags: DishTag[];
+  tagsQuery: ReturnType<typeof useGetAllTags>;
 };
 
-function DisplayTags({ tags }: Props): ReactNode {
+function DisplayTags({ tagsQuery }: Props): ReactNode {
+  const tags = tagsQuery.data ?? [];
   const { isOpen: createModalIsOpen, close: createModalClose, open: createModalOpen } = useModal();
   const { isOpen: modifyModalIsOpen, close: modifyModalClose, open: modifyModalOpen } = useModal();
   const [selectedTag, setSelectedTag] = useState<DishTag | null>(null);
@@ -37,6 +39,16 @@ function DisplayTags({ tags }: Props): ReactNode {
         </Can>
       </div>
 
+      {tagsQuery.isPending && <div className={styles.loading}>Loading tags...</div>}
+      {tagsQuery.isError && (
+        <QueryError
+          title="Could not load the tags"
+          error={tagsQuery.error}
+          onRetry={() => tagsQuery.refetch()}
+          retrying={tagsQuery.isFetching}
+        />
+      )}
+      {tagsQuery.isSuccess && (
       <div className={styles.tagsGrid}>
         {tags.length === 0 ? (
           <p className={styles.emptyState}>No tags found!</p>
@@ -48,6 +60,7 @@ function DisplayTags({ tags }: Props): ReactNode {
           ))
         )}
       </div>
+      )}
 
       <CreateTagModal isOpen={createModalIsOpen} onClose={createModalClose} />
       {selectedTag && (
@@ -58,15 +71,8 @@ function DisplayTags({ tags }: Props): ReactNode {
 }
 
 function Tags() {
-  const { data, isPending, isError, error } = useGetAllTags();
-  if (isPending) {
-    return <div className={styles.loading}>Loading tags...</div>;
-  }
-  if (isError) {
-    return <div className={styles.error}>{error.message}</div>;
-  }
-
-  return <DisplayTags tags={data} />;
+  const tagsQuery = useGetAllTags();
+  return <DisplayTags tagsQuery={tagsQuery} />;
 }
 
 export default Tags;

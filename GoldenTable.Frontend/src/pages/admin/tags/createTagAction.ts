@@ -1,6 +1,6 @@
 import { ApplicationError } from "../../../common/ApplicationError";
 import { hasMinLength } from "../../../common/validators";
-import queryClient from "../../../communication/common/queryClient";
+import invalidateCatalog from "../../../communication/common/invalidateCatalog";
 import fetchCreateTag from "../../../communication/dish/createTag/fetchCreateTag";
 
 type ActionType = {
@@ -23,7 +23,7 @@ export default async function createTagAction(_prevState: unknown, formData : Fo
 
   try {
     await fetchCreateTag(name);
-    queryClient.invalidateQueries({queryKey: ['dishes', 'tags'], exact: true})
+    void invalidateCatalog();
     onClose();
   } catch(ex : unknown) {
     if(ex instanceof ApplicationError) {

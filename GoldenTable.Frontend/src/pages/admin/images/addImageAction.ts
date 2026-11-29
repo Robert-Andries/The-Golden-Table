@@ -1,5 +1,5 @@
 import { hasMinLength, isValidUri } from "../../../common/validators";
-import queryClient from "../../../communication/common/queryClient";
+import invalidateCatalog from "../../../communication/common/invalidateCatalog";
 import type { CreateImagePayload } from "../../../communication/dish/createImage/createImagePayload";
 import { fetchCreateImage } from "../../../communication/dish/createImage/fetchCreateImage";
 
@@ -38,7 +38,7 @@ export default async function actionFunction(_prevState: unknown, formData : For
 
     try {
       await fetchCreateImage(payload);
-      queryClient.invalidateQueries({queryKey: ['images']});
+      void invalidateCatalog();
       onClose();
     }
     catch(error : unknown) {

@@ -1,6 +1,6 @@
 import { ApplicationError } from "../../../common/ApplicationError";
 import { hasMinLength } from "../../../common/validators";
-import queryClient from "../../../communication/common/queryClient";
+import invalidateCatalog from "../../../communication/common/invalidateCatalog";
 import fetchEditTag from "../../../communication/dish/editTag/fetchEditTag";
 import type { DishTag } from "../../../types/dishTag";
 
@@ -28,7 +28,7 @@ export default async function modifyTagAction(_formState: unknown, formData : Fo
   }
   try {
     await fetchEditTag(tagId, payload);
-    queryClient.invalidateQueries({queryKey: ['dishes', 'tags']});
+    void invalidateCatalog();
     onClose();
   }
   catch(ex : unknown) {

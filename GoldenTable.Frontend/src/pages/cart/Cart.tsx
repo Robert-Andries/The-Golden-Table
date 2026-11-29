@@ -5,6 +5,7 @@ import { useAuth } from "../../auth/useAuth";
 import { useCart } from "../../cart/useCart";
 import { errorMessage, readAddress, validateAddress, validateItems } from "../../common/orders";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../components/QueryError";
 import useCreateOrder from "../../communication/order/create/useCreateOrder";
 import AddressFields from "../../components/order/AddressFields";
 import FormErrors from "../../components/order/FormErrors";
@@ -109,15 +110,22 @@ function DisplayCart({ dishes }: Props): ReactNode {
 }
 
 export default function Cart(): ReactNode {
-  const { data, isPending, isError, error } = useGetAllDishes();
+  const dishes = useGetAllDishes();
 
   let content: ReactNode;
-  if (isPending) {
+  if (dishes.isPending) {
     content = <div className={styles.loading}>Loading dishes, please wait...</div>;
-  } else if (isError) {
-    content = <div className={styles.error}>{`An error occurred while getting dishes, ${error.message}`}</div>;
+  } else if (dishes.isError) {
+    content = (
+      <QueryError
+        title="Could not load the dishes in your cart"
+        error={dishes.error}
+        onRetry={() => dishes.refetch()}
+        retrying={dishes.isFetching}
+      />
+    );
   } else {
-    content = <DisplayCart dishes={data} />;
+    content = <DisplayCart dishes={dishes.data} />;
   }
 
   return (

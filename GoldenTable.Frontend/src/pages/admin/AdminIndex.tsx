@@ -4,10 +4,11 @@ import { NavLink, useLocation } from "react-router-dom";
 import placeholderImg from "../../assets/default-placeholder-food.png";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
 import { Can } from "../../auth/Can";
+import QueryError from "../../components/QueryError";
 import styles from "./AdminIndex.module.css";
 
 export default function AdminIndex(): ReactNode {
-  const { data: dishes, isPending, isError, error } = useGetAllDishes();
+  const dishesQuery = useGetAllDishes();
   const location = useLocation();
   const locationState = location.state as { message?: string };
   const [notification, setNotification] = useState<string | undefined>(
@@ -24,14 +25,51 @@ export default function AdminIndex(): ReactNode {
     }
   }, [notification]);
 
-  if (isPending) {
-    return <div className={styles.loading}>Loading dishes, please wait...</div>;
-  }
-  if (isError) {
-    return (
-      <div className={styles.error}>{`An error occurred while getting dishes, ${error.message}`}</div>
+  let content: ReactNode;
+  if (dishesQuery.isPending) {
+    content = <div className={styles.loading}>Loading dishes, please wait...</div>;
+  } else if (dishesQuery.isError) {
+    content = (
+      <QueryError
+        title="Could not load the dishes"
+        error={dishesQuery.error}
+        onRetry={() => dishesQuery.refetch()}
+        retrying={dishesQuery.isFetching}
+      />
+    );
+  } else if (dishesQuery.data.length === 0) {
+    content = <div className={styles.emptyState}>No dishes found!</div>;
+  } else {
+    content = (
+      <div className={styles.list}>
+        {dishesQuery.data.map((dish) => (
+          <div key={dish.id} className={styles.row}>
+            <img
+              className={styles.image}
+              src={dish.imagesUris?.[0] || placeholderImg}
+              alt={dish.name}
+            />
+            <div className={styles.details}>
+              <h2 className={styles.name}>{dish.name}</h2>
+              <div className={styles.tags}>
+                {dish.tags?.map((tag) => (
+                  <h4 key={tag} className={styles.tag}>
+                    {tag}
+                  </h4>
+                ))}
+              </div>
+            </div>
+            <Can permission="dishes:edit">
+              <NavLink to={`edit/${dish.id}`} className={styles.editButton}>
+                Edit
+              </NavLink>
+            </Can>
+          </div>
+        ))}
+      </div>
     );
   }
+
   return (
     <div className={styles.container}>
       {notification && (
@@ -62,33 +100,7 @@ export default function AdminIndex(): ReactNode {
           </NavLink>
         </Can>
       </div>
-      {dishes.length === 0 && <div className={styles.emptyState}>No dishes found!</div>}
-      <div className={styles.list}>
-        {dishes.map((dish) => (
-          <div key={dish.id} className={styles.row}>
-            <img
-              className={styles.image}
-              src={dish.imagesUris?.[0] || placeholderImg}
-              alt={dish.name}
-            />
-            <div className={styles.details}>
-              <h2 className={styles.name}>{dish.name}</h2>
-              <div className={styles.tags}>
-                {dish.tags?.map((tag) => (
-                  <h4 key={tag} className={styles.tag}>
-                    {tag}
-                  </h4>
-                ))}
-              </div>
-            </div>
-            <Can permission="dishes:edit">
-              <NavLink to={`edit/${dish.id}`} className={styles.editButton}>
-                Edit
-              </NavLink>
-            </Can>
-          </div>
-        ))}
-      </div>
+      {content}
     </div>
   );
 }

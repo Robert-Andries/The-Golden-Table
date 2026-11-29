@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { ApplicationError } from "../../common/ApplicationError";
 import { errorMessage, isOrderFinished, shortId } from "../../common/orders";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../components/QueryError";
 import useGetMyOrderById from "../../communication/order/getMyOrderById/useGetMyOrderById";
 import useRequestCancel from "../../communication/order/requestCancel/useRequestCancel";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
@@ -100,7 +101,14 @@ export default function MyOrderDetail(): ReactNode {
   if (orderQuery.isPending) {
     content = <div className={styles.loading}>Loading the order...</div>;
   } else if (orderQuery.isError) {
-    content = <div className={styles.error}>Error: {orderQuery.error.message}</div>;
+content = (
+      <QueryError
+        title="Could not load the order"
+        error={orderQuery.error}
+        onRetry={() => orderQuery.refetch()}
+        retrying={orderQuery.isFetching}
+      />
+    );
   } else {
     content = <DisplayMyOrder order={orderQuery.data} dishes={dishes.data ?? []} />;
   }
@@ -113,6 +121,14 @@ export default function MyOrderDetail(): ReactNode {
           ← All my orders
         </Link>
       </div>
+      {dishes.isError && (
+        <QueryError
+          title="Dish names and prices could not be loaded"
+          error={dishes.error}
+          onRetry={() => dishes.refetch()}
+          retrying={dishes.isFetching}
+        />
+      )}
       {content}
     </div>
   );

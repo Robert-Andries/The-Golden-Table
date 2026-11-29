@@ -4,6 +4,7 @@ import styles from "./ModifyImageModal.module.css";
 import useGetImageById from "../../../communication/dish/getImageById/useGetImageById";
 import Input from "../../../components/Input";
 import Modal from "../../../components/Modal";
+import QueryError from "../../../components/QueryError";
 import type { Image } from "../../../types/image";
 
 type Props = {
@@ -78,14 +79,21 @@ function ModifyImageForm({
   imageId: string;
   onClose: () => void;
 }): ReactNode {
-  const { data: image, isPending, isError, error } = useGetImageById(imageId);
+  const { data: image, isPending, isError, error, refetch, isFetching } = useGetImageById(imageId);
 
   if (isPending) {
     return <p className={styles.loading}>Loading image...</p>;
   }
 
   if (isError) {
-    return <p className={styles.error}>{error.message}</p>;
+    return (
+      <QueryError
+        title="Could not load the image"
+        error={error}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
   }
 
   if (!image) {

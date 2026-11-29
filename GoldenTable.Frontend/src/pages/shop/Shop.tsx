@@ -4,6 +4,7 @@ import styles from "./Shop.module.css";
 import searchDish from "../../common/searchDish";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
 import ShopDishCard from "./ShopDishCard";
+import QueryError from "../../components/QueryError";
 import type { Dish } from "../../types/dish";
 
 type Props = {
@@ -32,16 +33,19 @@ function DisplayShop({dishes} : Props) : ReactNode {
 }
 
 function Shop(): ReactNode {
-  const { data, isPending, isError, error } = useGetAllDishes();
+  const { data, isPending, isError, error, refetch, isFetching } = useGetAllDishes();
   
   if (isPending) {
     return <div className={styles.loading}>Loading dishes, please wait...</div>;
   }
   if (isError) {
     return (
-      <div
-        className={styles.error}
-      >{`An error occured while getting dishes, ${error.message}`}</div>
+      <QueryError
+        title="Could not load the menu"
+        error={error}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
     );
   }
   if (data.length === 0) {

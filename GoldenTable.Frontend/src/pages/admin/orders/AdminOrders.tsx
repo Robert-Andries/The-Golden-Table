@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import { allOrderStatuses } from "../../../common/orders";
 import useGetAllDishes from "../../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../../components/QueryError";
 import useGetOrders from "../../../communication/order/getOrders/useGetOrders";
 import type { Dish } from "../../../types/dish";
 import type { Order } from "../../../types/order";
@@ -67,7 +68,14 @@ export default function AdminOrders(): ReactNode {
   if (orders.isPending) {
     content = <div className={styles.loading}>Loading orders, please wait...</div>;
   } else if (orders.isError) {
-    content = <div className={styles.error}>{`An error occurred while getting orders, ${orders.error.message}`}</div>;
+content = (
+      <QueryError
+        title="Could not load the orders"
+        error={orders.error}
+        onRetry={() => orders.refetch()}
+        retrying={orders.isFetching}
+      />
+    );
   } else if (orders.data.length === 0) {
     content = <div className={styles.emptyState}>No orders yet.</div>;
   } else {
@@ -82,6 +90,14 @@ export default function AdminOrders(): ReactNode {
           ← Admin dashboard
         </Link>
       </div>
+      {dishes.isError && (
+        <QueryError
+          title="Dish names and prices could not be loaded"
+          error={dishes.error}
+          onRetry={() => dishes.refetch()}
+          retrying={dishes.isFetching}
+        />
+      )}
       {content}
     </div>
   );
