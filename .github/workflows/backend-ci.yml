@@ -1,0 +1,135 @@
+name: Backend CI Pipeline
+on:
+  push:
+    branches: [ "main", "development", "release", "hot-fix" ]
+    paths:
+      - 'GoldenTable.Backend/**'
+      - '.github/workflows/ci-pipeline.yml'
+  pull_request:
+    branches: [ "main", "development", "release", "hot-fix" ]
+    paths:
+      - 'GoldenTable.Backend/**'
+      - '.github/workflows/ci-pipeline.yml'
+  workflow_dispatch:
+
+# A new push to the same branch or PR cancels the run that is still going for the old commit
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  Solution_Name: GoldenTable.Backend/GoldenTable.sln
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-test-analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Secrets are not passed to PRs from forks, so SonarQube Cloud is skipped there
+      RUN_SONAR: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        if: env.RUN_SONAR == 'true'
+        uses: actions/setup-java@v6
+        with:
+          java-version: 17
+          distribution: 'zulu'
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('GoldenTable.Backend/**/*.csproj', 'GoldenTable.Backend/Directory.Build.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      - name: Cache SonarQube Cloud packages
+        if: env.RUN_SONAR == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: Install SonarQube Cloud scanner
+        if: env.RUN_SONAR == 'true'
+        run: dotnet tool update dotnet-sonarscanner --tool-path "${{ runner.temp }}/scanner"
+
+      - name: Restore
+        run: dotnet restore "${{ env.Solution_Name }}"
+
+      - name: Begin SonarQube Analysis
+        if: env.RUN_SONAR == 'true'
+        run: >
+          "${{ runner.temp }}/scanner/dotnet-sonarscanner" begin
+          /k:"Robert-Andries_The-Golden-Table"
+          /o:"robisca-1"
+          /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+          /d:sonar.host.url="https://sonarcloud.io"
+          /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+
+      - name: Build
+        run: dotnet build "${{ env.Solution_Name }}" --configuration Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test "${{ env.Solution_Name }}"
+          --configuration Release
+          --no-build
+          --results-directory TestResults
+          --collect:"XPlat Code Coverage"
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+      - name: End SonarQube Analysis
+        if: env.RUN_SONAR == 'true'
+        run: >
+          "${{ runner.temp }}/scanner/dotnet-sonarscanner" end
+          /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+  security-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: SNYK_TOKENS
+    # Secrets are not passed to PRs from forks
+    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('GoldenTable.Backend/**/*.csproj', 'GoldenTable.Backend/Directory.Build.props') }}
+          restore-keys: ${{ runner.os }}-nuget-
+
+      # Snyk reads the resolved dependency graph that restore writes to obj/
+      - name: Restore
+        run: dotnet restore "${{ env.Solution_Name }}"
+
+      - name: Install Snyk CLI
+        uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+
+      - name: Snyk Security Scan
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: snyk test --file="${{ env.Solution_Name }}" --severity-threshold=medium
