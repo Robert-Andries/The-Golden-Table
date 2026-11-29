@@ -1,0 +1,41 @@
+name: Frontend CI pipeline
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - 'GoldenTable.Frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    branches: [ "main", "development", "release", "hot-fix" ]
+    paths:
+      - 'GoldenTable.Frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: GoldenTable.Frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: GoldenTable.Frontend/package-lock.json
+
+      - name: Restore
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
