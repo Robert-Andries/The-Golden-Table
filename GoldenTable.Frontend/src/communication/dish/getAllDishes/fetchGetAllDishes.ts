@@ -1,7 +1,7 @@
 import baseUrl from "../../common/baseUrl";
 import FetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
-import type { response as getAllResponse } from "./response";
+import type { GetAllDishesResponse as getAllResponse } from "./response";
 
 export async function fetchGetAllDishes(signal?: AbortSignal) {
   const requestUrl = baseUrl + "/dishes/get-all";

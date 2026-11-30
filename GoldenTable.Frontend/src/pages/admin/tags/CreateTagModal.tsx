@@ -4,12 +4,12 @@ import Input from "../../../components/Input";
 import createTagAction from "./createTagAction";
 import styles from "./Tags.module.css";
 
-type props = {
+type Props = {
   isOpen: boolean;
   onClose: () => void;
 };
 
-function CreateTagModal({ isOpen, onClose }: props): ReactNode {
+function CreateTagModal({ isOpen, onClose }: Readonly<Props>): ReactNode {
   function boundCreateAction(formState: unknown, formData: FormData) {
     return createTagAction(formState, formData, onClose);
   }

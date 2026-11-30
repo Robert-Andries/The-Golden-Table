@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Presentation.Endpoints;
 using GoldenTable.Common.Presentation.Results;
@@ -39,16 +40,23 @@ internal sealed class CreateDish : IEndpoint
             .RequirePermission(Permissions.CreateDish)
             .WithTags(Tags.Dish);
     }
-    internal sealed class Request
+    public sealed class Request
     {
+        [Required] 
         public string Name { get; set; }
+        [Required] 
         public string Description { get; set; }
         public decimal BasePriceAmount { get; set; }
+        [Required] 
         public string BasePriceCurrency { get; set; }
+        [Required] 
         public List<DishSize> DishSizes { get; set; }
+        [Required] 
         public NutritionalRequest NutritionalInformation { get; set; }
         public List<Guid> ImageIds { get; set; }
+        [Required] 
         public string DishCategory { get; set; }
+        [Required] 
         public List<Guid> TagIds { get; set; }
     }
 }

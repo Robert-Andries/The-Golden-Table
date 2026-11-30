@@ -1,3 +1,3 @@
-import type { order } from "../../../types/order";
+import type { Order } from "../../../types/order";
 
-export type response = order[];
+export type GetOrdersResponse = Order[];

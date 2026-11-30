@@ -1,37 +1,29 @@
 import { useEffect, type ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 import { useAuth } from "./useAuth";
+import type { Permission } from "./permissions";
 import { LoadingScreen } from "../components/LoadingScreen";
 import { Forbidden } from "../components/Forbidden";
 
 interface ProtectedRouteProps {
   children?: ReactNode;
-  role?: string;
-  roles?: string[];
-  permission?: string;
-  permissions?: string[];
+  /** Required single permission */
+  permission?: Permission;
+  /** Array of permissions */
+  permissions?: Permission[];
+  /** When several permissions are given, whether ALL must match (default: false, matches ANY) */
   requireAll?: boolean;
   redirectUri?: string;
 }
 
 export function ProtectedRoute({
   children,
-  role,
-  roles,
   permission,
   permissions,
   requireAll = false,
   redirectUri,
 }: ProtectedRouteProps): ReactNode {
-  const {
-    initialized,
-    authenticated,
-    hasRole,
-    hasAnyRole,
-    hasAllRoles,
-    hasPermission,
-    login,
-  } = useAuth();
+  const { initialized, authenticated, hasPermission, hasAnyPermission, login } = useAuth();
 
   useEffect(() => {
     if (initialized && !authenticated) {
@@ -47,17 +39,6 @@ export function ProtectedRoute({
     return <LoadingScreen message="Redirecting to login page..." />;
   }
 
-  if (role && !hasRole(role)) {
-    return <Forbidden requiredRole={role} />;
-  }
-
-  if (roles && roles.length > 0) {
-    const rolesMatch = requireAll ? hasAllRoles(roles) : hasAnyRole(roles);
-    if (!rolesMatch) {
-      return <Forbidden requiredRoles={roles} />;
-    }
-  }
-
   if (permission && !hasPermission(permission)) {
     return <Forbidden requiredPermission={permission} />;
   }
@@ -65,9 +46,13 @@ export function ProtectedRoute({
   if (permissions && permissions.length > 0) {
     const permissionsMatch = requireAll
       ? permissions.every((p) => hasPermission(p))
-      : permissions.some((p) => hasPermission(p));
+      : hasAnyPermission(permissions);
     if (!permissionsMatch) {
-      return <Forbidden requiredPermission={permissions.join(", ")} />;
+      return (
+        <Forbidden
+          requiredPermission={permissions.join(requireAll ? " and " : " or ")}
+        />
+      );
     }
   }
 

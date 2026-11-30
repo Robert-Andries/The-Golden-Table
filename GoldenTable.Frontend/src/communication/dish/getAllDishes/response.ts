@@ -1,3 +1,3 @@
-import type { dish } from "../../../types/dish";
+import type { Dish } from "../../../types/dish";
 
-export type response = dish[];
+export type GetAllDishesResponse = Dish[];

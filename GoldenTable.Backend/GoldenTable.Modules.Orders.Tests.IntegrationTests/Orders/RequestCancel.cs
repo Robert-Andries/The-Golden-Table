@@ -17,7 +17,7 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -35,7 +35,7 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -49,10 +49,10 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
         var customerId = Guid.NewGuid();
         Order order = await PutOrderInDbAsync(customerId);
         // The first request caches the order, so the second one is checked against the cached copy
-        Result first = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result first = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Act
-        Result second = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result second = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version + 1));
 
         // Assert
         first.IsSuccess.Should().BeTrue();
@@ -63,7 +63,7 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
     public async Task Should_ReturnNotFound_WhenOrderDoesNotExist()
     {
         // Act
-        Result result = await SendAsync(new RequestCancelCommand(Guid.NewGuid(), Guid.NewGuid()));
+        Result result = await SendAsync(new RequestCancelCommand(Guid.NewGuid(), Guid.NewGuid(), 0));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
@@ -76,7 +76,7 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(Guid.NewGuid());
 
         // Act
-        Result result = await SendAsync(new RequestCancelCommand(Guid.NewGuid(), order.Id));
+        Result result = await SendAsync(new RequestCancelCommand(Guid.NewGuid(), order.Id, order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
@@ -93,7 +93,7 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId, status);
 
         // Act
-        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -111,7 +111,7 @@ public sealed class RequestCancel(IntegrationTestWebAppFactory factory) : BaseIn
         Order order = await PutOrderInDbAsync(customerId, status);
 
         // Act
-        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id));
+        Result result = await SendAsync(new RequestCancelCommand(customerId, order.Id, order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.CannotRequestCancel);

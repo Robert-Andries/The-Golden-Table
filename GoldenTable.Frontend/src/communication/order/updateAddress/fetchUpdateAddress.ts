@@ -1,9 +1,9 @@
 import baseUrl from "../../common/baseUrl";
 import apiFetch from "../../common/apiFetch";
 import FetchError from "../../common/fetchError";
-import type { updateAddressPayload } from "./updateAddressPayload";
+import type { UpdateAddressPayload } from "./updateAddressPayload";
 
-export default async function fetchUpdateAddress(payload: updateAddressPayload): Promise<void> {
+export default async function fetchUpdateAddress(payload: UpdateAddressPayload): Promise<void> {
   const url = baseUrl + "/orders/update-address";
 
   const response = await apiFetch(url, {

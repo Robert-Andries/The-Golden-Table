@@ -23,6 +23,10 @@ internal static partial class DishLogs
     [LoggerMessage(LogLevel.Information, "Orders - Copy of dish with id: '{dishId}' updated successfully")]
     internal static partial void DishCopyUpdated(ILogger logger, Guid dishId);
 
+    [LoggerMessage(LogLevel.Information,
+        "Orders - Ignored event '{eventId}' for dish with id: '{dishId}', a newer change is already applied")]
+    internal static partial void StaleChangeIgnored(ILogger logger, Guid dishId, Guid eventId);
+
     [LoggerMessage(LogLevel.Information, "Orders - Copy of dish with id: '{dishId}' deleted")]
     internal static partial void DishCopyDeleted(ILogger logger, Guid dishId);
 }

@@ -26,8 +26,10 @@ public sealed class UpdateAddress : OrderBaseTest
         {
             return options.Excluding(o => o.Address)
                 .Excluding(o => o.ModifiedOnUtc)
+                .Excluding(o => o.Version)
                 .Excluding(o => o.DomainEvents);
         });
+        sut.Version.Should().Be(original.Version + 1);
         sut.Address.Should().Be(newAddress);
         sut.ModifiedOnUtc.Should().Be(SometimeUtc);
         sut.ModifiedOnUtc.Should().NotBe(sut.CreatedOnUtc);

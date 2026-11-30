@@ -73,8 +73,10 @@ public sealed class ChangeStatus : OrderBaseTest
         {
             return options.Excluding(o => o.Status)
                 .Excluding(o => o.ModifiedOnUtc)
+                .Excluding(o => o.Version)
                 .Excluding(o => o.DomainEvents);
         });
+        sut.Version.Should().Be(original.Version + 1);
         sut.Status.Should().Be(to);
         sut.ModifiedOnUtc.Should().Be(SometimeUtc);
         OrderStatusChangedDomainEvent domainEvent = AssertDomainEventWasPublished<OrderStatusChangedDomainEvent>(sut);

@@ -1,19 +1,20 @@
 import type { ReactNode } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
+import { AdminAreaPermissions, Permissions } from "../auth/permissions";
 import { useCart } from "../cart/useCart";
 import style from "./MainHeader.module.css";
 
 function MainHeader(): ReactNode {
-  const { authenticated, user, hasRole, login, logout } = useAuth();
-  const isAdmin = hasRole("admin");
+  const { authenticated, user, hasPermission, hasAnyPermission, login, logout } = useAuth();
+  const isAdmin = hasAnyPermission(AdminAreaPermissions);
   const { count: cartCount } = useCart();
   // Guests can fill a cart and connect at checkout
-  const canOrder = !authenticated || hasRole("orders:create");
-  const canViewOwnOrders = authenticated && hasRole("orders:view-own-orders");
+  const canOrder = !authenticated || hasPermission(Permissions.CreateOrder);
+  const canViewOwnOrders = authenticated && hasPermission(Permissions.ViewOwnOrders);
 
   const displayName =
-    user?.fullName || user?.username || user?.email || "Utilizator";
+    user?.fullName || user?.username || user?.email || "User";
   const initial = (user?.firstName?.[0] || user?.username?.[0] || "U").toUpperCase();
 
   return (

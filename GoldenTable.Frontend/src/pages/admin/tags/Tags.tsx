@@ -4,19 +4,27 @@ import CreateTagModal from "./CreateTagModal";
 import ModifyTagModal from "./ModifyTagModal";
 import useModal from "../../../components/useModal";
 import { Can } from "../../../auth/Can";
+import { useAuth } from "../../../auth/useAuth";
+import { Permissions } from "../../../auth/permissions";
+import QueryError from "../../../components/QueryError";
 import styles from "./Tags.module.css";
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
 
-type props = {
-  tags: dishTag[];
+type Props = {
+  tagsQuery: ReturnType<typeof useGetAllTags>;
 };
 
-function DisplayTags({ tags }: props): ReactNode {
+function DisplayTags({ tagsQuery }: Readonly<Props>): ReactNode {
+  const tags = tagsQuery.data ?? [];
   const { isOpen: createModalIsOpen, close: createModalClose, open: createModalOpen } = useModal();
   const { isOpen: modifyModalIsOpen, close: modifyModalClose, open: modifyModalOpen } = useModal();
-  const [selectedTag, setSelectedTag] = useState<dishTag | null>(null);
+  const [selectedTag, setSelectedTag] = useState<DishTag | null>(null);
+  const { hasAnyPermission } = useAuth();
+  // The tag dialog only offers edit and delete, so it opens only for someone who can do either
+  const canModifyTags = hasAnyPermission([Permissions.EditTag, Permissions.DeleteTag]);
 
   function handleTagClick(tagId: string) {
+    if (!canModifyTags) return;
     const tag = tags.find((t) => t.id === tagId);
     if (tag) {
       setSelectedTag(tag);
@@ -37,17 +45,39 @@ function DisplayTags({ tags }: props): ReactNode {
         </Can>
       </div>
 
+      {tagsQuery.isPending && <div className={styles.loading}>Loading tags...</div>}
+      {tagsQuery.isError && (
+        <QueryError
+          title="Could not load the tags"
+          error={tagsQuery.error}
+          onRetry={() => tagsQuery.refetch()}
+          retrying={tagsQuery.isFetching}
+        />
+      )}
+      {tagsQuery.isSuccess && (
       <div className={styles.tagsGrid}>
         {tags.length === 0 ? (
           <p className={styles.emptyState}>No tags found!</p>
         ) : (
-          tags.map((tag) => (
-            <div key={tag.id} className={styles.tagCard} onClick={() => handleTagClick(tag.id)} role="button">
-              <h3 className={styles.tagValue}>{tag.value}</h3>
-            </div>
-          ))
+          tags.map((tag) =>
+            canModifyTags ? (
+              <button
+                key={tag.id}
+                type="button"
+                className={styles.tagCard}
+                onClick={() => handleTagClick(tag.id)}
+              >
+                <span className={styles.tagValue}>{tag.value}</span>
+              </button>
+            ) : (
+              <div key={tag.id} className={`${styles.tagCard} ${styles.readOnly}`}>
+                <h3 className={styles.tagValue}>{tag.value}</h3>
+              </div>
+            ),
+          )
         )}
       </div>
+      )}
 
       <CreateTagModal isOpen={createModalIsOpen} onClose={createModalClose} />
       {selectedTag && (
@@ -58,15 +88,8 @@ function DisplayTags({ tags }: props): ReactNode {
 }
 
 function Tags() {
-  const { data, isPending, isError, error } = useGetAllTags();
-  if (isPending) {
-    return <div className={styles.loading}>Loading tags...</div>;
-  }
-  if (isError) {
-    return <div className={styles.error}>{error.message}</div>;
-  }
-
-  return <DisplayTags tags={data} />;
+  const tagsQuery = useGetAllTags();
+  return <DisplayTags tagsQuery={tagsQuery} />;
 }
 
 export default Tags;

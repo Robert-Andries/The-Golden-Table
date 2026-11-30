@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
+import QueryError from "../../components/QueryError";
 import useGetOrdersByCustomer from "../../communication/order/getOrdersByCustomer/useGetOrdersByCustomer";
 import OrderList from "./OrderList";
 import styles from "./Orders.module.css";
@@ -14,7 +15,14 @@ export default function MyOrders(): ReactNode {
   if (orders.isPending) {
     content = <div className={styles.loading}>Loading your orders...</div>;
   } else if (orders.isError) {
-    content = <div className={styles.error}>{`An error occurred while getting your orders, ${orders.error.message}`}</div>;
+content = (
+      <QueryError
+        title="Could not load your orders"
+        error={orders.error}
+        onRetry={() => orders.refetch()}
+        retrying={orders.isFetching}
+      />
+    );
   } else if (orders.data.length === 0) {
     content = (
       <div className={styles.emptyState}>
@@ -36,6 +44,14 @@ export default function MyOrders(): ReactNode {
           Go to cart
         </Link>
       </div>
+      {dishes.isError && (
+        <QueryError
+          title="Dish names and prices could not be loaded"
+          error={dishes.error}
+          onRetry={() => dishes.refetch()}
+          retrying={dishes.isFetching}
+        />
+      )}
       {content}
     </div>
   );

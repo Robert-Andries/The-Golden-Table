@@ -2,13 +2,13 @@ import baseUrl from "../../common/baseUrl";
 import FetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
 
-type requestBody = {
+type RequestBody = {
   value: string;
 };
 
 export default async function fetchCreateTag(name: string): Promise<void> {
   const url = baseUrl + "/dishes/tags/create";
-  const body: requestBody = {
+  const body: RequestBody = {
     value: name,
   };
   const response = await apiFetch(url, {

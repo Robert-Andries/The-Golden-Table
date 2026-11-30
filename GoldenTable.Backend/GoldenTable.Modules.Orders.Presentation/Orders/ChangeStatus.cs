@@ -21,7 +21,10 @@ internal sealed class ChangeStatus : IEndpoint
     {
         app.MapPut("orders/change-status", async ([FromBody] Request request, ISender sender) =>
             {
-                Result result = await sender.Send(new ChangeStatusCommand(request.OrderId, request.NewOrderStatus));
+                Result result = await sender.Send(new ChangeStatusCommand(
+                    request.OrderId,
+                    request.NewOrderStatus,
+                    request.ExpectedVersion));
 
                 return result.Match(Results.NoContent, ApiResults.Problem);
             })
@@ -33,5 +36,6 @@ internal sealed class ChangeStatus : IEndpoint
     {
         public Guid OrderId { get; init; }
         public OrderStatus NewOrderStatus { get; init; }
+        public int ExpectedVersion { get; init; }
     }
 }

@@ -7,18 +7,19 @@ export interface UserProfile {
   fullName?: string;
 }
 
+import type { Permission } from "./permissions";
+
 export interface AuthContextValue {
   initialized: boolean;
   authenticated: boolean;
   user: UserProfile | null;
   username?: string;
   email?: string;
+  /** The roles the API sees in the token: the API client's roles only. */
   roles: string[];
   token?: string;
-  hasRole: (role: string) => boolean;
-  hasAnyRole: (roles: string[]) => boolean;
-  hasAllRoles: (roles: string[]) => boolean;
-  hasPermission: (permission: string) => boolean;
+  hasPermission: (permission: Permission) => boolean;
+  hasAnyPermission: (permissions: Permission[]) => boolean;
   login: (redirectUri?: string) => Promise<void>;
   logout: (redirectUri?: string) => Promise<void>;
   register: (redirectUri?: string) => Promise<void>;

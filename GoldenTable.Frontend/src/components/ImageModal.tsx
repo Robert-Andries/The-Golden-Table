@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import { useState, useEffect } from "react";
 import Modal from "./Modal";
+import QueryError from "./QueryError";
 import useGetAllImages from "../communication/dish/getAllImages/useGetAllImages";
 import styles from "./ImageModal.module.css";
-import type { image } from "../types/image";
+import type { Image } from "../types/image";
 
-type props = {
+type Props = {
   isOpen: boolean;
   onClose: () => void;
   preSelectedImageIds?: string[];
-  extractedImages: (selectedImages: image[]) => void;
+  extractedImages: (selectedImages: Image[]) => void;
 };
 
 export default function ImageModal({
@@ -17,8 +18,8 @@ export default function ImageModal({
   onClose,
   preSelectedImageIds = [],
   extractedImages,
-}: props): ReactNode {
-  const { data: images, isLoading, isError } = useGetAllImages();
+}: Readonly<Props>): ReactNode {
+  const { data: images, isLoading, isError, error, refetch, isFetching } = useGetAllImages();
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(preSelectedImageIds)
   );
@@ -60,7 +61,12 @@ export default function ImageModal({
       {isLoading && <p className={styles.loading}>Loading images…</p>}
 
       {isError && (
-        <p className={styles.error}>Failed to load images. Please try again.</p>
+        <QueryError
+          title="Could not load the images"
+          error={error}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
       )}
 
       {images && images.length === 0 && (

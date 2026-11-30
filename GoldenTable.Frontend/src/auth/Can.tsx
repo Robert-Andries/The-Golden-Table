@@ -1,16 +1,13 @@
 import type { ReactNode } from "react";
 import { useAuth } from "./useAuth";
+import type { Permission } from "./permissions";
 
 export interface CanProps {
-  /** Required single role */
-  role?: string;
-  /** Array of roles */
-  roles?: string[];
   /** Required single permission */
-  permission?: string;
+  permission?: Permission;
   /** Array of permissions */
-  permissions?: string[];
-  /** When multiple roles or permissions are specified, whether ALL must match (default: false, matches ANY) */
+  permissions?: Permission[];
+  /** When several permissions are given, whether ALL must match (default: false, matches ANY) */
   requireAll?: boolean;
   /** Content to render if authorized */
   children: ReactNode;
@@ -18,44 +15,28 @@ export interface CanProps {
   fallback?: ReactNode;
 }
 
+/** Renders its children only if the user holds the permission(s) the API will check. */
 export function Can({
-  role,
-  roles,
   permission,
   permissions,
   requireAll = false,
   children,
   fallback = null,
 }: CanProps): ReactNode {
-  const { authenticated, hasRole, hasAnyRole, hasAllRoles, hasPermission } = useAuth();
+  const { authenticated, hasPermission, hasAnyPermission } = useAuth();
 
   if (!authenticated) {
     return <>{fallback}</>;
   }
 
-  // Check single role
-  if (role && !hasRole(role)) {
-    return <>{fallback}</>;
-  }
-
-  // Check multiple roles
-  if (roles && roles.length > 0) {
-    const rolesMatch = requireAll ? hasAllRoles(roles) : hasAnyRole(roles);
-    if (!rolesMatch) {
-      return <>{fallback}</>;
-    }
-  }
-
-  // Check single permission
   if (permission && !hasPermission(permission)) {
     return <>{fallback}</>;
   }
 
-  // Check multiple permissions
   if (permissions && permissions.length > 0) {
     const permissionsMatch = requireAll
       ? permissions.every((p) => hasPermission(p))
-      : permissions.some((p) => hasPermission(p));
+      : hasAnyPermission(permissions);
     if (!permissionsMatch) {
       return <>{fallback}</>;
     }

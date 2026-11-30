@@ -21,4 +21,7 @@ public static class DishErrors
 
     public static Error NotFound { get; } = new("DishErrors.NotFound",
         "The dish was not found.", ErrorType.NotFound);
+
+    public static Error StaleChange { get; } = new("DishErrors.StaleChange",
+        "A newer change was already applied to the dish.", ErrorType.Conflict);
 }

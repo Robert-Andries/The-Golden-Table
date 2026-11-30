@@ -1,4 +1,5 @@
 ﻿using GoldenTable.Common.Application.Clock;
+using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Application.Messaging;
 using GoldenTable.Common.Domain;
 using GoldenTable.Modules.Orders.Application.Abstractions.Data;
@@ -28,14 +29,28 @@ internal sealed class UpdateAddressCommandHandler(
             return Result.Failure(OrderErrors.NotFound);
         }
 
+        // The client acted on the version it read; if the order changed since, its request is based on stale data
+        if (order.Version != request.ExpectedVersion)
+        {
+            return Result.Failure(OrderErrors.ConcurrencyConflict);
+        }
+
         Result orderResult = order.UpdateAddress(request.NewAddress, dateTimeProvider.UtcNow);
         if (orderResult.IsFailure)
         {
             return Result.Failure(orderResult.Error);
         }
         
-        await orderRepository.UpdateAsync(order, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (ConcurrencyException)
+        {
+            // Someone else saved the order between loading it above and saving it here
+            return Result.Failure(OrderErrors.ConcurrencyConflict);
+        }
+
         await orderCacheService.UpdateAsync(order, cancellationToken);
 
         return Result.Success();

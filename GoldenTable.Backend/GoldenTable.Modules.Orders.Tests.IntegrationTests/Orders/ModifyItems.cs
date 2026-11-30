@@ -24,7 +24,8 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Result result = await SendAsync(new ModifyItemsCommand(
             customerId,
             order.Id,
-            [(pizza.Id, "Large", 2), (drink.Id, null, 1)]));
+            [(pizza.Id, "Large", 2), (drink.Id, null, 1)],
+            order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -42,13 +43,14 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Order order = await PutOrderInDbAsync(customerId);
         Dish dish = await PutDishInDbAsync(2m);
         // The first change caches the order, so the second one starts from the cached copy
-        Result first = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 1)]));
+        Result first = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 1)], order.Version));
 
         // Act
         Result second = await SendAsync(new ModifyItemsCommand(
             customerId,
             order.Id,
-            [(dish.Id, null, 5), (order.Items.First().DishId, null, 1)]));
+            [(dish.Id, null, 5), (order.Items.First().DishId, null, 1)],
+            order.Version + 1));
 
         // Assert
         first.IsSuccess.Should().BeTrue();
@@ -68,7 +70,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 1)]));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 1)], order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -82,7 +84,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(Guid.NewGuid(), Guid.NewGuid(), [(dish.Id, null, 1)]));
+        Result result = await SendAsync(new ModifyItemsCommand(Guid.NewGuid(), Guid.NewGuid(), [(dish.Id, null, 1)], 0));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
@@ -96,7 +98,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(Guid.NewGuid(), order.Id, [(dish.Id, null, 3)]));
+        Result result = await SendAsync(new ModifyItemsCommand(Guid.NewGuid(), order.Id, [(dish.Id, null, 3)], order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
@@ -113,7 +115,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, []));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [], order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidItems);
@@ -131,7 +133,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, quantity)]));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, quantity)], order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidQuantity);
@@ -146,7 +148,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Order order = await PutOrderInDbAsync(customerId);
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(Guid.NewGuid(), null, 1)]));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(Guid.NewGuid(), null, 1)], order.Version));
 
         // Assert
         result.Error.Should().Be(DishErrors.NotFound);
@@ -162,7 +164,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync(10m, "EUR", new DishSize("Small", 0, 300));
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, "Huge", 1)]));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, "Huge", 1)], order.Version));
 
         // Assert
         result.Error.Should().Be(DishErrors.InvalidSize);
@@ -180,7 +182,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync(7m);
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 2)]));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 2)], order.Version));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -199,7 +201,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 4)]));
+        Result result = await SendAsync(new ModifyItemsCommand(customerId, order.Id, [(dish.Id, null, 4)], order.Version));
 
         // Assert
         result.Error.Should().Be(OrderErrors.CannotModifyItems);

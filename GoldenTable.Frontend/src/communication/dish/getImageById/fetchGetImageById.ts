@@ -1,9 +1,9 @@
-import type { image } from "../../../types/image";
+import type { Image } from "../../../types/image";
 import baseUrl from "../../common/baseUrl";
 import FetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
 
-export default async function fetchGetImageById(id: string): Promise<image> {
+export default async function fetchGetImageById(id: string): Promise<Image> {
   const uri = baseUrl + `/images/get/${id}`;
   const response = await apiFetch(uri);
 
@@ -12,6 +12,6 @@ export default async function fetchGetImageById(id: string): Promise<image> {
   }
 
   const body = await response.json();
-  const image = body as image;
+  const image = body as Image;
   return image;
 }

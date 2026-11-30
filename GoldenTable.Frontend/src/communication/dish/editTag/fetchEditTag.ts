@@ -1,15 +1,15 @@
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
 import baseUrl from "../../common/baseUrl";
 import fetchError from "../../common/fetchError";
 import apiFetch from "../../common/apiFetch";
 
-type requestBody = {
+type RequestBody = {
   value: string;
 };
 
-export default async function fetchEditTag(id: string, tag: dishTag) {
+export default async function fetchEditTag(id: string, tag: DishTag) {
   const url = baseUrl + `/dishes/tags/edit/${id}`;
-  const requestBody: requestBody = {
+  const requestBody: RequestBody = {
     value: tag.value,
   };
 

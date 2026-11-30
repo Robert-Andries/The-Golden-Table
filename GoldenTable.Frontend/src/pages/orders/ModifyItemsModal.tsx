@@ -5,20 +5,22 @@ import useModifyItems from "../../communication/order/modifyItems/useModifyItems
 import Modal from "../../components/Modal";
 import FormErrors from "../../components/order/FormErrors";
 import OrderItemsEditor from "../../components/order/OrderItemsEditor";
-import type { dish } from "../../types/dish";
-import type { order, orderItem } from "../../types/order";
+import type { Dish } from "../../types/dish";
+import type { Order, OrderItem } from "../../types/order";
 import styles from "./Orders.module.css";
 
-type props = {
-  order: order;
-  dishes: dish[];
+type Props = {
+  order: Order;
+  dishes: Dish[];
   onClose: () => void;
   onSaved: (message: string) => void;
 };
 
 /** Mount it only while open, so every opening starts from the order's current items. */
-export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: props): ReactNode {
-  const [items, setItems] = useState<orderItem[]>(order.items);
+export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: Readonly<Props>): ReactNode {
+  const [items, setItems] = useState<OrderItem[]>(order.items);
+  // The version the form was opened on: a background refetch must not make stale edits look current
+  const [expectedVersion] = useState(order.version);
   const [errors, setErrors] = useState<string[]>([]);
   const modifyItems = useModifyItems();
 
@@ -29,7 +31,7 @@ export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: pr
     if (validationErrors.length > 0) return;
 
     modifyItems.mutate(
-      { orderId: order.id, items },
+      { orderId: order.id, items, expectedVersion },
       {
         onSuccess: () => {
           onSaved("The order items were updated.");

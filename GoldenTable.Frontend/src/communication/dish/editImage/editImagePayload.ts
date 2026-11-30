@@ -1,4 +1,4 @@
-export type editImagePayload = {
+export type EditImagePayload = {
   name: string,
   description: string,
   uri: string

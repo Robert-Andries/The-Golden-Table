@@ -25,8 +25,10 @@ public sealed class RequestCancel : OrderBaseTest
         {
             return options.Excluding(o => o.CancelRequested)
                 .Excluding(o => o.ModifiedOnUtc)
+                .Excluding(o => o.Version)
                 .Excluding(o => o.DomainEvents);
         });
+        sut.Version.Should().Be(original.Version + 1);
         sut.CancelRequested.Should().BeTrue();
         sut.Status.Should().Be(original.Status);
         sut.ModifiedOnUtc.Should().Be(SometimeUtc);

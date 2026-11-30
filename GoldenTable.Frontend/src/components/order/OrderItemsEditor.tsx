@@ -1,23 +1,23 @@
 import { useState, type ReactNode } from "react";
 import { estimateTotal, formatMoney, unitPrice } from "../../common/orders";
-import type { dish } from "../../types/dish";
-import type { orderItem } from "../../types/order";
+import type { Dish } from "../../types/dish";
+import type { OrderItem } from "../../types/order";
 import styles from "./Order.module.css";
 
-type props = {
-  items: orderItem[];
-  dishes: dish[];
-  onChange: (items: orderItem[]) => void;
+type Props = {
+  items: OrderItem[];
+  dishes: Dish[];
+  onChange: (items: OrderItem[]) => void;
   disabled?: boolean;
 };
 
 const STANDARD_SIZE = "";
 
-export default function OrderItemsEditor({ items, dishes, onChange, disabled = false }: props): ReactNode {
+export default function OrderItemsEditor({ items, dishes, onChange, disabled = false }: Readonly<Props>): ReactNode {
   const [dishToAdd, setDishToAdd] = useState<string>("");
   const total = estimateTotal(items, dishes);
 
-  function updateItem(index: number, change: Partial<orderItem>) {
+  function updateItem(index: number, change: Partial<OrderItem>) {
     onChange(items.map((item, i) => (i === index ? { ...item, ...change } : item)));
   }
 

@@ -1,4 +1,5 @@
-﻿using GoldenTable.Common.Domain;
+﻿using System.ComponentModel.DataAnnotations;
+using GoldenTable.Common.Domain;
 using GoldenTable.Common.Presentation.Endpoints;
 using GoldenTable.Common.Presentation.Results;
 using GoldenTable.Modules.Catalog.Application.Images.Create;
@@ -28,8 +29,10 @@ internal sealed class Create : IEndpoint
 
     public sealed class Request
     {
+        [Required] 
         public Uri Uri { get; set; }
+        [Required] 
         public string Name { get; set; }
-        public string Description { get; set; }
+        public string? Description { get; set; }
     }
 }

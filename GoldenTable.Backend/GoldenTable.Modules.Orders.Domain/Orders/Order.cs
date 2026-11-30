@@ -36,6 +36,12 @@ public sealed class Order : Entity
     public bool CancelRequested { get; private set; }
 
     /// <summary>
+    ///     Grows by one with every change, so a client can prove which state of the order it saw.
+    ///     It is also the concurrency token: a save made from an older version is rejected.
+    /// </summary>
+    public int Version { get; private set; }
+
+    /// <summary>
     ///     A sent, cancelled or rejected order can no longer be changed by the customer
     /// </summary>
     private bool IsFinished => Status is OrderStatus.Sent or OrderStatus.Cancelled or OrderStatus.Rejected;
@@ -72,7 +78,8 @@ public sealed class Order : Entity
             Address = address,
             CreatedOnUtc = nowUtc,
             ModifiedOnUtc = nowUtc,
-            CancelRequested = false
+            CancelRequested = false,
+            Version = 0
         };
 
         order.Raise(new OrderCreatedDomainEvent(order.Id));
@@ -104,7 +111,7 @@ public sealed class Order : Entity
         }
 
         Address = newAddress;
-        ModifiedOnUtc = nowUtc;
+        MarkModified(nowUtc);
 
         Raise(new OrderAddressChangedDomainEvent(Id, newAddress));
 
@@ -130,7 +137,7 @@ public sealed class Order : Entity
         }
 
         Status = newStatus;
-        ModifiedOnUtc = nowUtc;
+        MarkModified(nowUtc);
 
         Raise(new OrderStatusChangedDomainEvent(Id, newStatus));
 
@@ -155,7 +162,7 @@ public sealed class Order : Entity
         }
 
         CancelRequested = true;
-        ModifiedOnUtc = nowUtc;
+        MarkModified(nowUtc);
         Raise(new OrderCancelRequestedDomainEvent(Id));
         return Result.Success();
     }
@@ -181,8 +188,14 @@ public sealed class Order : Entity
 
         _items = items;
         TotalPrice = totalPrice;
-        ModifiedOnUtc = nowUtc;
+        MarkModified(nowUtc);
         Raise(new OrderItemsChangedDomainEvent(Id, _items));
         return Result.Success();
+    }
+
+    private void MarkModified(DateTime nowUtc)
+    {
+        ModifiedOnUtc = nowUtc;
+        Version++;
     }
 }
