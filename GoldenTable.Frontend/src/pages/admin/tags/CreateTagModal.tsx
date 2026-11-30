@@ -25,8 +25,8 @@ function CreateTagModal({ isOpen, onClose }: Readonly<Props>): ReactNode {
         <h2 className={styles.modalTitle}>Create Tag</h2>
         {formState.errors.length > 0 && (
           <div className={styles.errorContainer}>
-            {formState.errors.map((error, index) => (
-              <p key={index} className={styles.errorMessage}>{error}</p>
+            {formState.errors.map((error) => (
+              <p key={error} className={styles.errorMessage}>{error}</p>
             ))}
           </div>
         )}

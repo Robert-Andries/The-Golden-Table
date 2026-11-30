@@ -5,10 +5,10 @@ interface LoadingScreenProps {
   message?: string;
 }
 
-export function LoadingScreen({ message = "Loading..." }: LoadingScreenProps): ReactNode {
+export function LoadingScreen({ message = "Loading..." }: Readonly<LoadingScreenProps>): ReactNode {
   return (
     <div className={styles.container}>
-      <div className={styles.spinner} role="status" aria-label="Loading" />
+      <output className={styles.spinner} aria-label="Loading" />
       <p className={styles.message}>{message}</p>
     </div>
   );

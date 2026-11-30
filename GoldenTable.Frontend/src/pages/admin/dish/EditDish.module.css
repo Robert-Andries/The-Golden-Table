@@ -93,12 +93,15 @@
 .tag {
   background-color: var(--color-gray-700);
   color: var(--color-gray-300);
+  border: none;
   padding: 0.5rem 1rem;
   border-radius: 20px;
+  font-family: inherit;
   font-size: 0.875rem;
+  font-weight: 700;
   margin: 0;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, filter 0.2s;
   user-select: none;
 }
 

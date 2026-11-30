@@ -78,9 +78,9 @@ export default function AddToCart({ dish }: Readonly<Props>): ReactNode {
       </div>
 
       {added && (
-        <p className={styles.added} role="status">
+        <output className={styles.added}>
           Added to your cart. <Link to="/cart">View cart</Link>
-        </p>
+        </output>
       )}
     </div>
   );

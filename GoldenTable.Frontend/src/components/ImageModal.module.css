@@ -5,6 +5,7 @@
 }
 
 .imageCard {
+  display: block;
   position: relative;
   border-radius: 0.5rem;
   overflow: hidden;
@@ -14,6 +15,23 @@
 
 .imageCard:hover {
   border-color: var(--color-gray-500);
+}
+
+.imageCard:focus-within {
+  outline: 2px solid var(--color-primary-400);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .selected {

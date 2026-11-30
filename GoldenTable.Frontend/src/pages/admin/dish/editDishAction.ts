@@ -22,17 +22,13 @@ export type ActionObject = {
 };
 
 export async function editAction(
-  prevFormState: unknown,
+  _prevFormState: unknown,
   formData: FormData,
   originalData: Dish,
   activeTags: string[],
   tagData: DishTag[],
   imageIds: string[]
 ): Promise<ActionObject> {
-  if(prevFormState !== FormData) {
-    // TODO return if that is the case
-  }
-
   const errors: string[] = [];
   const nameValue = formData.get("Name") as string;
   const descriptionValue = formData.get("Description") as string;

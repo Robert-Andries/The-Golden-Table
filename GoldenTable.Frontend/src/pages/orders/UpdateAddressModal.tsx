@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type SubmitEvent, type ReactNode } from "react";
 
 import { errorMessage, readAddress, sameAddress, validateAddress } from "../../common/orders";
 import useUpdateAddress from "../../communication/order/updateAddress/useUpdateAddress";
@@ -21,7 +21,7 @@ export default function UpdateAddressModal({ order, onClose, onSaved }: Readonly
   const [expectedVersion] = useState(order.version);
   const updateAddress = useUpdateAddress();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const address = readAddress(new FormData(event.currentTarget));
     const validationErrors = validateAddress(address);

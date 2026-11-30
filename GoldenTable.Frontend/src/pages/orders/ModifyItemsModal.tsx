@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type SubmitEvent, type ReactNode } from "react";
 
 import { errorMessage, validateItems } from "../../common/orders";
 import useModifyItems from "../../communication/order/modifyItems/useModifyItems";
@@ -24,7 +24,7 @@ export default function ModifyItemsModal({ order, dishes, onClose, onSaved }: Re
   const [errors, setErrors] = useState<string[]>([]);
   const modifyItems = useModifyItems();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const validationErrors = validateItems(items);
     setErrors(validationErrors);

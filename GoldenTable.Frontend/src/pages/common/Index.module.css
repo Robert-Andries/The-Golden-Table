@@ -41,3 +41,13 @@
   background-color: var(--color-primary-500);
   transform: translateY(-2px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+
+  .link:hover {
+    transform: none;
+  }
+}

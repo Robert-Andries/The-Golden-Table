@@ -160,11 +160,23 @@
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .logoutBtn:hover {
   background-color: var(--color-gray-800);
   color: #fff;
   border-color: var(--color-gray-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list a::after,
+  .loginBtn,
+  .logoutBtn {
+    transition: none;
+  }
+
+  .loginBtn:active {
+    transform: none;
+  }
 }

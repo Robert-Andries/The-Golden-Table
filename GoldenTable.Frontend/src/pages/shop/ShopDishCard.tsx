@@ -27,14 +27,17 @@ function ShopDishCard({ dish }: Readonly<Props>): ReactNode {
         <div>
           <img src={displayedImage} alt={dish.name} className={styles.image} />
           <div className={styles.thumbnails}>
-            {dish.imagesUris.map((image) => (
-              <img
+            {dish.imagesUris.map((image, index) => (
+              <button
                 key={image}
-                src={image}
-                alt={`Dish thumbnail`}
+                type="button"
+                aria-label={`Show ${dish.name} picture ${index + 1}`}
+                aria-pressed={image === displayedImage}
                 onClick={() => handleSelectImage(image)}
                 className={`${styles.thumbnail} ${image === displayedImage ? styles.thumbnailActive : ""}`}
-              />
+              >
+                <img src={image} alt="" className={styles.thumbnailImage} />
+              </button>
             ))}
           </div>
         </div>

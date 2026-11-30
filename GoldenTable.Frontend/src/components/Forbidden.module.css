@@ -108,7 +108,7 @@
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .secondaryButton:hover {
@@ -130,3 +130,14 @@
   margin-top: 2px;
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .primaryButton:active {
+    transform: none;
+  }
+}
