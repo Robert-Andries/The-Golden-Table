@@ -42,6 +42,19 @@ public sealed class Order : Entity
     public int Version { get; private set; }
 
     /// <summary>
+    ///     The client's key for the checkout attempt that placed the order. A repeat of that request
+    ///     (its response was lost and the client sent it again) finds this order instead of placing another.
+    ///     Unique per customer. Null for orders placed before keys were required.
+    /// </summary>
+    public Guid? IdempotencyKey { get; private set; }
+
+    /// <summary>
+    ///     Fingerprint of the request that placed the order, used to tell a repeat of that exact request
+    ///     from a different request sent with the same key. Null when <see cref="IdempotencyKey" /> is.
+    /// </summary>
+    public string? RequestHash { get; private set; }
+
+    /// <summary>
     ///     A sent, cancelled or rejected order can no longer be changed by the customer
     /// </summary>
     private bool IsFinished => Status is OrderStatus.Sent or OrderStatus.Cancelled or OrderStatus.Rejected;
@@ -54,9 +67,11 @@ public sealed class Order : Entity
     /// <param name="items">The order items</param>
     /// <param name="address">Where the order should be delivered</param>
     /// <param name="nowUtc">When was the dish created</param>
+    /// <param name="idempotencyKey">The client's key for the checkout attempt, see <see cref="IdempotencyKey" /></param>
+    /// <param name="requestHash">Fingerprint of the request, see <see cref="RequestHash" /></param>
     /// <returns> Result indicating failure or success and the order object</returns>
     public static Result<Order> Create(Guid customerId, Money totalPrice, List<DishItem> items,
-        Address address, DateTime nowUtc)
+        Address address, DateTime nowUtc, Guid? idempotencyKey = null, string? requestHash = null)
     {
         if (items.Count == 0 || items.Any(dishItem => dishItem.Quantity <= 0))
         {
@@ -79,7 +94,9 @@ public sealed class Order : Entity
             CreatedOnUtc = nowUtc,
             ModifiedOnUtc = nowUtc,
             CancelRequested = false,
-            Version = 0
+            Version = 0,
+            IdempotencyKey = idempotencyKey,
+            RequestHash = requestHash
         };
 
         order.Raise(new OrderCreatedDomainEvent(order.Id));

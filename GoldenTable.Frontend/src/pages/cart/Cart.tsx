@@ -8,6 +8,7 @@ import { errorMessage, readAddress, validateAddress, validateItems } from "../..
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
 import QueryError from "../../components/QueryError";
 import useCreateOrder from "../../communication/order/create/useCreateOrder";
+import { PlacedOrderClosedError } from "../../communication/order/create/placeOrder";
 import AddressFields from "../../components/order/AddressFields";
 import FormErrors from "../../components/order/FormErrors";
 import OrderItemsEditor from "../../components/order/OrderItemsEditor";
@@ -41,7 +42,7 @@ function Checkout(): ReactNode {
 
 function DisplayCart({ dishes }: Readonly<Props>): ReactNode {
   const { authenticated, hasPermission } = useAuth();
-  const { items, setItems, clear } = useCart();
+  const { items, setItems, clear, orderKey, renewOrderKey } = useCart();
   const navigate = useNavigate();
   const createOrder = useCreateOrder();
   const [errors, setErrors] = useState<string[]>([]);
@@ -56,13 +57,17 @@ function DisplayCart({ dishes }: Readonly<Props>): ReactNode {
     if (validationErrors.length > 0) return;
 
     createOrder.mutate(
-      { items, address },
+      { items, address, idempotencyKey: orderKey() },
       {
         onSuccess: (order) => {
           clear();
           navigate(`/orders/${order.id}`, { state: { message: "Your order was placed!" } });
         },
-        onError: (error) => setErrors([errorMessage(error)]),
+        onError: (error) => {
+          // The earlier order can't take the cart any more, so the next try places a new one
+          if (error instanceof PlacedOrderClosedError) renewOrderKey();
+          setErrors([errorMessage(error)]);
+        },
       },
     );
   }

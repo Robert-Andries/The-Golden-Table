@@ -23,6 +23,18 @@ public interface IOrderRepository
     Task<Order?> GetAsync(Guid orderId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Gets the order a customer placed with the given idempotency key
+    /// </summary>
+    /// <param name="customerId">The customer who placed the order</param>
+    /// <param name="idempotencyKey">The key the client sent with the request that placed it</param>
+    /// <returns>Order object if found, null otherwise</returns>
+    /// <remarks>The order is not tracked</remarks>
+    Task<Order?> GetByIdempotencyKeyAsync(
+        Guid customerId,
+        Guid idempotencyKey,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Gets all the orders
     /// </summary>
     Task<List<Order>> GetAllAsync(CancellationToken cancellationToken = default);

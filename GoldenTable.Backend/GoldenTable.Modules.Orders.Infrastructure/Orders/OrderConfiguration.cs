@@ -13,6 +13,16 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.HasIndex(o => o.CustomerId);
 
+        // One order per checkout attempt: a repeated request can't place a second order, even when both
+        // copies arrive at the same time. Scoped to the customer, so one customer's key never finds another's order.
+        builder.HasIndex(o => new { o.CustomerId, o.IdempotencyKey })
+            .IsUnique()
+            .HasFilter("\"IdempotencyKey\" IS NOT NULL");
+
+        // Hex SHA-256
+        builder.Property(o => o.RequestHash)
+            .HasMaxLength(64);
+
         builder.Property(o => o.Version)
             .IsConcurrencyToken();
 

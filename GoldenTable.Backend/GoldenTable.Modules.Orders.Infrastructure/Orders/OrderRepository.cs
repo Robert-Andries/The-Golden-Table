@@ -19,6 +19,17 @@ internal sealed class OrderRepository(OrdersDbContext context) : IOrderRepositor
         return context.Orders.FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken);
     }
 
+    public Task<Order?> GetByIdempotencyKeyAsync(
+        Guid customerId,
+        Guid idempotencyKey,
+        CancellationToken cancellationToken = default)
+    {
+        return context.Orders
+            .AsNoTracking()
+            .FirstOrDefaultAsync(o => o.CustomerId == customerId && o.IdempotencyKey == idempotencyKey,
+                cancellationToken);
+    }
+
     public Task<List<Order>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return context.Orders

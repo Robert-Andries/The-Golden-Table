@@ -57,6 +57,38 @@ public sealed class CreateOrder : BaseTest
     }
 
     [Fact]
+    public void Should_RememberTheRequestThatPlacedIt()
+    {
+        // Arrange
+        var key = Guid.NewGuid();
+
+        // Act
+        Order order = Order.Create(
+            _validCustomerId,
+            _validTotalPrice,
+            _validItems,
+            _validAddress,
+            _validSometimeUtc,
+            key,
+            "REQUEST-HASH").Value;
+
+        // Assert
+        order.IdempotencyKey.Should().Be(key);
+        order.RequestHash.Should().Be("REQUEST-HASH");
+    }
+
+    [Fact]
+    public void Should_HaveNoIdempotencyKey_WhenNoneIsGiven()
+    {
+        // Act
+        Order order = Order.Create(_validCustomerId, _validTotalPrice, _validItems, _validAddress, _validSometimeUtc).Value;
+
+        // Assert
+        order.IdempotencyKey.Should().BeNull();
+        order.RequestHash.Should().BeNull();
+    }
+
+    [Fact]
     public void Should_CreateNewOrderWithoutItems_Failure()
     {
         // Act

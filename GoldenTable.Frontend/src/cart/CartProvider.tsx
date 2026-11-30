@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { OrderItem } from "../types/order";
 import { CartContext } from "./CartContext";
+import { forgetOrderKey, getOrderKey } from "./orderKey";
 import type { CartContextValue } from "./types";
 
 const STORAGE_KEY = "goldentable-cart";
@@ -29,6 +30,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    // An empty cart ends the checkout attempt: the next cart is a new order
+    if (items.length === 0) forgetOrderKey();
   }, [items]);
 
   function addItem(item: OrderItem) {
@@ -49,6 +52,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     addItem,
     setItems,
     clear: () => setItems([]),
+    orderKey: getOrderKey,
+    renewOrderKey: forgetOrderKey,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
