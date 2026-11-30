@@ -21,6 +21,15 @@ internal sealed class DishRepository(CatalogDbContext context) : IDishRepository
         return dish;
     }
 
+    public Task<Dish?> GetByIdempotencyKeyAsync(Guid idempotencyKey, CancellationToken cancellationToken = default)
+    {
+        return context.Dishes
+            .AsNoTracking()
+            .Include(d => d.Tags)
+            .Include(d => d.Images)
+            .FirstOrDefaultAsync(d => d.IdempotencyKey == idempotencyKey, cancellationToken);
+    }
+
     public async Task<List<Dish>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         List<Dish> dishes = await context.Dishes

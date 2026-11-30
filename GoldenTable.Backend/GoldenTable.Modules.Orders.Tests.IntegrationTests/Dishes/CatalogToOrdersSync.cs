@@ -60,7 +60,9 @@ public sealed class CatalogToOrdersSync(IntegrationTestWebAppFactory factory) : 
             30,
             2,
             "Pizza",
-            []);
+            [],
+            [],
+            Guid.NewGuid());
     }
 
     private async Task<Dish> WaitForDishCopyAsync(Guid dishId)

@@ -8,6 +8,7 @@ import useModal from "../../../components/useModal";
 import placeholderImg from "../../../assets/default-placeholder-food.png";
 import styles from "./EditDish.module.css";
 import { addAction } from "./addDishAction";
+import { newUuid } from "../../../common/uuid";
 import DishTagSelector from "./DishTagSelector";
 import type { DishTag } from "../../../types/dishTag";
 import type { Image } from "../../../types/image";
@@ -22,6 +23,8 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [imageIds, setImageIds] = useState<string[]>([]);
   const [imageUris, setImageUris] = useState<string[]>([]);
+  // One key for as long as the form is open: a submit retried after a lost response can't create a second dish
+  const [idempotencyKey] = useState(newUuid);
   const imageModal = useModal();
 
   function handleOnTagClick(tagValue: string) {
@@ -39,7 +42,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   }
 
   const boundAddAction = async (prevState: unknown, formData: FormData) => {
-    return addAction(prevState, formData, activeTags, tagData, imageIds);
+    return addAction(prevState, formData, activeTags, tagData, imageIds, idempotencyKey);
   };
 
   const [formState, formAction, pending] = useActionState(boundAddAction, {

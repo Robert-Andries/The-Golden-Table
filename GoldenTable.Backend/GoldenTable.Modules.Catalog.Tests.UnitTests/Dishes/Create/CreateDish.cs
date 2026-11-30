@@ -2,6 +2,7 @@ using FluentAssertions;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Domain.Money;
 using GoldenTable.Common.Tests.UnitTests;
+using GoldenTable.Modules.Catalog.Domain.Common.Image;
 using GoldenTable.Modules.Catalog.Domain.Dishes;
 using GoldenTable.Modules.Catalog.Domain.Dishes.Events;
 using GoldenTable.Modules.Catalog.Domain.Dishes.Tag;
@@ -60,6 +61,85 @@ public sealed class CreateDish : BaseTest
         dish.CreatedOnUtc.Should().Be(_validSometimeUtc);
         dish.ModifiedOnUtc.Should().Be(_validSometimeUtc);
         AssertDomainEventWasPublished<DishCreatedDomainEvent>(dish).DishId.Should().Be(dish.Id);
+    }
+
+    [Fact]
+    public void Should_CreateNewDish_WithItsImagesAndTheRequestThatCreatedIt()
+    {
+        // Arrange
+        Image image = NewImage("https://images.test/pizza.png");
+        var key = Guid.NewGuid();
+
+        // Act
+        Dish dish = Dish.Create(
+            _validName,
+            _validDescription,
+            _validBasePrice,
+            _validSizes,
+            _validNutritionalValues,
+            _validCategory,
+            _validTags,
+            _validSometimeUtc,
+            [image],
+            key,
+            "REQUEST-HASH").Value;
+
+        // Assert
+        dish.Images.Should().Equal(image);
+        dish.IdempotencyKey.Should().Be(key);
+        dish.RequestHash.Should().Be("REQUEST-HASH");
+    }
+
+    [Fact]
+    public void Should_CreateNewDish_WithoutImagesOrKey_WhenNoneAreGiven()
+    {
+        // Act
+        Dish dish = Dish.Create(
+            _validName,
+            _validDescription,
+            _validBasePrice,
+            _validSizes,
+            _validNutritionalValues,
+            _validCategory,
+            _validTags,
+            _validSometimeUtc).Value;
+
+        // Assert
+        dish.Images.Should().BeEmpty();
+        dish.IdempotencyKey.Should().BeNull();
+        dish.RequestHash.Should().BeNull();
+    }
+
+    [Fact]
+    public void Should_CreateNewDishWithTheSameImageTwice_Failure()
+    {
+        // Arrange
+        Image first = NewImage("https://images.test/pizza.png");
+        Image second = NewImage("https://images.test/pizza.png");
+
+        // Act
+        Result<Dish> dishResult = Dish.Create(
+            _validName,
+            _validDescription,
+            _validBasePrice,
+            _validSizes,
+            _validNutritionalValues,
+            _validCategory,
+            _validTags,
+            _validSometimeUtc,
+            [first, second]);
+
+        // Assert
+        dishResult.Error.Should().Be(DishErrors.ImagesAlreadyPresent);
+    }
+
+    private Image NewImage(string uri)
+    {
+        return Image.Create(
+            _validSometimeUtc,
+            new Uri(uri),
+            new Name(Faker.Commerce.ProductName()),
+            new Description(Faker.Lorem.Sentence())).Value;
     }
 
     [Fact]

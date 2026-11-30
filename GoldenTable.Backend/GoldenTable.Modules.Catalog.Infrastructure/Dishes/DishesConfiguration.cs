@@ -12,6 +12,17 @@ internal sealed class DishesConfiguration : IEntityTypeConfiguration<Dish>
     {
         builder.HasKey(d => d.Id);
 
+        // One dish per create attempt: a repeated request can't create a second dish, even when both copies
+        // arrive at the same time. Dish names are unique too, but EF can't index a complex property, so that
+        // index is created in the AddDishIdempotencyKey migration.
+        builder.HasIndex(d => d.IdempotencyKey)
+            .IsUnique()
+            .HasFilter("\"IdempotencyKey\" IS NOT NULL");
+
+        // Hex SHA-256
+        builder.Property(d => d.RequestHash)
+            .HasMaxLength(64);
+
         builder.ComplexProperty(d => d.Name, nameBuilder =>
         {
             nameBuilder.Property(n => n.Value).IsRequired();

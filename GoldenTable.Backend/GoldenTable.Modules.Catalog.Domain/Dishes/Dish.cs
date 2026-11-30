@@ -53,12 +53,28 @@ public sealed class Dish : Entity
     public IReadOnlyList<DishTag> Tags => _tags.AsReadOnly();
 
     /// <summary>
+    ///     The client's key for the attempt that created the dish. A repeat of that request (its response was lost
+    ///     and the client sent it again) finds this dish instead of creating another. Null for dishes created
+    ///     before keys were required.
+    /// </summary>
+    public Guid? IdempotencyKey { get; private set; }
+
+    /// <summary>
+    ///     Fingerprint of the request that created the dish, used to tell a repeat of that exact request from a
+    ///     different request sent with the same key. Null when <see cref="IdempotencyKey" /> is.
+    /// </summary>
+    public string? RequestHash { get; private set; }
+
+    /// <summary>
     ///     Factory method used to create a Dish object
     /// </summary>
+    /// <param name="images">The images of the dish, none when omitted</param>
+    /// <param name="idempotencyKey">The client's key for the attempt, see <see cref="IdempotencyKey" /></param>
+    /// <param name="requestHash">Fingerprint of the request, see <see cref="RequestHash" /></param>
     /// <returns>Result indicating success, the error that occured and the newly created object</returns>
     public static Result<Dish> Create(Name name, Description description, Money basePrice, List<DishSize> sizes,
         NutritionalValues nutritionalInformation, DishCategory category, List<DishTag> tags,
-        DateTime nowUtc)
+        DateTime nowUtc, IReadOnlyList<Image>? images = null, Guid? idempotencyKey = null, string? requestHash = null)
 
     {
         if (!name.IsValid())
@@ -69,6 +85,17 @@ public sealed class Dish : Entity
         if (!description.IsValid())
         {
             return Result.Failure<Dish>(DishErrors.InvalidDescription);
+        }
+
+        images ??= [];
+        if (images.Any(i => string.IsNullOrEmpty(i.Uri.AbsoluteUri) || string.IsNullOrEmpty(i.Name.Value)))
+        {
+            return Result.Failure<Dish>(DishErrors.InvalidImages);
+        }
+
+        if (images.DistinctBy(i => i.Uri.AbsoluteUri).Count() != images.Count)
+        {
+            return Result.Failure<Dish>(DishErrors.ImagesAlreadyPresent);
         }
 
         var dish = new Dish
@@ -82,8 +109,11 @@ public sealed class Dish : Entity
             _sizes = sizes,
             NutritionalInformation = nutritionalInformation,
             Category = category,
-            _tags = tags
+            _tags = tags,
+            IdempotencyKey = idempotencyKey,
+            RequestHash = requestHash
         };
+        dish._images.AddRange(images);
         dish.Raise(new DishCreatedDomainEvent(dish.Id));
         return dish;
     }

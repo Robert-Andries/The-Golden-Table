@@ -16,4 +16,6 @@ public sealed record CreateDishCommand(
     float GramsOfProtein,
     float GramsOfSalt,
     string DishCategory,
-    List<Guid> TagIds) : ICommand<Guid>;
+    List<Guid> TagIds,
+    List<Guid> ImageIds,
+    Guid IdempotencyKey) : ICommand<Guid>;

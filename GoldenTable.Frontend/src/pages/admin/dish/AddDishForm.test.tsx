@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { Route } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { makeImage, makeTag } from "../../../test/fixtures";
-import { mockApi, type Routes } from "../../../test/mockApi";
+import { mockApi, type RecordedRequest, type Routes } from "../../../test/mockApi";
 import { renderWithProviders } from "../../../test/render";
 import AddDishForm from "./AddDishForm";
 
@@ -53,7 +53,7 @@ describe("AddDishForm", () => {
   });
 
   it("creates the dish with the chosen tags and images, then returns to the dashboard", async () => {
-    const { user, api } = renderForm({ "POST /dishes/create": { status: 204 } });
+    const { user, api } = renderForm({ "POST /dishes/create": { status: 201, body: { id: "dish-1" } } });
     await fillValidDish(user);
     await user.click(screen.getByRole("button", { name: "Vegan" }));
     await user.click(screen.getByRole("button", { name: "Select Images" }));
@@ -104,5 +104,75 @@ describe("AddDishForm", () => {
 
     await screen.findByText("Admin dashboard");
     expect(api.calls("/dishes/create")).toHaveLength(1);
+  });
+
+  describe("creating the same dish twice", () => {
+    const keyOf = (request: RecordedRequest) => request.headers.get("Idempotency-Key");
+    const alreadyCreated = {
+      status: 422,
+      body: { title: "DishErrors.AlreadyCreated", detail: "Already created", dish: { id: "dish-1", name: "Lasagn" } },
+    };
+
+    it("sends the same key again when the first submit got no answer", async () => {
+      let tries = 0;
+      const { user, api } = renderForm({
+        "POST /dishes/create": () => (++tries === 1 ? { networkError: true } : { status: 201, body: { id: "dish-1" } }),
+      });
+      await fillValidDish(user);
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+      expect(await screen.findByText(/Could not reach the server/)).toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+
+      expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+      const [first, second] = api.calls("/dishes/create");
+      expect(keyOf(first)).toMatch(/^[0-9a-f-]{36}$/);
+      expect(keyOf(second)).toBe(keyOf(first));
+    });
+
+    it("uses a new key each time the form is opened", async () => {
+      const first = renderForm({ "POST /dishes/create": { networkError: true } });
+      await fillValidDish(first.user);
+      await first.user.click(screen.getByRole("button", { name: "Submit" }));
+      await screen.findByText(/Could not reach the server/);
+      const firstKey = keyOf(first.api.calls("/dishes/create")[0]);
+      first.unmount();
+
+      const second = renderForm({ "POST /dishes/create": { status: 201, body: { id: "dish-2" } } });
+      await fillValidDish(second.user);
+      await second.user.click(screen.getByRole("button", { name: "Submit" }));
+
+      await screen.findByText("Admin dashboard");
+      expect(keyOf(second.api.calls("/dishes/create")[0])).not.toBe(firstKey);
+    });
+
+    it("saves the form to the dish the key already created", async () => {
+      const { user, api } = renderForm({
+        "POST /dishes/create": alreadyCreated,
+        "PUT /dishes/edit/dish-1": { status: 204 },
+      });
+      await fillValidDish(user);
+
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+
+      expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+      expect(api.calls("/dishes/edit/dish-1")[0].body).toEqual(api.calls("/dishes/create")[0].body);
+      expect(api.calls("/dishes/create")).toHaveLength(1);
+    });
+
+    it("keeps the form and says why when the changes can't be saved to the dish", async () => {
+      const { user } = renderForm({
+        "POST /dishes/create": alreadyCreated,
+        "PUT /dishes/edit/dish-1": { status: 400, body: { detail: "The provided dish already exists." } },
+      });
+      await fillValidDish(user);
+
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+
+      expect(
+        await screen.findByText(/This dish was already created, but your latest changes could not be saved to it/),
+      ).toHaveTextContent("The provided dish already exists.");
+      expect(screen.getByLabelText("Name")).toHaveValue("Lasagna");
+    });
   });
 });
