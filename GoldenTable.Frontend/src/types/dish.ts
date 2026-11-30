@@ -1,28 +1,28 @@
-export type size = {
+export type Size = {
   name: string;
   priceAdded: number;
   weight: number;
 };
 
-export type energy = {
+export type Energy = {
   kcal: number;
   kj: number;
 };
 
-export type carbohydrates = {
+export type Carbohydrates = {
   total: number;
   ofWhichSugar: number;
 };
 
-export type nutritionalInformation = {
-  energy: energy;
+export type NutritionalInformation = {
+  energy: Energy;
   gramsOfFat: number;
-  gramsOfCarbohydrates: carbohydrates;
+  gramsOfCarbohydrates: Carbohydrates;
   gramsOfProtein: number;
   gramsOfSalt: number;
 };
 
-export type dish = {
+export type Dish = {
   id: string;
   name: string;
   description: string;
@@ -30,8 +30,8 @@ export type dish = {
   basePriceCurrency: string;
   category: string;
   tags: string[];
-  nutritionalInformation: nutritionalInformation;
+  nutritionalInformation: NutritionalInformation;
   imagesUris: string[];
   imageIds: string[];
-  sizes: size[];
+  sizes: Size[];
 };

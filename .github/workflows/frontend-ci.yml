@@ -1,0 +1,84 @@
+name: Frontend CI pipeline
+on:
+  push:
+    branches: [ "main", "development", "release", "hot-fix" ]
+    paths:
+      - 'GoldenTable.Frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    branches: [ "main", "development", "release", "hot-fix" ]
+    paths:
+      - 'GoldenTable.Frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  workflow_dispatch:
+
+# A new push to the same branch or PR cancels the run that is still going for the old commit
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: GoldenTable.Frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: GoldenTable.Frontend/package-lock.json
+
+      - name: Restore
+        run: npm ci --ignore-scripts
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  code-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Secrets are not passed to PRs from forks
+    if: github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork
+    defaults:
+      run:
+        working-directory: GoldenTable.Frontend
+    steps:
+      # Full history so SonarQube Cloud can tell which code is new
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: GoldenTable.Frontend/package-lock.json
+
+      - name: Restore
+        run: npm ci --ignore-scripts
+
+      - name: Test with coverage
+        run: npm run test:coverage
+
+      # Project settings live in GoldenTable.Frontend/sonar-project.properties
+      - name: SonarQube Cloud Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          projectBaseDir: GoldenTable.Frontend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_FRONTEND_TOKEN }}

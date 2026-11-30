@@ -1,10 +1,11 @@
 import { useActionState, type ReactNode } from "react";
 import editImageAction from "./editImageAction";
 import styles from "./ModifyImageModal.module.css";
-import useGetImageById from "../../../communication/getImageById/useGetImageById";
+import useGetImageById from "../../../communication/dish/getImageById/useGetImageById";
 import Input from "../../../components/Input";
 import Modal from "../../../components/Modal";
-import type { image } from "../../../types/image";
+import QueryError from "../../../components/QueryError";
+import type { Image } from "../../../types/image";
 
 type Props = {
   isOpen: boolean;
@@ -15,10 +16,10 @@ type Props = {
 function ModifyImageFormContent({
   image,
   onClose,
-}: {
-  image: image;
+}: Readonly<{
+  image: Image;
   onClose: () => void;
-}): ReactNode {
+}>): ReactNode {
   const boundEditAction = async (prevState: unknown, formData: FormData) => {
     return editImageAction(prevState, formData, image.id, onClose);
   };
@@ -78,14 +79,21 @@ function ModifyImageForm({
   imageId: string;
   onClose: () => void;
 }): ReactNode {
-  const { data: image, isPending, isError, error } = useGetImageById(imageId);
+  const { data: image, isPending, isError, error, refetch, isFetching } = useGetImageById(imageId);
 
   if (isPending) {
     return <p className={styles.loading}>Loading image...</p>;
   }
 
   if (isError) {
-    return <p className={styles.error}>{error.message}</p>;
+    return (
+      <QueryError
+        title="Could not load the image"
+        error={error}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
   }
 
   if (!image) {

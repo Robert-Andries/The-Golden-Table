@@ -1,8 +1,10 @@
+using System.ComponentModel.DataAnnotations;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Presentation.Endpoints;
 using GoldenTable.Common.Presentation.Results;
 using GoldenTable.Modules.Catalog.Application.Dishes.CreateDish;
 using GoldenTable.Modules.Catalog.Domain.Dishes.ValueObject;
+using GoldenTable.Modules.Catalog.Presentation.Authentication;
 using GoldenTable.Modules.Catalog.Presentation.Dishes.Common.NutritionalInformation;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
@@ -16,7 +18,7 @@ internal sealed class CreateDish : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("dishes/create", async ( [FromBody] Request request, [FromServices] ISender sender) =>
+        app.MapPost("dishes/create", async ([FromBody] Request request, [FromServices] ISender sender) =>
             {
                 Result result = await sender.Send(new CreateDishCommand(
                     request.Name,
@@ -35,19 +37,26 @@ internal sealed class CreateDish : IEndpoint
 
                 return result.Match(Results.NoContent, ApiResults.Problem);
             })
+            .RequirePermission(Permissions.CreateDish)
             .WithTags(Tags.Dish);
     }
-
-    internal sealed class Request
+    public sealed class Request
     {
+        [Required] 
         public string Name { get; set; }
+        [Required] 
         public string Description { get; set; }
         public decimal BasePriceAmount { get; set; }
+        [Required] 
         public string BasePriceCurrency { get; set; }
+        [Required] 
         public List<DishSize> DishSizes { get; set; }
+        [Required] 
         public NutritionalRequest NutritionalInformation { get; set; }
         public List<Guid> ImageIds { get; set; }
+        [Required] 
         public string DishCategory { get; set; }
+        [Required] 
         public List<Guid> TagIds { get; set; }
     }
 }
