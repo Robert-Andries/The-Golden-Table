@@ -51,7 +51,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.Host.UseSerilog((context, loggerConfig) => loggerConfig.ReadFrom.Configuration(context.Configuration));
+// Serilog forwards every event to the registered logger providers (writeToProviders),
+// so drop the default console/debug providers to keep OpenTelemetry as the only one.
+builder.Logging.ClearProviders();
+builder.AddDistributedTracing();
+
+builder.Host.UseSerilog(
+    (context, loggerConfig) => loggerConfig.ReadFrom.Configuration(context.Configuration),
+    writeToProviders: true);
 
 WebApplication app = builder.Build();
 
