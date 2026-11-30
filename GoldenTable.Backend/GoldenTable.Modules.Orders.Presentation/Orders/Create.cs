@@ -19,19 +19,44 @@ internal sealed class Create : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("orders/create", async ([FromBody] Request request, ClaimsPrincipal user, ISender sender) =>
+        app.MapPost("orders/create", async (
+                [FromBody] Request request,
+                [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+                ClaimsPrincipal user,
+                ISender sender) =>
             {
+                // A missing or malformed key is sent as empty, which the handler rejects
+                Guid key = Guid.TryParse(idempotencyKey, out Guid parsed) ? parsed : Guid.Empty;
+
                 Result<Order> result = await sender.Send(new CreateOrderCommand(
                     user.GetUserId(),
                     OrderItemRequest.ToCommandItems(request.Items),
-                    AddressRequest.ToAddress(request.Address)!));
+                    AddressRequest.ToAddress(request.Address)!,
+                    key));
 
+                // A repeat of the request that placed the order gets the same answer it would have had
                 return result.Match(
                     order => Results.Created($"orders/my-orders/{order.Id}", OrderResponse.FromOrder(order)),
-                    ApiResults.Problem);
+                    failure => failure.Error is OrderAlreadyPlacedError alreadyPlaced
+                        ? AlreadyPlaced(alreadyPlaced)
+                        : ApiResults.Problem(failure));
             })
             .RequirePermission(Permissions.CreateOrder)
             .WithTags(Tags.Order);
+    }
+
+    /// <summary>
+    ///     422, as the IETF Idempotency-Key draft asks for a key reused with a different request. The body carries
+    ///     the order the key placed, so the client can apply its changes to it.
+    /// </summary>
+    private static IResult AlreadyPlaced(OrderAlreadyPlacedError error)
+    {
+        return Results.Problem(
+            title: error.Code,
+            detail: error.Description,
+            type: "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.21",
+            statusCode: StatusCodes.Status422UnprocessableEntity,
+            extensions: new Dictionary<string, object?> { ["order"] = OrderResponse.FromOrder(error.Order) });
     }
 
     internal sealed class Request

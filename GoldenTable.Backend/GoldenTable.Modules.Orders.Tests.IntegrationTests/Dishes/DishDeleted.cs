@@ -48,7 +48,7 @@ public sealed class DishDeleted(IntegrationTestWebAppFactory factory) : DishSync
         await PublishAndWaitAsync(new DishDeletedIntegrationEvent(Guid.NewGuid(), DateTime.UtcNow, dish.Id));
 
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], NewAddress()));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(DishErrors.NotFound);

@@ -7,6 +7,7 @@ using GoldenTable.Modules.Orders.Domain.Orders;
 using GoldenTable.Modules.Orders.Infrastructure.Dishes;
 using GoldenTable.Modules.Orders.Infrastructure.Orders;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace GoldenTable.Modules.Orders.Infrastructure.Database;
 
@@ -42,6 +43,14 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options)
         catch (DbUpdateConcurrencyException exception)
         {
             throw new ConcurrencyException("The data was changed by someone else since it was loaded.", exception);
+        }
+        catch (DbUpdateException exception)
+            when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } postgres)
+        {
+            throw new UniqueConstraintException(
+                postgres.ConstraintName,
+                "A unique index already holds the value being saved.",
+                exception);
         }
     }
 }

@@ -185,8 +185,15 @@ namespace GoldenTable.Modules.Catalog.Infrastructure.Database.Migrations
                     b.Property<DateTime>("CreatedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("IdempotencyKey")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RequestHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "BasePrice", "GoldenTable.Modules.Catalog.Domain.Dishes.Dish.BasePrice#Money", b1 =>
                         {
@@ -242,6 +249,10 @@ namespace GoldenTable.Modules.Catalog.Infrastructure.Database.Migrations
                         });
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasFilter("\"IdempotencyKey\" IS NOT NULL");
 
                     b.ToTable("Dishes", "Catalog");
                 });

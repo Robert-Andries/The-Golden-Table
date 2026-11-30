@@ -1,9 +1,12 @@
 using GoldenTable.Common.Application.Clock;
+using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Application.Messaging;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Domain.Money;
 using GoldenTable.Modules.Catalog.Application.Abstractions.Data;
 using GoldenTable.Modules.Catalog.Application.Abstractions.Dataset;
+using GoldenTable.Modules.Catalog.Domain.Common.Image;
+using GoldenTable.Modules.Catalog.Domain.Common.Image.Abstractions;
 using GoldenTable.Modules.Catalog.Domain.Dishes;
 using GoldenTable.Modules.Catalog.Domain.Dishes.Abstractions;
 using GoldenTable.Modules.Catalog.Domain.Dishes.Tag;
@@ -19,6 +22,7 @@ internal sealed class CreateDishCommandHandler(
     IDishDbSets dishDbSets,
     IDishRepository dishRepository,
     IDishTagRepository dishTagRepository,
+    IImageRepository imageRepository,
     IDishCacheService dishCacheService,
     ILogger<CreateDishCommandHandler> logger,
     IDateTimeProvider dateTimeProvider)
@@ -27,6 +31,19 @@ internal sealed class CreateDishCommandHandler(
     public async Task<Result<Guid>> Handle(CreateDishCommand request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+
+        if (request.IdempotencyKey == Guid.Empty)
+        {
+            return Result.Failure<Guid>(DishErrors.InvalidIdempotencyKey);
+        }
+
+        string requestHash = CreateDishRequestHash.Compute(request);
+
+        Dish? created = await dishRepository.GetByIdempotencyKeyAsync(request.IdempotencyKey, cancellationToken);
+        if (created is not null)
+        {
+            return AnswerRepeat(created, requestHash);
+        }
 
         if (dishDbSets.Dishes.Any(d => d.Name.Value == request.Name))
         {
@@ -37,6 +54,19 @@ internal sealed class CreateDishCommandHandler(
         if (tags.Count != request.TagIds.Count)
         {
             return Result.Failure<Guid>(DishTagErrors.SomeTagsNotFound);
+        }
+
+        // Loaded tracked from the database, not the cache: the new dish takes them over, and EF must know they exist
+        List<Image> images = [];
+        foreach (Guid imageId in request.ImageIds ?? [])
+        {
+            Image? image = await imageRepository.GetAsync(imageId, cancellationToken);
+            if (image is null)
+            {
+                return Result.Failure<Guid>(ImageErrors.NotFound);
+            }
+
+            images.Add(image);
         }
 
         Name name = new(request.Name);
@@ -78,7 +108,10 @@ internal sealed class CreateDishCommandHandler(
             nutritionalInformation,
             dishCategory,
             tags,
-            dateTimeProvider.UtcNow);
+            dateTimeProvider.UtcNow,
+            images,
+            request.IdempotencyKey,
+            requestHash);
 
         if (result.IsFailure)
         {
@@ -89,10 +122,34 @@ internal sealed class CreateDishCommandHandler(
         Dish dish = result.Value;
 
         await dishRepository.AddAsync(dish, cancellationToken);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintException)
+        {
+            // Either the same key arrived twice at the same time and the other copy saved first,
+            // or someone else created a dish with this name at the same time
+            created = await dishRepository.GetByIdempotencyKeyAsync(request.IdempotencyKey, cancellationToken);
+            return created is not null
+                ? AnswerRepeat(created, requestHash)
+                : Result.Failure<Guid>(DishErrors.DishAlreadyExists);
+        }
+
         await dishCacheService.UpdateAsync(dish, cancellationToken);
 
         DishLogs.DishCreatedSuccessfully(logger, dish.Id);
         return Result.Success(dish.Id);
+    }
+
+    /// <summary>
+    ///     The exact same request gets the dish it created. A different request with the same key means the client
+    ///     changed the form after losing the first response: report the dish so the client can update it.
+    /// </summary>
+    private static Result<Guid> AnswerRepeat(Dish created, string requestHash)
+    {
+        return created.RequestHash == requestHash
+            ? Result.Success(created.Id)
+            : Result.Failure<Guid>(new DishAlreadyCreatedError(created));
     }
 }

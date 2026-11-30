@@ -14,13 +14,51 @@ public class DishesBaseTest : BaseIntegrationTest
 {
     public DishesBaseTest(IntegrationTestWebAppFactory factory) : base(factory)
     {
+        Factory = factory;
         DateTime pastUtc = DateTime.UtcNow.Subtract(TimeSpan.FromDays(2));
         DishBuilder = new DishBuilder(Faker, pastUtc);
         ImageBuilder = new ImageBuilder(Faker, pastUtc);
     }
 
+    protected IntegrationTestWebAppFactory Factory { get; }
     protected DishBuilder DishBuilder { get; init; }
     protected ImageBuilder ImageBuilder { get; init; }
+
+    /// <summary>
+    ///     An HTTP client signed in with the given permissions
+    /// </summary>
+    protected HttpClient CreateClient(params string[] permissions)
+    {
+        HttpClient client = Factory.CreateClient();
+        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, string.Join(',', permissions));
+        return client;
+    }
+
+    /// <summary>
+    ///     The body of a create dish request with the same values as the provided dish
+    /// </summary>
+    protected static Dictionary<string, object?> CreateDishBody(Dish dish)
+    {
+        return new Dictionary<string, object?>
+        {
+            ["name"] = dish.Name.Value,
+            ["description"] = dish.Description.Value,
+            ["basePriceAmount"] = dish.BasePrice.Amount,
+            ["basePriceCurrency"] = dish.BasePrice.Currency.Code,
+            ["dishSizes"] = dish.Sizes,
+            ["nutritionalInformation"] = new
+            {
+                kcal = dish.NutritionalInformation.Energy.Kcal,
+                gramsOfFat = dish.NutritionalInformation.GramsOfFat,
+                gramsOfCarbohydrates = dish.NutritionalInformation.GramsOfCarbohydrates.Total,
+                gramsOfSugar = dish.NutritionalInformation.GramsOfCarbohydrates.OfWhichSugar,
+                gramsOfProtein = dish.NutritionalInformation.GramsOfProtein,
+                gramsOfSalt = dish.NutritionalInformation.GramsOfSalt
+            },
+            ["dishCategory"] = dish.Category.Name,
+            ["tagIds"] = dish.Tags.Select(t => t.Id).ToList()
+        };
+    }
 
     protected static async Task PutDishInDb(Dish dish)
     {
@@ -61,7 +99,8 @@ public class DishesBaseTest : BaseIntegrationTest
     /// <summary>
     ///     Creates a command that creates a dish with the same values as the provided one
     /// </summary>
-    protected static CreateDishCommand ToCreateDishCommand(Dish dish)
+    /// <param name="idempotencyKey">The key to send, a new one when omitted</param>
+    protected static CreateDishCommand ToCreateDishCommand(Dish dish, Guid? idempotencyKey = null)
     {
         return new CreateDishCommand(
             dish.Name.Value,
@@ -76,7 +115,9 @@ public class DishesBaseTest : BaseIntegrationTest
             dish.NutritionalInformation.GramsOfProtein,
             dish.NutritionalInformation.GramsOfSalt,
             dish.Category.Name,
-            dish.Tags.Select(tag => tag.Id).ToList());
+            dish.Tags.Select(tag => tag.Id).ToList(),
+            dish.Images.Select(image => image.Id).ToList(),
+            idempotencyKey ?? Guid.NewGuid());
     }
 
     /// <summary>

@@ -96,7 +96,7 @@ public sealed class DishUpdated(IntegrationTestWebAppFactory factory) : DishSync
             new DishUpdatedPriceIntegrationEvent(Guid.NewGuid(), DateTime.UtcNow, dish.Id, 30m, "EUR"));
 
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 2)], NewAddress()));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 2)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -113,7 +113,7 @@ public sealed class DishUpdated(IntegrationTestWebAppFactory factory) : DishSync
 
         // Act
         Result<Order> result =
-            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, "Large", 1)], NewAddress()));
+            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, "Large", 1)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.IsSuccess.Should().BeTrue();

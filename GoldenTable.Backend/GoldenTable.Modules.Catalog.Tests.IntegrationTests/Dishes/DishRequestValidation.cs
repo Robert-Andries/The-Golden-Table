@@ -14,11 +14,8 @@ namespace GoldenTable.Modules.Catalog.Tests.IntegrationTests.Dishes;
 /// </summary>
 public sealed class DishRequestValidation : DishesBaseTest
 {
-    private readonly IntegrationTestWebAppFactory _factory;
-
     public DishRequestValidation(IntegrationTestWebAppFactory factory) : base(factory)
     {
-        _factory = factory;
     }
 
     [Fact]
@@ -29,12 +26,13 @@ public sealed class DishRequestValidation : DishesBaseTest
         Dish dish = DishBuilder.Build();
         await PutTagsInDb(dish.Tags);
         using HttpClient client = CreateClient(Permissions.CreateDish);
+        client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString());
 
         // Act
         HttpResponseMessage response = await client.PostAsJsonAsync("dishes/create", CreateDishBody(dish));
 
         // Assert
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
         context.Dishes.Count().Should().Be(1);
     }
 
@@ -109,36 +107,6 @@ public sealed class DishRequestValidation : DishesBaseTest
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReadErrorFieldsAsync(response)).Should().BeEquivalentTo("Value");
-    }
-
-    private HttpClient CreateClient(params string[] permissions)
-    {
-        HttpClient client = _factory.CreateClient();
-        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, string.Join(',', permissions));
-        return client;
-    }
-
-    private static Dictionary<string, object?> CreateDishBody(Dish dish)
-    {
-        return new Dictionary<string, object?>
-        {
-            ["name"] = dish.Name.Value,
-            ["description"] = dish.Description.Value,
-            ["basePriceAmount"] = dish.BasePrice.Amount,
-            ["basePriceCurrency"] = dish.BasePrice.Currency.Code,
-            ["dishSizes"] = dish.Sizes,
-            ["nutritionalInformation"] = new
-            {
-                kcal = dish.NutritionalInformation.Energy.Kcal,
-                gramsOfFat = dish.NutritionalInformation.GramsOfFat,
-                gramsOfCarbohydrates = dish.NutritionalInformation.GramsOfCarbohydrates.Total,
-                gramsOfSugar = dish.NutritionalInformation.GramsOfCarbohydrates.OfWhichSugar,
-                gramsOfProtein = dish.NutritionalInformation.GramsOfProtein,
-                gramsOfSalt = dish.NutritionalInformation.GramsOfSalt
-            },
-            ["dishCategory"] = dish.Category.Name,
-            ["tagIds"] = dish.Tags.Select(t => t.Id).ToList()
-        };
     }
 
     /// <returns>The names of the fields the validation problem lists, in PascalCase</returns>

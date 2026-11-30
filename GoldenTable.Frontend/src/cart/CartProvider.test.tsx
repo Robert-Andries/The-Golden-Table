@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { CartProvider } from "./CartProvider";
+import { getOrderKey } from "./orderKey";
 import { useCart } from "./useCart";
 
 const STORAGE_KEY = "goldentable-cart";
@@ -79,6 +80,26 @@ describe("CartProvider", () => {
     await user.click(screen.getByRole("button", { name: "Clear" }));
 
     expect(screen.getByTestId("count")).toHaveTextContent("0");
+  });
+
+  it("forgets the checkout key when the cart is emptied", async () => {
+    const user = renderCart();
+    await user.click(screen.getByRole("button", { name: "Add pizza" }));
+    getOrderKey();
+
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    expect(localStorage.getItem("goldentable-order-key")).toBeNull();
+  });
+
+  it("keeps the checkout key while the cart still has items", async () => {
+    const user = renderCart();
+    await user.click(screen.getByRole("button", { name: "Add pizza" }));
+    const key = getOrderKey();
+
+    await user.click(screen.getByRole("button", { name: "Add large pizza" }));
+
+    expect(localStorage.getItem("goldentable-order-key")).toBe(key);
   });
 
   it("refuses to be used outside the provider", () => {

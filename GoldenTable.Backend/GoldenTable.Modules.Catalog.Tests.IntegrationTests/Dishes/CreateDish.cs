@@ -1,6 +1,5 @@
 using FluentAssertions;
 using GoldenTable.Common.Domain;
-using GoldenTable.Modules.Catalog.Application.Dishes.CreateDish;
 using GoldenTable.Modules.Catalog.Domain.Dishes;
 using GoldenTable.Modules.Catalog.Tests.IntegrationTests.Abstractions;
 
@@ -21,26 +20,16 @@ public sealed class CreateDish : DishesBaseTest
         await PutTagsInDb(dish.Tags);
 
         // Act
-        Result<Guid> result = await Sender.Send(new CreateDishCommand(
-            dish.Name.Value,
-            dish.Description.Value,
-            dish.BasePrice.Amount,
-            dish.BasePrice.Currency.Code,
-            dish.Sizes.ToList(),
-            dish.NutritionalInformation.Energy.Kcal,
-            dish.NutritionalInformation.GramsOfFat,
-            dish.NutritionalInformation.GramsOfCarbohydrates.Total,
-            dish.NutritionalInformation.GramsOfCarbohydrates.OfWhichSugar,
-            dish.NutritionalInformation.GramsOfProtein,
-            dish.NutritionalInformation.GramsOfSalt,
-            dish.Category.Name,
-            dish.Tags.Select(tag => tag.Id).ToList()));
+        Result<Guid> result = await Sender.Send(ToCreateDishCommand(dish));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().NotBe(Guid.Empty);
         context.Dishes.First(x => result.Value == x.Id).Should().BeEquivalentTo(dish, opts =>
-            opts.Excluding(d => d.Id).Excluding(d => d.CreatedOnUtc));
+            opts.Excluding(d => d.Id)
+                .Excluding(d => d.CreatedOnUtc)
+                .Excluding(d => d.IdempotencyKey)
+                .Excluding(d => d.RequestHash));
     }
 
     [Fact]
@@ -52,20 +41,7 @@ public sealed class CreateDish : DishesBaseTest
         await PutDishInDb(dish);
 
         // Act
-        Result<Guid> result = await Sender.Send(new CreateDishCommand(
-            dish.Name.Value,
-            dish.Description.Value,
-            dish.BasePrice.Amount,
-            dish.BasePrice.Currency.Code,
-            dish.Sizes.ToList(),
-            dish.NutritionalInformation.Energy.Kcal,
-            dish.NutritionalInformation.GramsOfFat,
-            dish.NutritionalInformation.GramsOfCarbohydrates.Total,
-            dish.NutritionalInformation.GramsOfCarbohydrates.OfWhichSugar,
-            dish.NutritionalInformation.GramsOfProtein,
-            dish.NutritionalInformation.GramsOfSalt,
-            dish.Category.Name,
-            dish.Tags.Select(tag => tag.Id).ToList()));
+        Result<Guid> result = await Sender.Send(ToCreateDishCommand(dish));
 
         // Assert
         result.Error.Should().Be(DishErrors.DishAlreadyExists);
@@ -81,20 +57,7 @@ public sealed class CreateDish : DishesBaseTest
         await PutTagsInDb(dish.Tags);
 
         // Act
-        Result<Guid> result = await Sender.Send(new CreateDishCommand(
-            "",
-            dish.Description.Value,
-            dish.BasePrice.Amount,
-            dish.BasePrice.Currency.Code,
-            dish.Sizes.ToList(),
-            dish.NutritionalInformation.Energy.Kcal,
-            dish.NutritionalInformation.GramsOfFat,
-            dish.NutritionalInformation.GramsOfCarbohydrates.Total,
-            dish.NutritionalInformation.GramsOfCarbohydrates.OfWhichSugar,
-            dish.NutritionalInformation.GramsOfProtein,
-            dish.NutritionalInformation.GramsOfSalt,
-            dish.Category.Name,
-            dish.Tags.Select(tag => tag.Id).ToList()));
+        Result<Guid> result = await Sender.Send(ToCreateDishCommand(dish) with { Name = "" });
 
         // Assert
         result.Error.Should().Be(DishErrors.InvalidName);

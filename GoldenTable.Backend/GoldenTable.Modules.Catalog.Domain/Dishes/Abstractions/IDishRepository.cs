@@ -20,6 +20,14 @@ public interface IDishRepository
     Task<Dish?> GetAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Gets the dish created with the given idempotency key, with its tags and images
+    /// </summary>
+    /// <param name="idempotencyKey">The key the client sent with the request that created it</param>
+    /// <returns>Dish object if is found, null otherwise</returns>
+    /// <remarks>The dish is not tracked</remarks>
+    Task<Dish?> GetByIdempotencyKeyAsync(Guid idempotencyKey, CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Gets all dishes from the repository
     /// </summary>
     /// <returns>A list of dishes</returns>

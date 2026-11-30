@@ -22,7 +22,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Address address = NewAddress();
 
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(customerId, [(dish.Id, null, 2)], address));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(customerId, [(dish.Id, null, 2)], address, Guid.NewGuid()));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -47,7 +47,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Result<Order> result = await SendAsync(new CreateOrderCommand(
             Guid.NewGuid(),
             [(pizza.Id, "Large", 2), (pizza.Id, "Small", 1), (drink.Id, null, 3)],
-            NewAddress()));
+            NewAddress(), Guid.NewGuid()));
 
         // Assert
         // (10 + 4) * 2 + (10 + 0) * 1 + 3 * 3 = 47
@@ -65,8 +65,8 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync(5m);
 
         // Act
-        Result<Order> first = await SendAsync(new CreateOrderCommand(customerId, [(dish.Id, null, 1)], NewAddress()));
-        Result<Order> second = await SendAsync(new CreateOrderCommand(customerId, [(dish.Id, null, 1)], NewAddress()));
+        Result<Order> first = await SendAsync(new CreateOrderCommand(customerId, [(dish.Id, null, 1)], NewAddress(), Guid.NewGuid()));
+        Result<Order> second = await SendAsync(new CreateOrderCommand(customerId, [(dish.Id, null, 1)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         first.IsSuccess.Should().BeTrue();
@@ -82,7 +82,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], NewAddress()));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.IsSuccess.Should().BeTrue();
@@ -93,7 +93,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
     public async Task Should_ReturnError_WhenThereAreNoItems()
     {
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [], NewAddress()));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidItems);
@@ -110,7 +110,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
 
         // Act
         Result<Order> result =
-            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, quantity)], NewAddress()));
+            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, quantity)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidQuantity);
@@ -127,7 +127,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Result<Order> result = await SendAsync(new CreateOrderCommand(
             Guid.NewGuid(),
             [(dish.Id, null, 1), (Guid.NewGuid(), null, 1)],
-            NewAddress()));
+            NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(DishErrors.NotFound);
@@ -142,7 +142,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
 
         // Act
         Result<Order> result =
-            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, "Huge", 1)], NewAddress()));
+            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, "Huge", 1)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(DishErrors.InvalidSize);
@@ -160,7 +160,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Result<Order> result = await SendAsync(new CreateOrderCommand(
             Guid.NewGuid(),
             [(inEuro.Id, null, 1), (inDollars.Id, null, 1)],
-            NewAddress()));
+            NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(MoneyErrors.CurrencyDiffer);
@@ -175,7 +175,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
 
         // Act
         Result<Order> result =
-            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, "Kids", 1)], NewAddress()));
+            await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, "Kids", 1)], NewAddress(), Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(MoneyErrors.InvalidAmount);
@@ -189,7 +189,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         Dish dish = await PutDishInDbAsync();
 
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], null!));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], null!, Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidAddress);
@@ -214,7 +214,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         var address = new Address(county, city, street, streetNumber, zipCode);
 
         // Act
-        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], address));
+        Result<Order> result = await SendAsync(new CreateOrderCommand(Guid.NewGuid(), [(dish.Id, null, 1)], address, Guid.NewGuid()));
 
         // Assert
         result.Error.Should().Be(OrderErrors.InvalidAddress);

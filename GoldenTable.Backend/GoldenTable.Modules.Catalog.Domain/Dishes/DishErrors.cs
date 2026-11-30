@@ -59,6 +59,9 @@ public static class DishErrors
     public static Error DishAlreadyExists { get; } = new("DishErrors.DishAlreadyExists",
         "The provided dish already exists.", ErrorType.Validation);
 
+    public static Error InvalidIdempotencyKey { get; } = new("DishErrors.InvalidIdempotencyKey",
+        "The Idempotency-Key header is required and must be a UUID.", ErrorType.Validation);
+
     public static Error InvalidImages { get; } = new("DishErrors.InvalidImages",
         "The provided images are invalid.", ErrorType.Validation);
 }

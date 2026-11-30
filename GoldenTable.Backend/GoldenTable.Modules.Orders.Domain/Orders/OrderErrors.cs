@@ -37,6 +37,10 @@ public static class OrderErrors
     public static Error NotFound { get; } =
         new("OrderErrors.NotFound", "The order with the specified id was not found.", ErrorType.NotFound);
 
+    public static Error InvalidIdempotencyKey { get; } =
+        new("OrderErrors.InvalidIdempotencyKey",
+            "The Idempotency-Key header is required and must be a UUID.", ErrorType.Validation);
+
     public static Error ConcurrencyConflict { get; } =
         new("OrderErrors.ConcurrencyConflict",
             "The order was changed by someone else. Reload it and try again.", ErrorType.Conflict);
