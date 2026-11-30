@@ -64,9 +64,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthChecks("health", new HealthCheckOptions
-{
-    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+    {
+        ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+    })
+    .RequireAuthorization();
 
 app.UseLogContextTraceLogging();
 app.UseSerilogRequestLogging();
