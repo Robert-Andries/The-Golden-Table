@@ -46,7 +46,7 @@ public abstract class OrderBaseTest : BaseTest
 
     protected static List<DishItem> CreateDishItems(Faker faker, int count)
     {
-        List<DishItem> items = new();
+        List<DishItem> items = [];
         for (int i = 0; i < count; i++)
         {
             items.Add(new DishItem(faker.Random.Guid(), faker.Name.FirstName(), faker.Random.Int(1, 5)));

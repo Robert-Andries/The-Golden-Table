@@ -24,7 +24,7 @@ public sealed class ChangeStatus : OrderBaseTest
     {
         get
         {
-            TheoryData<OrderStatus, OrderStatus> data = new();
+            TheoryData<OrderStatus, OrderStatus> data = [];
             foreach ((OrderStatus from, OrderStatus to) in Allowed)
             {
                 data.Add(from, to);
@@ -38,7 +38,7 @@ public sealed class ChangeStatus : OrderBaseTest
     {
         get
         {
-            TheoryData<OrderStatus, OrderStatus> data = new();
+            TheoryData<OrderStatus, OrderStatus> data = [];
             foreach (OrderStatus from in Enum.GetValues<OrderStatus>())
             {
                 foreach (OrderStatus to in Enum.GetValues<OrderStatus>())
@@ -54,7 +54,7 @@ public sealed class ChangeStatus : OrderBaseTest
         }
     }
 
-    public static TheoryData<OrderStatus> AllStatuses => new(Enum.GetValues<OrderStatus>());
+    public static TheoryData<OrderStatus> AllStatuses => [.. Enum.GetValues<OrderStatus>()];
 
     [Theory]
     [MemberData(nameof(AllowedTransitions))]

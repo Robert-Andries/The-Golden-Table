@@ -50,7 +50,7 @@ public sealed class RemoveTags : DishBaseTest
         // Arrange
         Dish original = DishFaker.Generate();
         Dish sut = original.DeepClone();
-        List<DishTag> emtpyTags = new();
+        List<DishTag> emtpyTags = [];
 
         // Act
         Result result = sut.RemoveTags(emtpyTags, SometimeUtc);
@@ -67,10 +67,12 @@ public sealed class RemoveTags : DishBaseTest
         // Arrange
         Dish original = DishFaker.Generate();
         Dish sut = original.DeepClone();
-        List<DishTag> emtpyTags = new();
-        emtpyTags.Add(DishTag.Create("Some unique value 1").Value);
-        emtpyTags.Add(DishTag.Create("Some unique value 2").Value);
-        emtpyTags.Add(DishTag.Create("Some unique value 3").Value);
+        List<DishTag> emtpyTags =
+        [
+            DishTag.Create("Some unique value 1").Value,
+            DishTag.Create("Some unique value 2").Value,
+            DishTag.Create("Some unique value 3").Value
+        ];
 
         // Act
         Result result = sut.RemoveTags(emtpyTags, SometimeUtc);

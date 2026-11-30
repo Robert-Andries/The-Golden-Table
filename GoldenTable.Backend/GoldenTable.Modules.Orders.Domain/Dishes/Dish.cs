@@ -8,7 +8,7 @@ namespace GoldenTable.Modules.Orders.Domain.Dishes;
 
 public sealed class Dish : Entity
 {
-    private List<DishSize> _sizes = new();
+    private List<DishSize> _sizes = [];
 
     private Dish()
     {

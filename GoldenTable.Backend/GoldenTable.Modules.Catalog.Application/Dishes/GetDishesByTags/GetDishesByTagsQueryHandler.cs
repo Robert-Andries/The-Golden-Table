@@ -18,6 +18,7 @@ internal sealed class GetDishesByTagsQueryHandler(IDishDbSets dishDbSets)
             .AsNoTracking()
             .Include(d => d.Images)
             .Include(d => d.Tags)
+            .AsSplitQuery()
             .Where(d => d.Tags.Count(t => request.TagIds.Contains(t.Id)) == request.TagIds.Count)
             .ToListAsync(cancellationToken);
 

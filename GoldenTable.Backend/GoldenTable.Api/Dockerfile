@@ -27,11 +27,11 @@ COPY ["GoldenTable.Modules.Orders.Presentation/GoldenTable.Modules.Orders.Presen
 RUN dotnet restore "GoldenTable.Api/GoldenTable.Api.csproj"
 COPY . .
 WORKDIR "/src/GoldenTable.Api"
-RUN dotnet build "./GoldenTable.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build "./GoldenTable.Api.csproj" -c "$BUILD_CONFIGURATION" -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./GoldenTable.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "./GoldenTable.Api.csproj" -c "$BUILD_CONFIGURATION" -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

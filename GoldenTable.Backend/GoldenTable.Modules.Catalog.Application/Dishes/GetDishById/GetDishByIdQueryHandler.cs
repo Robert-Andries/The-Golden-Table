@@ -23,6 +23,7 @@ internal sealed class GetDishByIdQueryHandler(
                          .AsNoTracking()
                          .Include(d => d.Images)
                          .Include(d => d.Tags)
+                         .AsSplitQuery()
                          .FirstOrDefaultAsync(d => d.Id == request.DishId, cancellationToken);
         if (dish is null)
         {

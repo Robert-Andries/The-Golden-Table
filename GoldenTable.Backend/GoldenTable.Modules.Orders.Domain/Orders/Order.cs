@@ -20,7 +20,7 @@ public sealed class Order : Entity
             [OrderStatus.Cancelled] = FrozenSet<OrderStatus>.Empty
         }.ToFrozenDictionary();
 
-    private List<DishItem> _items = new();
+    private List<DishItem> _items = [];
 
     private Order()
     {

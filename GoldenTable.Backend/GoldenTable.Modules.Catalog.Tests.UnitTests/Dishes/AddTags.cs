@@ -15,10 +15,12 @@ public sealed class AddTags : DishBaseTest
         // Arrange
         Dish original = DishFaker.Generate();
         Dish sut = original.DeepClone();
-        List<DishTag> tags = new();
-        tags.Add(DishTag.Create("Some random unique tag 1").Value);
-        tags.Add(DishTag.Create("Some random unique tag 2").Value);
-        tags.Add(DishTag.Create("Some random unique tag 3").Value);
+        List<DishTag> tags =
+        [
+            DishTag.Create("Some random unique tag 1").Value,
+            DishTag.Create("Some random unique tag 2").Value,
+            DishTag.Create("Some random unique tag 3").Value
+        ];
 
         // Act
         Result result = sut.AddTags(tags, SometimeUtc);
@@ -52,7 +54,7 @@ public sealed class AddTags : DishBaseTest
         // Arrange
         Dish original = DishFaker.Generate();
         Dish sut = original.DeepClone();
-        List<DishTag> tags = new();
+        List<DishTag> tags = [];
 
         // Act
         Result result = sut.AddTags(tags, SometimeUtc);

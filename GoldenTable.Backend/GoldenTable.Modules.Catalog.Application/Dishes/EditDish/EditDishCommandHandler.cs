@@ -46,16 +46,53 @@ internal sealed class EditDishCommandHandler(
 
         DateTime now = dateTimeProvider.UtcNow;
 
-        Name name = new(request.Name);
-        Result renameResult = dish.Rename(name, now);
-        if (renameResult.IsFailure && renameResult.Error != DishErrors.SameName)
+        Result detailsResult = ApplyDetails(dish, request, now);
+        if (detailsResult.IsFailure)
+        {
+            return detailsResult;
+        }
+
+        List<DishTag> tags = await dishTagRepository.GetByIdsAsync(request.TagIds, cancellationToken);
+        Result tagsResult = dish.UpdateTags(tags, now);
+        if (tagsResult.IsFailure)
+        {
+            return tagsResult;
+        }
+
+        Result<List<Image>> imagesResult = await GetImagesAsync(request.ImageIds, cancellationToken);
+        if (imagesResult.IsFailure)
+        {
+            return imagesResult;
+        }
+
+        Result imageResult = dish.UpdateImages(imagesResult.Value, now);
+        if (imageResult.IsFailure)
+        {
+            return imageResult;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await dishCacheService.UpdateAsync(dish, cancellationToken);
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    ///     Applies the name, description, price, nutritional values, category and sizes of the request. A value equal
+    ///     to the current one is not an error: the client sends the whole dish, changed or not.
+    /// </summary>
+    private static Result ApplyDetails(Dish dish, EditDishCommand request, DateTime now)
+    {
+        Result renameResult = IgnoreUnchanged(dish.Rename(new Name(request.Name), now), DishErrors.SameName);
+        if (renameResult.IsFailure)
         {
             return renameResult;
         }
 
-        Description description = new(request.Description);
-        Result descResult = dish.UpdateDescription(description, now);
-        if (descResult.IsFailure && descResult.Error != DishErrors.SameDescription)
+        Result descResult = IgnoreUnchanged(
+            dish.UpdateDescription(new Description(request.Description), now),
+            DishErrors.SameDescription);
+        if (descResult.IsFailure)
         {
             return descResult;
         }
@@ -66,8 +103,10 @@ internal sealed class EditDishCommandHandler(
             return basePriceResult;
         }
 
-        Result priceResult = dish.UpdateBasePrice(basePriceResult.Value, now);
-        if (priceResult.IsFailure && priceResult.Error != DishErrors.SamePrice)
+        Result priceResult = IgnoreUnchanged(
+            dish.UpdateBasePrice(basePriceResult.Value, now),
+            DishErrors.SamePrice);
+        if (priceResult.IsFailure)
         {
             return priceResult;
         }
@@ -84,8 +123,10 @@ internal sealed class EditDishCommandHandler(
             return nutritionalInformationResult;
         }
 
-        Result nutResult = dish.UpdateNutritionalInformation(nutritionalInformationResult.Value, now);
-        if (nutResult.IsFailure && nutResult.Error != DishErrors.NutritionalInformationIsTheSame)
+        Result nutResult = IgnoreUnchanged(
+            dish.UpdateNutritionalInformation(nutritionalInformationResult.Value, now),
+            DishErrors.NutritionalInformationIsTheSame);
+        if (nutResult.IsFailure)
         {
             return nutResult;
         }
@@ -96,49 +137,37 @@ internal sealed class EditDishCommandHandler(
             return dishCategoryResult;
         }
 
-        Result catResult = dish.UpdateDishCategory(dishCategoryResult.Value, now);
-        if (catResult.IsFailure && catResult.Error != DishErrors.SameCategory)
+        Result catResult = IgnoreUnchanged(
+            dish.UpdateDishCategory(dishCategoryResult.Value, now),
+            DishErrors.SameCategory);
+        if (catResult.IsFailure)
         {
             return catResult;
         }
 
-        Result sizesResult = dish.UpdateSizes(request.Sizes, now);
-        if (sizesResult.IsFailure)
-        {
-            return sizesResult;
-        }
+        return dish.UpdateSizes(request.Sizes, now);
+    }
 
-        List<DishTag> tags = await dishTagRepository.GetByIdsAsync(request.TagIds, cancellationToken);
-        Result tagsResult = dish.UpdateTags(tags, now);
-        if (tagsResult.IsFailure)
-        {
-            return tagsResult;
-        }
+    private static Result IgnoreUnchanged(Result result, Error unchanged)
+    {
+        return result.IsFailure && result.Error == unchanged ? Result.Success() : result;
+    }
 
-        // Update Images
+    private async Task<Result<List<Image>>> GetImagesAsync(List<Guid> imageIds, CancellationToken cancellationToken)
+    {
         List<Image> images = [];
-        foreach (Guid id in request.ImageIds)
+        foreach (Guid id in imageIds)
         {
             Image? image = await imageCacheService.GetAsync(id, cancellationToken) ??
                            await imageRepository.GetAsync(id, cancellationToken);
-
             if (image is null)
             {
-                return Result.Failure(ImageErrors.NotFound);
+                return Result.Failure<List<Image>>(ImageErrors.NotFound);
             }
 
             images.Add(image);
         }
 
-        Result imageResult = dish.UpdateImages(images, now);
-        if (imageResult.IsFailure)
-        {
-            return imageResult;
-        }
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
-        await dishCacheService.UpdateAsync(dish, cancellationToken);
-
-        return Result.Success();
+        return images;
     }
 }
