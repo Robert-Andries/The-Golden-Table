@@ -1,0 +1,82 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { Route } from "react-router-dom";
+import { describe, expect, it } from "vitest";
+import { makeDish, makeTag } from "../../../test/fixtures";
+import { mockApi, type Routes } from "../../../test/mockApi";
+import { renderWithProviders } from "../../../test/render";
+import EditDishForm from "./EditDishForm";
+
+const tags = [makeTag({ id: "tag-it", value: "Italian" }), makeTag({ id: "tag-vg", value: "Vegan" })];
+const dish = makeDish({
+  tags: ["Italian"],
+  imageIds: ["image-1"],
+  imagesUris: ["https://images.test/pizza.png"],
+  sizes: [{ name: "Large", priceAdded: 10, weight: 500 }],
+});
+
+function renderForm(routes: Routes = {}) {
+  const api = mockApi(routes);
+  const result = renderWithProviders(null, {
+    route: "/admin/edit/dish-1",
+    routes: (
+      <>
+        <Route path="/admin/edit/:id" element={<EditDishForm data={dish} tagData={tags} />} />
+        <Route path="/admin" element={<p>Admin dashboard</p>} />
+      </>
+    ),
+  });
+  return { ...result, api };
+}
+
+describe("EditDishForm", () => {
+  it("starts from the dish's current values", () => {
+    renderForm();
+
+    expect(screen.getByLabelText("Name")).toHaveValue("Pizza Margherita");
+    expect(screen.getByLabelText("Base price amount")).toHaveValue(30);
+    expect(screen.getByLabelText("Energy (Kcal)")).toHaveValue(250);
+    expect(screen.getByRole("button", { name: "Italian" })).toHaveClass("active");
+    expect(screen.getByRole("img", { name: "Pizza Margherita image 1" })).toHaveAttribute("src", "https://images.test/pizza.png");
+  });
+
+  it("saves the changes, keeping sizes, category and images", async () => {
+    const { user, api } = renderForm({ "PUT /dishes/edit/dish-1": { status: 204 } });
+
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Pizza Diavola");
+    await user.click(screen.getByRole("button", { name: "Italian" }));
+    await user.click(screen.getByRole("button", { name: "Vegan" }));
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")[0].body).toMatchObject({
+      name: "Pizza Diavola",
+      dishSizes: dish.sizes,
+      dishCategory: "Main Course",
+      imageIds: ["image-1"],
+      tagIds: ["tag-vg"],
+    });
+  });
+
+  it("shows invalid nutritional values and sends nothing", async () => {
+    const { user, api } = renderForm();
+
+    // Typing "-" alone is not a number, so set the whole value at once. jsdom's own
+    // constraint check then blocks a click on Submit (a browser does not: the field has
+    // no min), so submit the form directly to reach the app's validation.
+    fireEvent.change(screen.getByLabelText("Salt (g)"), { target: { value: "-1" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Submit" }).closest("form")!);
+    await user.tab();
+
+    expect(await screen.findByText("Salt field is invalid!")).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")).toHaveLength(0);
+  });
+
+  it("shows the server's refusal", async () => {
+    const { user } = renderForm({ "PUT /dishes/edit/dish-1": { status: 403, body: { detail: "Forbidden" } } });
+
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText(/Failed to update dish state: Forbidden/)).toBeInTheDocument();
+  });
+});

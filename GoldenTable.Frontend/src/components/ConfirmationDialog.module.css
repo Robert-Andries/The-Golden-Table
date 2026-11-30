@@ -50,3 +50,22 @@
 .submitButton:hover {
   background-color: #c0392b;
 }
+
+.cancelButton:disabled,
+.submitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorContainer {
+  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid #ef4444;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+}
+
+.errorMessage {
+  color: #ef4444;
+  margin: 0;
+  font-size: 0.9rem;
+}

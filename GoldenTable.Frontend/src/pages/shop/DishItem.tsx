@@ -1,19 +1,21 @@
 import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
+import QueryError from "../../components/QueryError";
 
 import { ApplicationError } from "../../common/ApplicationError";
 
-import useGetDish from "../../communication/getDish/useGetDish";
+import useGetDish from "../../communication/dish/getDish/useGetDish";
 import placeholderImg from "../../assets/default-placeholder-food.png";
 import NutritionalInformation from "../../components/NutritionalInformation";
+import AddToCart from "./AddToCart";
 import styles from "./DishItem.module.css";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 
-type props = {
-  dish: dish;
+type Props = {
+  dish: Dish;
 };
 
-function DisplayDishItem({ dish }: props): ReactNode {
+function DisplayDishItem({ dish }: Readonly<Props>): ReactNode {
   const [selectedDishImage, setSelectedDishImage] = useState<string>(
     dish.imagesUris.at(0) || "",
   );
@@ -65,6 +67,7 @@ function DisplayDishItem({ dish }: props): ReactNode {
             {dish.basePriceAmount} {dish.basePriceCurrency}
           </h3>
         </div>
+        <AddToCart dish={dish} />
         <NutritionalInformation nutritional={dish.nutritionalInformation} />
       </div>
     </div>
@@ -73,7 +76,7 @@ function DisplayDishItem({ dish }: props): ReactNode {
 
 export default function DishItem(): ReactNode {
   const { id } = useParams<{ id: string }>();
-  const { data, isPending, isError, error } = useGetDish(id);
+  const { data, isPending, isError, error, refetch, isFetching } = useGetDish(id);
 
   if (!id) {
     throw new ApplicationError("Dish ID is missing from the URL.", 400);
@@ -84,7 +87,14 @@ export default function DishItem(): ReactNode {
   }
 
   if (isError) {
-    return <div className={styles.error}>Error: {error.message}</div>;
+    return (
+      <QueryError
+        title="Could not load the dish"
+        error={error}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
   }
   return <DisplayDishItem dish={data} />;
 }

@@ -9,14 +9,14 @@ import placeholderImg from "../../../assets/default-placeholder-food.png";
 import styles from "./EditDish.module.css";
 import { addAction } from "./addDishAction";
 import DishTagSelector from "./DishTagSelector";
-import type { dishTag } from "../../../types/dishTag";
-import type { image } from "../../../types/image";
+import type { DishTag } from "../../../types/dishTag";
+import type { Image } from "../../../types/image";
 
-type props = {
-  tagData: dishTag[];
+type Props = {
+  tagData: DishTag[];
 };
 
-export default function AddDishForm({ tagData }: props): ReactNode {
+export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTags, setActiveTags] = useState<string[]>([]);
@@ -33,7 +33,7 @@ export default function AddDishForm({ tagData }: props): ReactNode {
     });
   }
 
-  function handleImagesSelected(selectedImages: image[]) {
+  function handleImagesSelected(selectedImages: Image[]) {
     setImageIds(selectedImages.map((img) => img.id));
     setImageUris(selectedImages.map((img) => img.uri));
   }
@@ -133,7 +133,7 @@ export default function AddDishForm({ tagData }: props): ReactNode {
       </div>
       <div>
         {formState.errors?.map((error: string) => (
-          <h3 key={error} style={{ color: "var(--color-red-500, #ef4444)" }}>{error}</h3>
+          <h3 key={error} className={styles.formError}>{error}</h3>
         ))}
       </div>
       <input 

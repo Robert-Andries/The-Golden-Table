@@ -2,13 +2,13 @@ import { useState, type ReactNode } from "react";
 import placeholderImg from "../../assets/default-placeholder-food.png";
 import { NavLink } from "react-router-dom";
 import styles from "./ShopDishCard.module.css";
-import type { dish } from "../../types/dish";
+import type { Dish } from "../../types/dish";
 
-type props = {
-  dish: dish;
+type Props = {
+  dish: Dish;
 };
 
-function ShopDishCard({ dish }: props): ReactNode {
+function ShopDishCard({ dish }: Readonly<Props>): ReactNode {
   const [displayedImage, setDisplayedImage] = useState<string>(
     dish.imagesUris.at(0) ?? "",
   );

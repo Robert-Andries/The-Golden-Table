@@ -1,7 +1,9 @@
+using System.ComponentModel.DataAnnotations;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Presentation.Endpoints;
 using GoldenTable.Common.Presentation.Results;
 using GoldenTable.Modules.Catalog.Application.Images.EditImage;
+using GoldenTable.Modules.Catalog.Presentation.Authentication;
 using MediatR;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -24,13 +26,16 @@ internal sealed class EditImage : IEndpoint
 
                 return result.Match(Results.NoContent, ApiResults.Problem);
             })
+            .RequirePermission(Permissions.EditImage)
             .WithTags(Tags.Image);
     }
 
-    internal sealed class Request
+    public sealed class Request
     {
+        [Required] 
         public string Name { get; set; }
         public string? Description { get; set; }
+        [Required] 
         public Uri Uri { get; set; }
     }
 }

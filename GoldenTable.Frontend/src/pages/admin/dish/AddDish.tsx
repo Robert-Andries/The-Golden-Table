@@ -1,7 +1,8 @@
 import { type ReactNode } from "react";
 import styles from "./EditDish.module.css";
 import AddDishForm from "./AddDishForm";
-import useGetAllTags from "../../../communication/getAllTags/useGetAllTags";
+import useGetAllTags from "../../../communication/dish/getAllTags/useGetAllTags";
+import QueryError from "../../../components/QueryError";
 
 function AddDish(): ReactNode {
   const {
@@ -9,6 +10,8 @@ function AddDish(): ReactNode {
     isPending: tagIsPending,
     isError: tagIsError,
     error: tagError,
+    refetch: refetchTags,
+    isFetching: tagIsFetching,
   } = useGetAllTags();
 
   if (tagIsPending) {
@@ -17,9 +20,12 @@ function AddDish(): ReactNode {
 
   if (tagIsError) {
     return (
-      <div className={styles.error}>
-        Error: {tagError?.message}
-      </div>
+      <QueryError
+        title="Could not load the tags needed by the form"
+        error={tagError}
+        onRetry={() => refetchTags()}
+        retrying={tagIsFetching}
+      />
     );
   }
 

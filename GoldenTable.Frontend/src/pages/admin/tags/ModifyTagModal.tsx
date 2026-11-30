@@ -3,14 +3,15 @@ import Modal from "../../../components/Modal";
 import Input from "../../../components/Input";
 import useModal from "../../../components/useModal";
 import ConfirmationDialog from "../../../components/ConfirmationDialog";
-import fetchDeleteTag from "../../../communication/deleteTag/fetchDeleteTag";
+import useDeleteTag from "../../../communication/dish/deleteTag/useDeleteTag";
+import { errorMessage } from "../../../common/orders";
 import modifyTagAction from "./modifyTagAction";
 import styles from "./Tags.module.css";
-import queryClient from "../../../communication/common/queryClient";
-import type { dishTag } from "../../../types/dishTag";
+import type { DishTag } from "../../../types/dishTag";
+import { Can } from "../../../auth/Can";
 
-type props = {
-  tag: dishTag;
+type Props = {
+  tag: DishTag;
   isOpen: boolean;
   onClose: () => void;
 };
@@ -19,25 +20,28 @@ export default function ModifyTagModal({
   tag,
   isOpen,
   onClose,
-}: props): ReactNode {
+}: Readonly<Props>): ReactNode {
   const {
     isOpen: confirmationIsOpen,
     open: confirmationOpen,
     close: confirmationClose,
   } = useModal();
+  const deleteTagMutation = useDeleteTag();
 
   function handleDelete(e: React.MouseEvent) {
     e.preventDefault();
+    deleteTagMutation.reset();
     confirmationOpen();
   }
 
   function deleteTag() {
-    async function deleteAsync(): Promise<void> {
-      await fetchDeleteTag(tag.id);
-      queryClient.invalidateQueries({queryKey: ['dishes', 'tags']});
-      onClose();
-    }
-    deleteAsync();
+    // The dialog stays open until the server answers, so a failure is shown in it
+    deleteTagMutation.mutate(tag.id, {
+      onSuccess: () => {
+        confirmationClose();
+        onClose();
+      },
+    });
   }
 
   function boundModifyAction(formState: unknown, formData: FormData) {
@@ -52,26 +56,46 @@ export default function ModifyTagModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <form action={formAction} className={styles.form}>
-        <h2 style={{margin: 0, color: 'var(--color-primary-400, #60a5fa)'}}>Modify Tag</h2>
+        <h2 className={styles.modalTitle}>Modify Tag</h2>
         {formState.errors.length > 0 && (
           <div className={styles.errorContainer}>
             {formState.errors.map((error, index) => (
-              <p key={index} className={styles.errorMessage}>{error}</p>
+              <p key={index} className={styles.errorMessage}>
+                {error}
+              </p>
             ))}
           </div>
         )}
         <Input type="text" name="Name" defaultText={formState.name} />
-        
+
         <div className={styles.buttonGroup}>
-          <button type="button" onClick={handleDelete} className={styles.deleteBtn} disabled={pending}>
-            Delete
-          </button>
-          <button type="button" onClick={onClose} className={styles.cancelBtn} disabled={pending}>
+          <Can permission="dishes:delete-tag">
+            <button
+              type="button"
+              onClick={handleDelete}
+              className={styles.deleteBtn}
+              disabled={pending || deleteTagMutation.isPending}
+            >
+              Delete
+            </button>
+          </Can>
+          <button
+            type="button"
+            onClick={onClose}
+            className={styles.cancelBtn}
+            disabled={pending}
+          >
             Cancel
           </button>
-          <button type="submit" className={styles.submitBtn} disabled={pending}>
-            {pending ? "Submitting..." : `Submit`}
-          </button>
+          <Can permission="dishes:edit-tag">
+            <button
+              type="submit"
+              className={styles.submitBtn}
+              disabled={pending}
+            >
+              {pending ? "Submitting..." : `Submit`}
+            </button>
+          </Can>
         </div>
       </form>
 
@@ -79,6 +103,8 @@ export default function ModifyTagModal({
         isOpen={confirmationIsOpen}
         onClose={confirmationClose}
         onSubmit={deleteTag}
+        pending={deleteTagMutation.isPending}
+        errors={deleteTagMutation.isError ? [errorMessage(deleteTagMutation.error)] : []}
         title="Are you sure you want to delete this tag?"
         message="This action is irreversible and permanent!"
       />
