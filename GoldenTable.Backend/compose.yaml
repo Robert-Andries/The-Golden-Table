@@ -43,11 +43,52 @@ services:
     build:
       context: .
       dockerfile: GoldenTable.Api/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
     ports:
       - "5000:8080"
       - "5001:8081"
     depends_on:
       goldentable.database:
         condition: service_healthy
-        
+
+  goldentable.loki:
+    image: grafana/loki:3.7.11
+    container_name: GoldenTable.Loki
+    command: -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./observability/loki.yaml:/etc/loki/loki.yaml:ro
+      - ./.containers/loki:/loki
+    ports:
+      - "3100:3100"
+
+  goldentable.tempo:
+    image: grafana/tempo:3.0.0
+    container_name: GoldenTable.Tempo
+    command: -config.file=/etc/tempo/tempo.yaml
+    user: root
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - ./.containers/tempo:/var/tempo
+    ports:
+      - "3200:3200" # Tempo HTTP API
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
+
+  goldentable.grafana:
+    image: grafana/grafana:13.3.2
+    container_name: GoldenTable.Grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./.containers/grafana:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - goldentable.loki
+      - goldentable.tempo
+
     
