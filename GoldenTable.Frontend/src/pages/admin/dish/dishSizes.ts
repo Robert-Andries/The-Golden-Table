@@ -13,8 +13,9 @@ export function readDishSizes(formData: FormData, basePrice: number) {
   const errors: string[] = [];
 
   const sizes: Size[] = formData.getAll(sizeFieldNames.name).map((value, index) => {
-    const name = String(value);
-    const priceAdded = Number(prices[index] || NaN);
+    // Size fields are text inputs, so a File here means the form is malformed: treat it as a missing name
+    const name = typeof value === "string" ? value : "";
+    const priceAdded = Number(prices[index] || Number.NaN);
     const weight = Number(weights[index]);
     const label = `Size ${index + 1}`;
 
