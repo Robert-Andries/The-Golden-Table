@@ -64,8 +64,9 @@ async function applyCartToOrder(order: Order, { items, address }: CreateOrderPay
 
 function sameItems(placed: OrderItem[], cart: OrderItem[]): boolean {
   const key = (i: OrderItem) => JSON.stringify([i.dishId, i.sizeName, i.quantity]);
-  const a = placed.map(key).sort();
-  const b = cart.map(key).sort();
+  const byKey = (x: string, y: string) => x.localeCompare(y);
+  const a = placed.map(key).sort(byKey);
+  const b = cart.map(key).sort(byKey);
   return a.length === b.length && a.every((value, index) => value === b[index]);
 }
 
