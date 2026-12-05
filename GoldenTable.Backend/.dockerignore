@@ -1,4 +1,6 @@
 ﻿**/.dockerignore
+.containers/
+.files/
 **/.env
 **/.git
 **/.gitignore
