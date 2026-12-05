@@ -78,8 +78,8 @@ public abstract class DishBaseTest : BaseTest
         List<DishSize> sizes = [];
         for (int i = 0; i < count; i++)
         {
-            string name = faker.Name.FirstName();
-            decimal priceAdded = faker.Random.Decimal(-100, 100);
+            string name = $"Size {i + 1}";
+            decimal priceAdded = faker.Random.Decimal(0, 100);
             decimal weight = faker.Random.Decimal(1, 200);
             sizes.Add(new DishSize(name, priceAdded, weight));
         }

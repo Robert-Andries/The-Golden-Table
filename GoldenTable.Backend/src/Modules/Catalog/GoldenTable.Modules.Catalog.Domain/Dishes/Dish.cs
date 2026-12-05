@@ -98,6 +98,12 @@ public sealed class Dish : Entity
             return Result.Failure<Dish>(DishErrors.ImagesAlreadyPresent);
         }
 
+        Result sizeValidation = ValidateSizes(details.BasePrice, details.Sizes);
+        if (sizeValidation.IsFailure)
+        {
+            return Result.Failure<Dish>(sizeValidation.Error);
+        }
+
         var dish = new Dish
         {
             Id = Guid.NewGuid(),
@@ -106,7 +112,7 @@ public sealed class Dish : Entity
             CreatedOnUtc = nowUtc,
             ModifiedOnUtc = nowUtc,
             BasePrice = details.BasePrice,
-            _sizes = details.Sizes,
+            _sizes = [.. details.Sizes],
             NutritionalInformation = details.NutritionalInformation,
             Category = details.Category,
             _tags = details.Tags,
@@ -174,10 +180,7 @@ public sealed class Dish : Entity
             return DishErrors.SamePrice;
         }
 
-        BasePrice = newPrice;
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedPriceDomainEvent(Id, newPrice.Amount, newPrice.Currency.Code));
-        return Result.Success();
+        return UpdatePricing(newPrice, _sizes, nowUtc);
     }
 
     /// <summary>
@@ -188,20 +191,7 @@ public sealed class Dish : Entity
     /// <returns>Result indicating success and the error that occured </returns>
     public Result AddSize(DishSize size, DateTime nowUtc)
     {
-        if (string.IsNullOrEmpty(size.Name) || size.Weight <= 0)
-        {
-            return DishErrors.InvalidSize;
-        }
-
-        if (Sizes.Any(d => d.Name == size.Name))
-        {
-            return DishErrors.SizeAlreadyPresent;
-        }
-
-        _sizes.Add(size);
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedSizesDomainEvent(Id, _sizes.ToList()));
-        return Result.Success();
+        return UpdateSizes([.. _sizes, size], nowUtc);
     }
 
     /// <summary>
@@ -232,25 +222,66 @@ public sealed class Dish : Entity
     /// <returns>Result indicating success and the error that occured</returns>
     public Result UpdateSizes(IReadOnlyList<DishSize> sizes, DateTime nowUtc)
     {
-        if (sizes.Any(s => string.IsNullOrEmpty(s.Name) || s.Weight <= 0))
+        return UpdatePricing(BasePrice, sizes, nowUtc);
+    }
+
+    /// <summary>Validates the proposed base price and sizes together before applying either change.</summary>
+    public Result UpdatePricing(Money basePrice, IReadOnlyList<DishSize> sizes, DateTime nowUtc)
+    {
+        Result validation = ValidateSizes(basePrice, sizes);
+        if (validation.IsFailure)
+        {
+            return validation;
+        }
+
+        if (BasePrice != basePrice)
+        {
+            BasePrice = basePrice;
+            ModifiedOnUtc = nowUtc;
+            Raise(new DishUpdatedPriceDomainEvent(Id, basePrice.Amount, basePrice.Currency.Code));
+        }
+
+        if (!_sizes.OrderBy(s => s.Name).SequenceEqual(sizes.OrderBy(s => s.Name)))
+        {
+            _sizes.Clear();
+            _sizes.AddRange(sizes);
+            ModifiedOnUtc = nowUtc;
+            Raise(new DishUpdatedSizesDomainEvent(Id, _sizes.ToList()));
+        }
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    ///     Every size needs a name, a weight above 0 and a name no other size has, and the base price plus its
+    ///     adjustment can't be below 0: the store would show a negative price and checkout would refuse it.
+    /// </summary>
+    private static Result ValidateSizes(Money basePrice, IReadOnlyList<DishSize>? sizes)
+    {
+        if (sizes is null)
         {
             return DishErrors.InvalidSize;
         }
 
-        if (sizes.DistinctBy(s => s.Name).Count() != sizes.Count)
+        HashSet<string> names = new(StringComparer.Ordinal);
+        foreach (DishSize size in sizes)
         {
-            return DishErrors.SizeAlreadyPresent;
+            if (size is null || string.IsNullOrWhiteSpace(size.Name) || size.Weight <= 0)
+            {
+                return DishErrors.InvalidSize;
+            }
+
+            if (!names.Add(size.Name))
+            {
+                return DishErrors.SizeAlreadyPresent;
+            }
+
+            if (size.PriceAdded < -basePrice.Amount)
+            {
+                return DishErrors.NegativeSizePrice;
+            }
         }
 
-        if (_sizes.OrderBy(s => s.Name).SequenceEqual(sizes.OrderBy(s => s.Name)))
-        {
-            return Result.Success();
-        }
-
-        _sizes.Clear();
-        _sizes.AddRange(sizes);
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedSizesDomainEvent(Id, _sizes.ToList()));
         return Result.Success();
     }
 

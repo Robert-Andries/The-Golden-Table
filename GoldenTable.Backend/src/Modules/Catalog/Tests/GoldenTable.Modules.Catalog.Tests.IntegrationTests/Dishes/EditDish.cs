@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
 using GoldenTable.Common.Domain;
+using GoldenTable.Common.Domain.Money;
 using GoldenTable.Modules.Catalog.Domain.Dishes;
 using GoldenTable.Modules.Catalog.Domain.Dishes.ValueObject;
 using GoldenTable.Modules.Catalog.Tests.IntegrationTests.Abstractions;
@@ -52,6 +53,23 @@ public sealed class EditDish : DishesBaseTest
             .FirstAsync(d => d.Id == dish.Id);
         dbDish.Sizes.Should().BeEquivalentTo(sizes);
         dbDish.Tags.Select(t => t.Id).Should().BeEquivalentTo(tagIds);
+    }
+
+    [Fact]
+    public async Task Should_EditDish_WhenLowerBasePriceAndNewAdjustmentGiveAZeroPrice()
+    {
+        await ClearDatabaseAsync();
+        Dish dish = DishBuilder.WithBasePrice(Money.Create(30, Currency.Ron).Value)
+            .WithSizes([new("Small", -25, 200)]).Build();
+        await PutDishInDb(dish);
+        List<DishSize> sizes = [new("Small", -10, 200)];
+
+        Result result = await Sender.Send(CreateEditDishCommand(dish, basePriceAmount: 10, sizes: sizes));
+
+        result.IsSuccess.Should().BeTrue();
+        Dish saved = await context.Dishes.AsNoTracking().FirstAsync(d => d.Id == dish.Id);
+        saved.BasePrice.Amount.Should().Be(10);
+        saved.Sizes.Should().Equal(sizes);
     }
 
     [Fact]

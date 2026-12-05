@@ -119,6 +119,30 @@ describe("AddDishForm", () => {
     });
   });
 
+  it("blocks a negative size price and accepts a corrected price of zero", async () => {
+    const { user, api } = renderForm({ "POST /dishes/create": { status: 201, body: { id: "dish-1" } } });
+    await fillValidDish(user);
+    await user.click(screen.getByRole("button", { name: "Add size" }));
+    await user.type(screen.getByLabelText("Size name"), "Small");
+    await user.type(screen.getByLabelText("Weight (g)"), "200");
+    const adjustment = screen.getByLabelText("Price adjustment");
+    await user.clear(adjustment);
+    await user.type(adjustment, "-42.01");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Size 1 must cost at least 0 after the price adjustment.")).toBeInTheDocument();
+    expect(api.calls("/dishes/create")).toHaveLength(0);
+
+    await user.clear(adjustment);
+    await user.type(adjustment, "-42");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(api.calls("/dishes/create")[0].body).toMatchObject({
+      basePriceAmount: 42, dishSizes: [{ name: "Small", priceAdded: -42, weight: 200 }],
+    });
+  });
+
   it("blocks a second submit while the dish is being created", async () => {
     const { user, api } = renderForm({ "POST /dishes/create": { status: 204, delayMs: 50 } });
     await fillValidDish(user);

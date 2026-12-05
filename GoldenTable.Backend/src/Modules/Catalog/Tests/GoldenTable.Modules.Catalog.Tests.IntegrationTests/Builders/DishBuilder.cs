@@ -130,7 +130,7 @@ public sealed class DishBuilder(Faker faker, DateTime nowUtc)
             while (random-- > 0)
             {
                 // The counter keeps the names unique; a dish can't have two sizes with the same name
-                _sizes.Add(new DishSize($"{faker.Name.FirstName()} {random}", faker.Random.Decimal(-10, 10),
+                _sizes.Add(new DishSize($"{faker.Name.FirstName()} {random}", faker.Random.Decimal(0, 10),
                     faker.Random.Decimal(1, 500)));
             }
         }
