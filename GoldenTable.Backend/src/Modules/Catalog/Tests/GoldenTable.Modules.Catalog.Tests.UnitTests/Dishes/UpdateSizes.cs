@@ -68,6 +68,18 @@ public sealed class UpdateSizes : DishBaseTest
     }
 
     [Fact]
+    public void Should_RejectSizeAdjustmentsBelowTheNegativeBasePrice()
+    {
+        Dish dish = DishFaker.Generate();
+        Dish original = dish.DeepClone();
+        DishSize size = new("Small", -dish.BasePrice.Amount - 0.01m, 100);
+
+        dish.UpdateSizes([size], SometimeUtc).Error.Should().Be(DishErrors.NegativeSizePrice);
+        dish.AddSize(size, SometimeUtc).Error.Should().Be(DishErrors.NegativeSizePrice);
+        dish.Should().BeEquivalentTo(original);
+    }
+
+    [Fact]
     public void Should_NotUpdateSizes_InvalidSize()
     {
         // Arrange

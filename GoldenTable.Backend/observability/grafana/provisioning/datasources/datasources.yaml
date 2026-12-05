@@ -32,3 +32,9 @@ datasources:
         datasourceUid: loki
       nodeGraph:
         enabled: true
+
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://goldentable.prometheus:9090

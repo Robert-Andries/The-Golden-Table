@@ -14,13 +14,13 @@ const dish = makeDish({
   sizes: [{ name: "Large", priceAdded: 10, weight: 500 }],
 });
 
-function renderForm(routes: Routes = {}) {
+function renderForm(routes: Routes = {}, initialDish = dish) {
   const api = mockApi(routes);
   const result = renderWithProviders(null, {
     route: "/admin/edit/dish-1",
     routes: (
       <>
-        <Route path="/admin/edit/:id" element={<EditDishForm data={dish} tagData={tags} />} />
+        <Route path="/admin/edit/:id" element={<EditDishForm data={initialDish} tagData={tags} />} />
         <Route path="/admin" element={<p>Admin dashboard</p>} />
       </>
     ),
@@ -59,6 +59,17 @@ describe("EditDishForm", () => {
       imageIds: ["image-1"],
       tagIds: ["tag-vg"],
     });
+  });
+
+  it("sends no edit when a lower base price makes an existing size price negative", async () => {
+    const { user, api } = renderForm({}, { ...dish, sizes: [{ name: "Small", priceAdded: -20, weight: 200 }] });
+    const basePrice = screen.getByLabelText("Base price amount");
+    await user.clear(basePrice);
+    await user.type(basePrice, "19");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Size 1 must cost at least 0 after the price adjustment.")).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")).toHaveLength(0);
   });
 
   it("shows invalid nutritional values and sends nothing", async () => {

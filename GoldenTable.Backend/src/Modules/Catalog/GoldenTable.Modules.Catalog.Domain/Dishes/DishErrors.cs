@@ -47,6 +47,9 @@ public static class DishErrors
     public static Error InvalidSize { get; } = new("DishErrors.InvalidSize",
         "The provided size is invalid.", ErrorType.Validation);
 
+    public static Error NegativeSizePrice { get; } = new("DishErrors.NegativeSizePrice",
+        "The base price plus the size adjustment must be zero or greater.", ErrorType.Validation);
+
     public static Error SameCategory { get; } = new("DishErrors.SameCategory",
         "The provided category is same as the old one.", ErrorType.Validation);
 

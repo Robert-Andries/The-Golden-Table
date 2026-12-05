@@ -23,10 +23,10 @@ internal static class CreateDishRequestHash
             request.BasePriceAmount,
             request.BasePriceCurrency,
             Sizes = (request.Sizes ?? [])
-                .OrderBy(s => s.Name, StringComparer.Ordinal)
-                .ThenBy(s => s.PriceAdded)
-                .ThenBy(s => s.Weight)
-                .Select(s => new object[] { s.Name, s.PriceAdded, s.Weight }),
+                .OrderBy(s => s?.Name, StringComparer.Ordinal)
+                .ThenBy(s => s?.PriceAdded)
+                .ThenBy(s => s?.Weight)
+                .Select(s => s is null ? null : new object[] { s.Name, s.PriceAdded, s.Weight }),
             Nutrition = new[]
             {
                 request.Kcal, request.GramsOfFat, request.GramsOfCarbohydrates, request.GramsOfSugar,

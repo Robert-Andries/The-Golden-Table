@@ -66,6 +66,12 @@ public sealed record NutritionalValues
 
         Carbohydrates carbohydrates = carbohydratesResult.Value;
 
+        // Written as !(x >= 0) so NaN is rejected too
+        if (!(gramsOfFat >= 0f) || !(gramsOfProtein >= 0f) || !(gramsOfSalt >= 0f))
+        {
+            return Result.Failure<NutritionalValues>(NutritionalValuesErrors.NegativeGrams);
+        }
+
         return new NutritionalValues
         {
             Energy = energy,
