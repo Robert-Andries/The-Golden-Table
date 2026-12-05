@@ -36,7 +36,7 @@ describe("EditDishForm", () => {
     expect(screen.getByLabelText("Base price amount")).toHaveValue(30);
     expect(screen.getByLabelText("Energy (Kcal)")).toHaveValue(250);
     expect(screen.getByRole("button", { name: "Italian" })).toHaveClass("active");
-    expect(screen.getByRole("img", { name: "Pizza Margherita image 1" })).toHaveAttribute("src", "https://images.test/pizza.png");
+    expect(screen.getByRole("img", { name: "Pizza Margherita 1" })).toHaveAttribute("src", "https://images.test/pizza.png");
   });
 
   it("saves the changes, keeping sizes, category and images", async () => {

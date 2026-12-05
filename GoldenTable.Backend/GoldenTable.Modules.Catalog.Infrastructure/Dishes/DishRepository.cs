@@ -17,6 +17,7 @@ internal sealed class DishRepository(CatalogDbContext context) : IDishRepository
         Dish? dish = await context.Dishes
             .Include(d => d.Tags)
             .Include(d => d.Images)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
         return dish;
     }
@@ -27,6 +28,7 @@ internal sealed class DishRepository(CatalogDbContext context) : IDishRepository
             .AsNoTracking()
             .Include(d => d.Tags)
             .Include(d => d.Images)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(d => d.IdempotencyKey == idempotencyKey, cancellationToken);
     }
 

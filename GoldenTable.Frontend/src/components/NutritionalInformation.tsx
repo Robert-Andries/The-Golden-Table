@@ -6,7 +6,7 @@ type NutritionalProps = {
     nutritional: NutritionalInformation;
 };
 
-export default function NutritionalInformation({ nutritional }: NutritionalProps) : ReactNode {
+export default function NutritionalInformation({ nutritional }: Readonly<NutritionalProps>): ReactNode {
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>Nutritional Information per 100g</h2>

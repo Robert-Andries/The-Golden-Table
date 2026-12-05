@@ -40,13 +40,14 @@ public sealed class CreateDish : BaseTest
     {
         // Act
         Dish dish = Dish.Create(
-            _validName,
-            _validDescription,
-            _validBasePrice,
-            _validSizes,
-            _validNutritionalValues,
-            _validCategory,
-            _validTags,
+            new DishDetails(
+                _validName,
+                _validDescription,
+                _validBasePrice,
+                _validSizes,
+                _validNutritionalValues,
+                _validCategory,
+                _validTags),
             _validSometimeUtc).Value;
 
         // Assert
@@ -72,13 +73,14 @@ public sealed class CreateDish : BaseTest
 
         // Act
         Dish dish = Dish.Create(
-            _validName,
-            _validDescription,
-            _validBasePrice,
-            _validSizes,
-            _validNutritionalValues,
-            _validCategory,
-            _validTags,
+            new DishDetails(
+                _validName,
+                _validDescription,
+                _validBasePrice,
+                _validSizes,
+                _validNutritionalValues,
+                _validCategory,
+                _validTags),
             _validSometimeUtc,
             [image],
             key,
@@ -95,13 +97,14 @@ public sealed class CreateDish : BaseTest
     {
         // Act
         Dish dish = Dish.Create(
-            _validName,
-            _validDescription,
-            _validBasePrice,
-            _validSizes,
-            _validNutritionalValues,
-            _validCategory,
-            _validTags,
+            new DishDetails(
+                _validName,
+                _validDescription,
+                _validBasePrice,
+                _validSizes,
+                _validNutritionalValues,
+                _validCategory,
+                _validTags),
             _validSometimeUtc).Value;
 
         // Assert
@@ -119,13 +122,14 @@ public sealed class CreateDish : BaseTest
 
         // Act
         Result<Dish> dishResult = Dish.Create(
-            _validName,
-            _validDescription,
-            _validBasePrice,
-            _validSizes,
-            _validNutritionalValues,
-            _validCategory,
-            _validTags,
+            new DishDetails(
+                _validName,
+                _validDescription,
+                _validBasePrice,
+                _validSizes,
+                _validNutritionalValues,
+                _validCategory,
+                _validTags),
             _validSometimeUtc,
             [first, second]);
 
@@ -150,13 +154,14 @@ public sealed class CreateDish : BaseTest
 
         // Act
         Result<Dish> dishResult = Dish.Create(
-            invalidName,
-            _validDescription,
-            _validBasePrice,
-            _validSizes,
-            _validNutritionalValues,
-            _validCategory,
-            _validTags,
+            new DishDetails(
+                invalidName,
+                _validDescription,
+                _validBasePrice,
+                _validSizes,
+                _validNutritionalValues,
+                _validCategory,
+                _validTags),
             _validSometimeUtc);
 
         dishResult.IsFailure.Should().BeTrue();
@@ -171,13 +176,14 @@ public sealed class CreateDish : BaseTest
 
         // Act
         Result<Dish> dishResult = Dish.Create(
-            _validName,
-            invalidDescription,
-            _validBasePrice,
-            _validSizes,
-            _validNutritionalValues,
-            _validCategory,
-            _validTags,
+            new DishDetails(
+                _validName,
+                invalidDescription,
+                _validBasePrice,
+                _validSizes,
+                _validNutritionalValues,
+                _validCategory,
+                _validTags),
             _validSometimeUtc);
 
         dishResult.IsFailure.Should().BeTrue();

@@ -105,6 +105,11 @@
 }
 
 .filters {
+  /* A <fieldset>: drop the browser's own frame */
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -212,7 +217,7 @@
 }
 
 .notification {
-  background-color: #4caf50;
+  background-color: #2e7d32;
   color: white;
   padding: 1rem;
   text-align: center;
@@ -248,4 +253,16 @@
 
 .modalWide {
   min-width: min(44rem, 90vw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .primaryBtn {
+    transition: none;
+  }
+
+  .row:hover,
+  .primaryBtn:hover:not(:disabled) {
+    transform: none;
+  }
 }

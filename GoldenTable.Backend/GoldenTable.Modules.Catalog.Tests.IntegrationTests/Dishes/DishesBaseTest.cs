@@ -88,7 +88,9 @@ public class DishesBaseTest : BaseIntegrationTest
     {
         return await context.Dishes
             .Include(d => d.Tags)
-            .Include(d => d.Images).FirstAsync(d => d.Id == dishId);
+            .Include(d => d.Images)
+            .AsSplitQuery()
+            .FirstAsync(d => d.Id == dishId);
     }
 
     protected static async Task<Image> GetImageFromDb(Guid imageId)

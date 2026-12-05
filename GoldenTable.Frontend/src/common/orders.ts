@@ -37,7 +37,7 @@ export function formatMoney(amount: number, currency: string): string {
 
 export function formatDate(isoDate: string): string {
   // The backend sends UTC dates without a zone suffix
-  const normalized = /[zZ]|[+-]\d\d:\d\d$/.test(isoDate) ? isoDate : `${isoDate}Z`;
+  const normalized = /(?:[zZ]|[+-]\d\d:\d\d)$/.test(isoDate) ? isoDate : `${isoDate}Z`;
   return new Date(normalized).toLocaleString();
 }
 

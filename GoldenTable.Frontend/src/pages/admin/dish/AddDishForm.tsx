@@ -65,8 +65,8 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
 
   useEffect(() => {
     if (formState.success) {
-      queryClient.invalidateQueries({ queryKey: ["dishes"] });
-      navigate("/admin", { state: { message: "Dish created successfully" } });
+      void queryClient.invalidateQueries({ queryKey: ["dishes"] });
+      void navigate("/admin", { state: { message: "Dish created successfully" } });
     }
   }, [formState.success, navigate, queryClient]);
 
@@ -81,7 +81,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
                   <img
                     className={styles.image}
                     src={uri}
-                    alt={`Dish image ${index + 1}`}
+                    alt={`Selected dish ${index + 1}`}
                   />
                 </div>
               ))
@@ -90,7 +90,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
                 <img
                   className={styles.image}
                   src={placeholderImg}
-                  alt="Dish image"
+                  alt="Dish placeholder"
                 />
               </div>
             )}

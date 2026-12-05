@@ -20,7 +20,7 @@ public sealed class GetDishesByTags : DishesBaseTest
         // Arrange
         await ClearDatabaseAsync();
         DishTag commonTag = DishTag.Create("CommonTag").Value;
-        List<DishResponse> expectedResponse = new();
+        List<DishResponse> expectedResponse = [];
         int numberOfDishes = Faker.Random.Int(3, 8);
         while (numberOfDishes-- > 0)
         {
@@ -44,7 +44,7 @@ public sealed class GetDishesByTags : DishesBaseTest
         // Arrange
         await ClearDatabaseAsync();
         List<DishTag> commonTags = [DishTag.Create("CommonTag").Value, DishTag.Create("CommonTag2").Value];
-        List<DishResponse> expectedResponse = new();
+        List<DishResponse> expectedResponse = [];
         int numberOfDishes = Faker.Random.Int(3, 8);
         while (numberOfDishes-- > 0)
         {

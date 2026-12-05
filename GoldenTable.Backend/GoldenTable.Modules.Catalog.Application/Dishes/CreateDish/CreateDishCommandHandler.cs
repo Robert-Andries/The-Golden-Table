@@ -101,13 +101,14 @@ internal sealed class CreateDishCommandHandler(
         DishCategory dishCategory = dishCategoryResult.Value;
 
         Result<Dish> result = Dish.Create(
-            name,
-            description,
-            basePrice,
-            request.Sizes,
-            nutritionalInformation,
-            dishCategory,
-            tags,
+            new DishDetails(
+                name,
+                description,
+                basePrice,
+                request.Sizes,
+                nutritionalInformation,
+                dishCategory,
+                tags),
             dateTimeProvider.UtcNow,
             images,
             request.IdempotencyKey,

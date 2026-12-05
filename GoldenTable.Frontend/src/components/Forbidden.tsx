@@ -16,7 +16,7 @@ export function Forbidden({
   requiredRoles,
   requiredPermission,
   user: propUser,
-}: ForbiddenProps): ReactNode {
+}: Readonly<ForbiddenProps>): ReactNode {
   const { user: authUser, logout } = useAuth();
   const user = propUser || authUser;
 

@@ -18,6 +18,7 @@ internal sealed class GetDishesByNameQueryHandler(IDishDbSets dishDbSets)
             .AsNoTracking()
             .Include(d => d.Tags)
             .Include(d => d.Images)
+            .AsSplitQuery()
             .Where(d => d.Name.Value.Contains(request.Name.Value))
             .ToListAsync(cancellationToken);
 

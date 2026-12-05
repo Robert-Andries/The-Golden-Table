@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type SubmitEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../auth/useAuth";
@@ -49,7 +49,7 @@ function DisplayCart({ dishes }: Readonly<Props>): ReactNode {
 
   const canOrder = authenticated && hasPermission(Permissions.CreateOrder);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const address = readAddress(new FormData(event.currentTarget));
     const validationErrors = [...validateItems(items), ...validateAddress(address)];
@@ -61,7 +61,7 @@ function DisplayCart({ dishes }: Readonly<Props>): ReactNode {
       {
         onSuccess: (order) => {
           clear();
-          navigate(`/orders/${order.id}`, { state: { message: "Your order was placed!" } });
+          void navigate(`/orders/${order.id}`, { state: { message: "Your order was placed!" } });
         },
         onError: (error) => {
           // The earlier order can't take the cart any more, so the next try places a new one

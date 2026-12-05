@@ -59,8 +59,8 @@ export default function ModifyTagModal({
         <h2 className={styles.modalTitle}>Modify Tag</h2>
         {formState.errors.length > 0 && (
           <div className={styles.errorContainer}>
-            {formState.errors.map((error, index) => (
-              <p key={index} className={styles.errorMessage}>
+            {formState.errors.map((error) => (
+              <p key={error} className={styles.errorMessage}>
                 {error}
               </p>
             ))}

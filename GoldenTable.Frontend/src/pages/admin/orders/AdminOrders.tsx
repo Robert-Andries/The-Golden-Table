@@ -41,7 +41,7 @@ function DisplayOrders({ orders, dishes }: Readonly<Props>): ReactNode {
 
   return (
     <>
-      <div className={styles.filters} role="group" aria-label="Filter orders">
+      <fieldset className={styles.filters} aria-label="Filter orders">
         {filters.map((f) => (
           <button
             key={f}
@@ -53,7 +53,7 @@ function DisplayOrders({ orders, dishes }: Readonly<Props>): ReactNode {
             {label(f)}
           </button>
         ))}
-      </div>
+      </fieldset>
       {displayed.length === 0 ? (
         <div className={styles.emptyState}>No orders match this filter.</div>
       ) : (

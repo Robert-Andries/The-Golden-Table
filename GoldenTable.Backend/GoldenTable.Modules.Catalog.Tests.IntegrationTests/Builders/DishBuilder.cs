@@ -24,13 +24,14 @@ public sealed class DishBuilder(Faker faker, DateTime nowUtc)
     {
         AsignValuesToNullProperties();
         Dish output = Dish.Create(
-            _name,
-            _description,
-            _basePrice,
-            _sizes,
-            _nutritionalInformation,
-            _category,
-            _tags,
+            new DishDetails(
+                _name,
+                _description,
+                _basePrice,
+                _sizes,
+                _nutritionalInformation,
+                _category,
+                _tags),
             _nowUtc).Value;
         output.ClearDomainEvents();
 
@@ -64,7 +65,7 @@ public sealed class DishBuilder(Faker faker, DateTime nowUtc)
 
     public DishBuilder WithSizes(List<DishSize> sizes)
     {
-        _sizes ??= new List<DishSize>();
+        _sizes ??= [];
         foreach (DishSize size in sizes)
         {
             _sizes.Add(size);
@@ -87,7 +88,7 @@ public sealed class DishBuilder(Faker faker, DateTime nowUtc)
 
     public DishBuilder WithTags(List<DishTag> tags)
     {
-        _tags ??= new List<DishTag>();
+        _tags ??= [];
         foreach (DishTag tag in tags)
         {
             _tags.Add(tag);
@@ -124,7 +125,7 @@ public sealed class DishBuilder(Faker faker, DateTime nowUtc)
         // Random sizes and tags only when the test didn't provide its own
         if (_sizes is null)
         {
-            _sizes = new List<DishSize>();
+            _sizes = [];
             int random = faker.Random.Int(5, 10);
             while (random-- > 0)
             {
@@ -136,7 +137,7 @@ public sealed class DishBuilder(Faker faker, DateTime nowUtc)
 
         if (_tags is null)
         {
-            _tags = new List<DishTag>();
+            _tags = [];
             int numberOfTags = faker.Random.Int(5, 10);
             while (numberOfTags-- > 0)
             {

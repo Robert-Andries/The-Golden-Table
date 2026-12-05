@@ -32,7 +32,7 @@ const actionLabels: Record<OrderStatus, string> = {
 };
 
 /** Final statuses: ask before applying them. */
-const needsConfirmation: OrderStatus[] = [OrderStatus.Rejected, OrderStatus.Cancelled];
+const needsConfirmation: ReadonlySet<OrderStatus> = new Set([OrderStatus.Rejected, OrderStatus.Cancelled]);
 
 function DisplayAdminOrder({ order, dishes }: Readonly<Props>): ReactNode {
   const { message, notify } = useNotification();
@@ -54,7 +54,7 @@ function DisplayAdminOrder({ order, dishes }: Readonly<Props>): ReactNode {
   }
 
   function handleClick(status: OrderStatus) {
-    if (needsConfirmation.includes(status)) {
+    if (needsConfirmation.has(status)) {
       setPendingConfirmation(status);
     } else {
       applyStatus(status);
@@ -78,7 +78,7 @@ function DisplayAdminOrder({ order, dishes }: Readonly<Props>): ReactNode {
                 <button
                   key={status}
                   type="button"
-                  className={needsConfirmation.includes(status) ? styles.dangerBtn : styles.primaryBtn}
+                  className={needsConfirmation.has(status) ? styles.dangerBtn : styles.primaryBtn}
                   onClick={() => handleClick(status)}
                   disabled={changeStatus.isPending}
                 >

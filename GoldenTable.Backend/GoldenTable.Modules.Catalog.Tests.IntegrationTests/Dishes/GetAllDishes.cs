@@ -18,7 +18,7 @@ public sealed class GetAllDishes : DishesBaseTest
     {
         // Arrange
         await ClearDatabaseAsync();
-        List<Dish> dishes = new();
+        List<Dish> dishes = [];
         int numberOfdishes = Faker.Random.Int(3, 10);
         while (numberOfdishes-- > 0)
         {

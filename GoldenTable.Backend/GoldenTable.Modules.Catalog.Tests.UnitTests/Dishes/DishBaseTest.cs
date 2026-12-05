@@ -32,7 +32,16 @@ public abstract class DishBaseTest : BaseTest
             List<DishTag> tags = CreateDishTags(f, 4);
             DateTime sometimeUtc = SometimeUtc.AddHours(-3);
 
-            Dish dish = Dish.Create(name, description, basePrice, sizes, nutritionalValues, category, tags, sometimeUtc)
+            Dish dish = Dish.Create(
+                new DishDetails(
+                    name,
+                    description,
+                    basePrice,
+                    sizes,
+                    nutritionalValues,
+                    category,
+                    tags),
+                sometimeUtc)
                 .Value;
 
             foreach (Image image in images)
@@ -52,7 +61,7 @@ public abstract class DishBaseTest : BaseTest
 
     private List<Image> CreateRandomImages(Faker faker, int count)
     {
-        List<Image> images = new();
+        List<Image> images = [];
         for (int i = 0; i < count; i++)
         {
             Uri uri = new(faker.Internet.Url());
@@ -66,7 +75,7 @@ public abstract class DishBaseTest : BaseTest
 
     private static List<DishSize> CreateDishSizes(Faker faker, int count)
     {
-        List<DishSize> sizes = new();
+        List<DishSize> sizes = [];
         for (int i = 0; i < count; i++)
         {
             string name = faker.Name.FirstName();
@@ -80,7 +89,7 @@ public abstract class DishBaseTest : BaseTest
 
     private static List<DishTag> CreateDishTags(Faker faker, int count)
     {
-        List<DishTag> tags = new();
+        List<DishTag> tags = [];
         for (int i = 0; i < count; i++)
         {
             string tagName = faker.Name.LastName();

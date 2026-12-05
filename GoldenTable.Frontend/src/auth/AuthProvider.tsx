@@ -75,7 +75,7 @@ function initKeycloak(): Promise<boolean> {
   return initPromise;
 }
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [initialized, setInitialized] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -129,7 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     // Initialize Keycloak
-    initKeycloak()
+    // initKeycloak never rejects: failures and timeouts resolve to guest mode
+    void initKeycloak()
       .then(() => {
         syncAuthState();
       })

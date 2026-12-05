@@ -14,7 +14,7 @@ export default function useNotification(durationMs = 3000) {
   // Drop the message from history so a refresh does not show it again
   useEffect(() => {
     if (initial) {
-      navigate(location.pathname, { replace: true, state: null });
+      void navigate(location.pathname, { replace: true, state: null });
     }
   }, [initial, location.pathname, navigate]);
 

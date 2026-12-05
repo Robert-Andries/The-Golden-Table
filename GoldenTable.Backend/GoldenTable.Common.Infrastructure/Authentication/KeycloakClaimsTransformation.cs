@@ -8,6 +8,7 @@ namespace GoldenTable.Common.Infrastructure.Authentication;
 internal sealed class KeycloakClaimsTransformation(IConfiguration configuration) : IClaimsTransformation
 {
     private const string TransformedClaimType = "urn:goldentable:transformed";
+    private const string RolesClaimType = "roles";
 
     public Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {
@@ -29,39 +30,56 @@ internal sealed class KeycloakClaimsTransformation(IConfiguration configuration)
         string? clientId = configuration["Keycloak:ClientId"];
 
         string? resourceAccessJson = principal.FindFirst("resource_access")?.Value;
-        if (!string.IsNullOrWhiteSpace(resourceAccessJson))
+        foreach (string role in GetClientRoles(resourceAccessJson, clientId))
         {
-            try
-            {
-                using var doc = JsonDocument.Parse(resourceAccessJson);
-                foreach (JsonProperty client in doc.RootElement.EnumerateObject())
-                {
-                    if (clientId is not null &&
-                        !string.Equals(client.Name, clientId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    if (client.Value.TryGetProperty("roles", out JsonElement roles) &&
-                        roles.ValueKind == JsonValueKind.Array)
-                    {
-                        foreach (JsonElement role in roles.EnumerateArray())
-                        {
-                            if (role.GetString() is { } r)
-                            {
-                                AddRoleClaim(identity, r);
-                            }
-                        }
-                    }
-                }
-            }
-            catch (JsonException)
-            {
-                // Ignore tokens with invalid JSON in claims
-            }
+            AddRoleClaim(identity, role);
         }
 
         return Task.FromResult(principal);
+    }
+
+    /// <summary>
+    ///     Reads the roles granted to <paramref name="clientId" /> (or to every client when it is null) from the
+    ///     Keycloak <c>resource_access</c> claim. A missing or malformed claim grants no roles.
+    /// </summary>
+    private static List<string> GetClientRoles(string? resourceAccessJson, string? clientId)
+    {
+        List<string> result = [];
+        if (string.IsNullOrWhiteSpace(resourceAccessJson))
+        {
+            return result;
+        }
+
+        try
+        {
+            using var doc = JsonDocument.Parse(resourceAccessJson);
+            IEnumerable<JsonProperty> clients = doc.RootElement.EnumerateObject()
+                .Where(client => clientId is null ||
+                                 string.Equals(client.Name, clientId, StringComparison.OrdinalIgnoreCase));
+            foreach (JsonProperty client in clients)
+            {
+                result.AddRange(GetRoles(client.Value));
+            }
+        }
+        catch (JsonException)
+        {
+            // Ignore tokens with invalid JSON in claims
+        }
+
+        return result;
+    }
+
+    private static List<string> GetRoles(JsonElement client)
+    {
+        if (!client.TryGetProperty(RolesClaimType, out JsonElement roles) || roles.ValueKind != JsonValueKind.Array)
+        {
+            return [];
+        }
+
+        return roles.EnumerateArray()
+            .Select(role => role.GetString())
+            .OfType<string>()
+            .ToList();
     }
 
     private static void AddRoleClaim(ClaimsIdentity identity, string role)
@@ -71,9 +89,9 @@ internal sealed class KeycloakClaimsTransformation(IConfiguration configuration)
             identity.AddClaim(new Claim(identity.RoleClaimType, role));
         }
 
-        if (identity.RoleClaimType != "roles" && !identity.HasClaim("roles", role))
+        if (identity.RoleClaimType != RolesClaimType && !identity.HasClaim(RolesClaimType, role))
         {
-            identity.AddClaim(new Claim("roles", role));
+            identity.AddClaim(new Claim(RolesClaimType, role));
         }
     }
 }

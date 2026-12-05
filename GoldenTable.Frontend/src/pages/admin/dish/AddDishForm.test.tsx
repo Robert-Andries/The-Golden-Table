@@ -59,7 +59,7 @@ describe("AddDishForm", () => {
     await user.click(screen.getByRole("button", { name: "Select Images" }));
     await user.click(await screen.findByRole("checkbox", { name: "Pizza" }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Submit" }));
-    expect(screen.getByRole("img", { name: "Dish image 1" })).toHaveAttribute("src", makeImage().uri);
+    expect(screen.getByRole("img", { name: "Selected dish 1" })).toHaveAttribute("src", makeImage().uri);
 
     await user.click(screen.getByRole("button", { name: "Submit" }));
 

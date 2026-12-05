@@ -43,8 +43,8 @@ function ModifyImageFormContent({
 
       {formState.errors.length > 0 && (
         <div className={styles.errors}>
-          {formState.errors.map((error, idx) => (
-            <h3 key={idx} className={styles.errorText}>
+          {formState.errors.map((error) => (
+            <h3 key={error} className={styles.errorText}>
               {error}
             </h3>
           ))}
@@ -75,10 +75,10 @@ function ModifyImageFormContent({
 function ModifyImageForm({
   imageId,
   onClose,
-}: {
+}: Readonly<{
   imageId: string;
   onClose: () => void;
-}): ReactNode {
+}>): ReactNode {
   const { data: image, isPending, isError, error, refetch, isFetching } = useGetImageById(imageId);
 
   if (isPending) {
@@ -107,7 +107,7 @@ export default function ModifyImageModal({
   isOpen,
   onClose,
   imageId,
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Modify Image">
       <ModifyImageForm imageId={imageId} onClose={onClose} />

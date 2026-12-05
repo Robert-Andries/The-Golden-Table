@@ -95,7 +95,7 @@ internal sealed class CacheService(IDistributedCache cache, ILogger<CacheService
                     if (!prop.Writable && prop.PropertyName != null)
                     {
                         string fieldName =
-                            $"_{char.ToLowerInvariant(prop.PropertyName[0])}{prop.PropertyName.Substring(1)}";
+                            $"_{char.ToLowerInvariant(prop.PropertyName[0])}{prop.PropertyName[1..]}";
 #pragma warning disable S3011
                         FieldInfo? field = member.DeclaringType?.GetField(fieldName,
                             BindingFlags.Instance | BindingFlags.NonPublic);

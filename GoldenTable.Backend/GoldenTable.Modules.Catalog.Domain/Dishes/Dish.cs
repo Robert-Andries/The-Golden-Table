@@ -13,10 +13,10 @@ namespace GoldenTable.Modules.Catalog.Domain.Dishes;
 /// </summary>
 public sealed class Dish : Entity
 {
-    private readonly List<Image> _images = new();
-    private List<DishSize> _sizes = new();
+    private readonly List<Image> _images = [];
+    private List<DishSize> _sizes = [];
 
-    private List<DishTag> _tags = new();
+    private List<DishTag> _tags = [];
 
     private Dish()
     {
@@ -68,21 +68,21 @@ public sealed class Dish : Entity
     /// <summary>
     ///     Factory method used to create a Dish object
     /// </summary>
+    /// <param name="details">What the dish is made of</param>
+    /// <param name="nowUtc">When the dish is created</param>
     /// <param name="images">The images of the dish, none when omitted</param>
     /// <param name="idempotencyKey">The client's key for the attempt, see <see cref="IdempotencyKey" /></param>
     /// <param name="requestHash">Fingerprint of the request, see <see cref="RequestHash" /></param>
     /// <returns>Result indicating success, the error that occured and the newly created object</returns>
-    public static Result<Dish> Create(Name name, Description description, Money basePrice, List<DishSize> sizes,
-        NutritionalValues nutritionalInformation, DishCategory category, List<DishTag> tags,
-        DateTime nowUtc, IReadOnlyList<Image>? images = null, Guid? idempotencyKey = null, string? requestHash = null)
-
+    public static Result<Dish> Create(DishDetails details, DateTime nowUtc, IReadOnlyList<Image>? images = null,
+        Guid? idempotencyKey = null, string? requestHash = null)
     {
-        if (!name.IsValid())
+        if (!details.Name.IsValid())
         {
             return Result.Failure<Dish>(DishErrors.InvalidName);
         }
 
-        if (!description.IsValid())
+        if (!details.Description.IsValid())
         {
             return Result.Failure<Dish>(DishErrors.InvalidDescription);
         }
@@ -101,15 +101,15 @@ public sealed class Dish : Entity
         var dish = new Dish
         {
             Id = Guid.NewGuid(),
-            Name = name,
-            Description = description,
+            Name = details.Name,
+            Description = details.Description,
             CreatedOnUtc = nowUtc,
             ModifiedOnUtc = nowUtc,
-            BasePrice = basePrice,
-            _sizes = sizes,
-            NutritionalInformation = nutritionalInformation,
-            Category = category,
-            _tags = tags,
+            BasePrice = details.BasePrice,
+            _sizes = details.Sizes,
+            NutritionalInformation = details.NutritionalInformation,
+            Category = details.Category,
+            _tags = details.Tags,
             IdempotencyKey = idempotencyKey,
             RequestHash = requestHash
         };

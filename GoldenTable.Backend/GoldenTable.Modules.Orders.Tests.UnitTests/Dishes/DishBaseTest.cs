@@ -33,7 +33,7 @@ public abstract class DishBaseTest : BaseTest
 
     private static List<DishSize> CreateDishSizes(Faker faker, int count)
     {
-        List<DishSize> sizes = new();
+        List<DishSize> sizes = [];
         for (int i = 0; i < count; i++)
         {
             string name = faker.Name.FirstName();
