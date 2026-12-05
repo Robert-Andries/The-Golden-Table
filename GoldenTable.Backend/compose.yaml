@@ -42,7 +42,7 @@ services:
     container_name: GoldenTable.Api
     build:
       context: .
-      dockerfile: GoldenTable.Api/Dockerfile
+      dockerfile: src/API/GoldenTable.Api/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
     ports:
