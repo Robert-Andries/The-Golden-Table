@@ -49,11 +49,11 @@ cd The-Golden-Table
 
 ### 2. Start the backend
 
-The compose file in `GoldenTable.Backend` starts PostgreSQL, Redis, Keycloak and the API:
+The compose file in `GoldenTable.Backend` starts the API, PostgreSQL, Redis, Keycloak and the observability services.
 
 ```bash
 cd GoldenTable.Backend
-docker compose up -d
+docker compose up -d --build
 ```
 
 | Service    | Address                  |
@@ -63,6 +63,12 @@ docker compose up -d
 | Keycloak   | http://localhost:18080 (admin / admin) |
 | PostgreSQL | localhost:5432 (postgres / postgres, database `goldentable`) |
 | Redis      | localhost:6379           |
+| Prometheus | http://localhost:9090    |
+| Grafana    | http://localhost:3000 (admin / admin) |
+
+The API sends HTTP, .NET runtime and PostgreSQL client metrics to Prometheus over OTLP every 15 seconds. After opening Swagger, run `sum(http_server_request_duration_seconds_count{job="GoldenTable.Api"})` in Prometheus or in Grafana Explore with the Prometheus data source to see how many HTTP requests the API has handled.
+
+Prometheus stores its data in `GoldenTable.Backend/.containers/prometheus`. On native Linux, give the Prometheus container user write access to this directory before starting Compose.
 
 The API must run with `ASPNETCORE_ENVIRONMENT=Development`: the connection strings and Keycloak settings are in `appsettings.Development.json` (they use the container host names), and CORS for the frontend, Swagger and the automatic migrations are only turned on in Development. Visual Studio and Rider set this when they run the compose project.
 
