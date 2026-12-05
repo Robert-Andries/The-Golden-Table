@@ -9,6 +9,7 @@ import placeholderImg from "../../assets/default-placeholder-food.png";
 import NutritionalInformation from "../../components/NutritionalInformation";
 import AddToCart from "./AddToCart";
 import styles from "./DishItem.module.css";
+import { formatMoney } from "../../common/orders";
 import type { Dish } from "../../types/dish";
 
 type Props = {
@@ -67,7 +68,7 @@ function DisplayDishItem({ dish }: Readonly<Props>): ReactNode {
             ))}
           </div>
           <h3 className={styles.price}>
-            {dish.basePriceAmount} {dish.basePriceCurrency}
+            {formatMoney(dish.basePriceAmount, dish.basePriceCurrency)}
           </h3>
         </div>
         <AddToCart dish={dish} />

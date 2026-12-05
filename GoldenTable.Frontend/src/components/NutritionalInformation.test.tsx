@@ -15,4 +15,22 @@ describe("NutritionalInformation", () => {
     expect(screen.getByText("12g")).toBeInTheDocument();
     expect(screen.getByText("1.5g")).toBeInTheDocument();
   });
+
+  it("rounds decimal values to two places", () => {
+    const nutritional = {
+      energy: { kcal: 12.5, kj: 52.300003 },
+      gramsOfFat: 9.750000381,
+      gramsOfCarbohydrates: { total: 30.25, ofWhichSugar: 4.0999999 },
+      gramsOfProtein: 12.3,
+      gramsOfSalt: 0.85,
+    };
+    render(<NutritionalInformation nutritional={nutritional} />);
+
+    expect(screen.getByText("12.5 Kcal / 52.3 KJ")).toBeInTheDocument();
+    expect(screen.getByText("30.25g")).toBeInTheDocument();
+    expect(screen.getByText("4.1g")).toBeInTheDocument();
+    expect(screen.getByText("9.75g")).toBeInTheDocument();
+    expect(screen.getByText("12.3g")).toBeInTheDocument();
+    expect(screen.getByText("0.85g")).toBeInTheDocument();
+  });
 });

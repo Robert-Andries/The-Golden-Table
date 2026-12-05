@@ -19,7 +19,7 @@ describe("DishItem", () => {
     expect(screen.getByText("Loading dish details...")).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Pizza Margherita", level: 1 })).toBeInTheDocument();
     expect(screen.getByText("Tomato, mozzarella and basil")).toBeInTheDocument();
-    expect(screen.getByText("30 RON")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "30.00 RON" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add to cart" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Nutritional Information per 100g" })).toBeInTheDocument();
     expect(api.calls("/dishes/id/dish-1")).toHaveLength(1);
