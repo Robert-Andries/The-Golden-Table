@@ -9,6 +9,7 @@ import placeholderImg from "../../../assets/default-placeholder-food.png";
 import styles from "./EditDish.module.css";
 import { editAction } from "./editDishAction";
 import DishTagSelector from "./DishTagSelector";
+import DishSizesEditor from "./DishSizesEditor";
 import type { Image } from "../../../types/image";
 import type { Dish } from "../../../types/dish";
 import type { DishTag } from "../../../types/dishTag";
@@ -18,7 +19,7 @@ type Props = {
   tagData: DishTag[];
 };
 
-export default function EditDishForm({ data, tagData }: Props): ReactNode {
+export default function EditDishForm({ data, tagData }: Readonly<Props>): ReactNode {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTags, setActiveTags] = useState<string[]>(data.tags ? [...data.tags] : []);
@@ -59,8 +60,8 @@ export default function EditDishForm({ data, tagData }: Props): ReactNode {
   useEffect(() => {
     if (formState.success) {
       queryClient.removeQueries({ queryKey: ['dish', data.id] });
-      queryClient.invalidateQueries({ queryKey: ['dishes'] });
-      navigate("/admin", { state: { message: "Dish saved successfully" } });
+      void queryClient.invalidateQueries({ queryKey: ['dishes'] });
+      void navigate("/admin", { state: { message: "Dish saved successfully" } });
     }
   }, [formState.success, navigate, queryClient, data.id]);
 
@@ -75,7 +76,7 @@ export default function EditDishForm({ data, tagData }: Props): ReactNode {
                   <img
                     className={styles.image}
                     src={uri}
-                    alt={`${data.name || "Dish"} image ${index + 1}`}
+                    alt={`${data.name || "Dish"} ${index + 1}`}
                   />
                 </div>
               ))
@@ -84,14 +85,14 @@ export default function EditDishForm({ data, tagData }: Props): ReactNode {
                 <img
                   className={styles.image}
                   src={placeholderImg}
-                  alt={data.name || "Dish image"}
+                  alt={data.name || "Dish placeholder"}
                 />
               </div>
             )}
           </div>
           <button
             type="button"
-            className={styles.editImagesButton}
+            className={styles.secondaryButton}
             onClick={imageModal.open}
           >
             Edit Images
@@ -122,6 +123,7 @@ export default function EditDishForm({ data, tagData }: Props): ReactNode {
                 defaultText={formState.enteredValues.basePriceCurrency}
               />
             </div>
+            <DishSizesEditor initialSizes={data.sizes} disabled={pending} />
           </div>
           <EditableNutritionalInformation
             nutritional={formState.enteredValues.nutritionalInformation}

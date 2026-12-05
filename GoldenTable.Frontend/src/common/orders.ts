@@ -1,4 +1,4 @@
-import type { Dish } from "../types/dish";
+import type { Dish, Size } from "../types/dish";
 import type { Address, OrderItem } from "../types/order";
 import { OrderStatus } from "../types/orderStatus";
 
@@ -35,9 +35,14 @@ export function formatMoney(amount: number, currency: string): string {
   return `${amount.toFixed(2)} ${currency}`;
 }
 
+export function formatSizeOption(size: Size): string {
+  const adjustment = size.priceAdded >= 0 ? `+${size.priceAdded}` : String(size.priceAdded);
+  return `${size.name} (${adjustment})`;
+}
+
 export function formatDate(isoDate: string): string {
   // The backend sends UTC dates without a zone suffix
-  const normalized = /[zZ]|[+-]\d\d:\d\d$/.test(isoDate) ? isoDate : `${isoDate}Z`;
+  const normalized = /(?:[zZ]|[+-]\d\d:\d\d)$/.test(isoDate) ? isoDate : `${isoDate}Z`;
   return new Date(normalized).toLocaleString();
 }
 

@@ -57,3 +57,13 @@
   text-align: center;
   padding: 3rem;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .addButton {
+    transition: none;
+  }
+
+  .addButton:hover {
+    transform: none;
+  }
+}

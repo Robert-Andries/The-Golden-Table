@@ -69,7 +69,7 @@ export default function ImageModal({
         />
       )}
 
-      {images && images.length === 0 && (
+      {images?.length === 0 && (
         <p className={styles.empty}>No images available.</p>
       )}
 
@@ -78,36 +78,32 @@ export default function ImageModal({
           {images.map((img) => {
             const isSelected = selectedIds.has(img.id);
             return (
-              <div
+              <label
                 key={img.id}
                 className={`${styles.imageCard} ${isSelected ? styles.selected : ""}`}
-                onClick={() => handleToggleImage(img.id)}
-                role="checkbox"
-                aria-checked={isSelected}
-                aria-label={img.name}
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleToggleImage(img.id);
-                  }
-                }}
               >
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={isSelected}
+                  onChange={() => handleToggleImage(img.id)}
+                  aria-label={img.name}
+                />
                 <img
                   src={img.uri}
-                  alt={img.name}
+                  alt=""
                   className={styles.image}
                 />
-                {isSelected && <span className={styles.checkmark}>✓</span>}
-                <div className={styles.info}>
+                {isSelected && <span className={styles.checkmark} aria-hidden="true">✓</span>}
+                <span className={styles.info}>
                   <span className={styles.name}>{img.name}</span>
                   <span className={styles.description}>
                     {img.description.length > 30
                       ? img.description.slice(0, 30) + "…"
                       : img.description}
                   </span>
-                </div>
-              </div>
+                </span>
+              </label>
             );
           })}
         </div>

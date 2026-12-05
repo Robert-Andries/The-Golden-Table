@@ -11,9 +11,9 @@ type Props = {
 
 function AddImageForm({
   onClose,
-}: {
+}: Readonly<{
   onClose: () => void;
-}): ReactNode {
+}>): ReactNode {
   const boundAddAction = async (prevState: unknown, formData: FormData) => {
     return addImageAction(prevState, formData, onClose);
   };
@@ -37,8 +37,8 @@ function AddImageForm({
 
       {formState.errors.length > 0 && (
         <div className={styles.errors}>
-          {formState.errors.map((error, idx) => (
-            <h3 key={idx} className={styles.errorText}>{error}</h3>
+          {formState.errors.map((error) => (
+            <h3 key={error} className={styles.errorText}>{error}</h3>
           ))}
         </div>
       )}
@@ -58,7 +58,7 @@ function AddImageForm({
 export default function AddImageModal({
   isOpen,
   onClose,
-}: Props): ReactNode {
+}: Readonly<Props>): ReactNode {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Add Image">
       {isOpen && <AddImageForm onClose={onClose} />}

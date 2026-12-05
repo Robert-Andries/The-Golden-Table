@@ -32,7 +32,7 @@ describe("DishItem", () => {
     const { user } = renderDish();
     const main = await screen.findByRole("img", { name: "Pizza Margherita" });
 
-    await user.click(screen.getAllByRole("img", { name: "Dish thumbnail" })[1]);
+    await user.click(screen.getAllByRole("button", { name: /^Show Pizza Margherita picture/ })[1]);
 
     expect(main).toHaveAttribute("src", "https://img.test/b.png");
   });

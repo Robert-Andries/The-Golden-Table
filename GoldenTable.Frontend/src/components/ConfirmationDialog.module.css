@@ -36,7 +36,7 @@
 }
 
 .submitButton {
-  background-color: #e74c3c;
+  background-color: #c0392b;
   color: white;
   border: none;
   padding: 0.6rem 1.25rem;
@@ -48,7 +48,7 @@
 }
 
 .submitButton:hover {
-  background-color: #c0392b;
+  background-color: #a93226;
 }
 
 .cancelButton:disabled,

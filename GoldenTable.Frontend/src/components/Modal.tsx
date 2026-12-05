@@ -1,4 +1,4 @@
-import type { ReactNode, MouseEvent } from "react";
+import type { ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import styles from "./Modal.module.css";
@@ -20,8 +20,8 @@ export default function Modal({
   onClose,
   title,
   children,
-}: Props): ReactNode {
-  const modalRef = useRef<HTMLDivElement>(null);
+}: Readonly<Props>): ReactNode {
+  const modalRef = useRef<HTMLDialogElement>(null);
 
   // Lock body scroll while modal is open
   useEffect(() => {
@@ -86,22 +86,14 @@ export default function Modal({
 
   if (!isOpen) return null;
 
-  function handleBackdropClick(e: MouseEvent) {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  }
-
   return createPortal(
-    <div
-      className={styles.backdrop}
-      onClick={handleBackdropClick}
-      role="presentation"
-    >
-      <div
+    <div className={styles.overlay}>
+      {/* Mouse-only shortcut: keyboard users close with Escape or the close button */}
+      <div className={styles.backdrop} onClick={onClose} aria-hidden="true" />
+      <dialog
         ref={modalRef}
+        open
         className={styles.modal}
-        role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
@@ -120,7 +112,7 @@ export default function Modal({
           </div>
         )}
         <div className={styles.body}>{children}</div>
-      </div>
+      </dialog>
     </div>,
     MODAL_ROOT
   );

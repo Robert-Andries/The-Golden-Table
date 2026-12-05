@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/useAuth";
 import { Permissions } from "../../auth/permissions";
 import { useCart } from "../../cart/useCart";
-import { formatMoney, unitPrice } from "../../common/orders";
+import { formatMoney, formatSizeOption, unitPrice } from "../../common/orders";
 import type { Dish } from "../../types/dish";
 import styles from "./AddToCart.module.css";
 
@@ -49,7 +49,7 @@ export default function AddToCart({ dish }: Readonly<Props>): ReactNode {
               <option value={STANDARD_SIZE}>Standard</option>
               {dish.sizes.map((size) => (
                 <option key={size.name} value={size.name}>
-                  {size.name} (+{size.priceAdded})
+                  {formatSizeOption(size)}
                 </option>
               ))}
             </select>
@@ -78,9 +78,9 @@ export default function AddToCart({ dish }: Readonly<Props>): ReactNode {
       </div>
 
       {added && (
-        <p className={styles.added} role="status">
+        <output className={styles.added}>
           Added to your cart. <Link to="/cart">View cart</Link>
-        </p>
+        </output>
       )}
     </div>
   );

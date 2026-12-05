@@ -22,12 +22,12 @@ export function ProtectedRoute({
   permissions,
   requireAll = false,
   redirectUri,
-}: ProtectedRouteProps): ReactNode {
+}: Readonly<ProtectedRouteProps>): ReactNode {
   const { initialized, authenticated, hasPermission, hasAnyPermission, login } = useAuth();
 
   useEffect(() => {
     if (initialized && !authenticated) {
-      login(redirectUri ?? window.location.href);
+      void login(redirectUri ?? window.location.href);
     }
   }, [initialized, authenticated, login, redirectUri]);
 

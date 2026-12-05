@@ -22,7 +22,7 @@ export function Can({
   requireAll = false,
   children,
   fallback = null,
-}: CanProps): ReactNode {
+}: Readonly<CanProps>): ReactNode {
   const { authenticated, hasPermission, hasAnyPermission } = useAuth();
 
   if (!authenticated) {

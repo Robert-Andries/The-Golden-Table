@@ -8,7 +8,9 @@ import useModal from "../../../components/useModal";
 import placeholderImg from "../../../assets/default-placeholder-food.png";
 import styles from "./EditDish.module.css";
 import { addAction } from "./addDishAction";
+import { newUuid } from "../../../common/uuid";
 import DishTagSelector from "./DishTagSelector";
+import DishSizesEditor from "./DishSizesEditor";
 import type { DishTag } from "../../../types/dishTag";
 import type { Image } from "../../../types/image";
 
@@ -22,6 +24,8 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   const [activeTags, setActiveTags] = useState<string[]>([]);
   const [imageIds, setImageIds] = useState<string[]>([]);
   const [imageUris, setImageUris] = useState<string[]>([]);
+  // One key for as long as the form is open: a submit retried after a lost response can't create a second dish
+  const [idempotencyKey] = useState(newUuid);
   const imageModal = useModal();
 
   function handleOnTagClick(tagValue: string) {
@@ -39,7 +43,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   }
 
   const boundAddAction = async (prevState: unknown, formData: FormData) => {
-    return addAction(prevState, formData, activeTags, tagData, imageIds);
+    return addAction(prevState, formData, activeTags, tagData, imageIds, idempotencyKey);
   };
 
   const [formState, formAction, pending] = useActionState(boundAddAction, {
@@ -62,8 +66,8 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
 
   useEffect(() => {
     if (formState.success) {
-      queryClient.invalidateQueries({ queryKey: ["dishes"] });
-      navigate("/admin", { state: { message: "Dish created successfully" } });
+      void queryClient.invalidateQueries({ queryKey: ["dishes"] });
+      void navigate("/admin", { state: { message: "Dish created successfully" } });
     }
   }, [formState.success, navigate, queryClient]);
 
@@ -78,7 +82,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
                   <img
                     className={styles.image}
                     src={uri}
-                    alt={`Dish image ${index + 1}`}
+                    alt={`Selected dish ${index + 1}`}
                   />
                 </div>
               ))
@@ -87,14 +91,14 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
                 <img
                   className={styles.image}
                   src={placeholderImg}
-                  alt="Dish image"
+                  alt="Dish placeholder"
                 />
               </div>
             )}
           </div>
           <button
             type="button"
-            className={styles.editImagesButton}
+            className={styles.secondaryButton}
             onClick={imageModal.open}
           >
             Select Images
@@ -125,6 +129,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
                 defaultText={formState.enteredValues.basePriceCurrency}
               />
             </div>
+            <DishSizesEditor disabled={pending} />
           </div>
           <EditableNutritionalInformation
             nutritional={formState.enteredValues.nutritionalInformation}

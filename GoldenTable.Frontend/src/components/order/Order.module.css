@@ -9,11 +9,11 @@
   white-space: nowrap;
 }
 
-.Placed { background-color: #3b82f633; color: #93c5fd; }
-.Confirmed { background-color: #8b5cf633; color: #c4b5fd; }
-.Preparing { background-color: #f59e0b33; color: #fcd34d; }
-.Sent { background-color: #22c55e33; color: #86efac; }
-.Rejected { background-color: #ef444433; color: #fca5a5; }
+.Placed { background-color: #334056; color: #93c5fd; }
+.Confirmed { background-color: #433956; color: #c4b5fd; }
+.Preparing { background-color: #584627; color: #fcd34d; }
+.Sent { background-color: #2e4e38; color: #86efac; }
+.Rejected { background-color: #573432; color: #fca5a5; }
 .Cancelled { background-color: var(--color-gray-700); color: var(--color-gray-300); }
 
 .cancelFlag {
@@ -22,7 +22,7 @@
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
-  background-color: #ef444433;
+  background-color: #573432;
   color: #fca5a5;
   white-space: nowrap;
 }

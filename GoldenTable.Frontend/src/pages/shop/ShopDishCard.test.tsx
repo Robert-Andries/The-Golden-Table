@@ -25,7 +25,7 @@ describe("ShopDishCard", () => {
       "src",
       expect.stringContaining("default-placeholder-food"),
     );
-    expect(screen.queryByRole("img", { name: "Dish thumbnail" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /picture/ })).not.toBeInTheDocument();
   });
 
   it("switches the main image when a thumbnail is clicked", async () => {
@@ -34,7 +34,7 @@ describe("ShopDishCard", () => {
     const main = screen.getByRole("img", { name: "Pizza Margherita" });
     expect(main).toHaveAttribute("src", "https://img.test/1.png");
 
-    await user.click(screen.getAllByRole("img", { name: "Dish thumbnail" })[1]);
+    await user.click(screen.getAllByRole("button", { name: /^Show Pizza Margherita picture/ })[1]);
 
     expect(main).toHaveAttribute("src", "https://img.test/2.png");
   });

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { estimateTotal, formatMoney, unitPrice } from "../../common/orders";
+import { estimateTotal, formatMoney, formatSizeOption, unitPrice } from "../../common/orders";
 import type { Dish } from "../../types/dish";
 import type { OrderItem } from "../../types/order";
 import styles from "./Order.module.css";
@@ -60,7 +60,7 @@ export default function OrderItemsEditor({ items, dishes, onChange, disabled = f
               <option value={STANDARD_SIZE}>Standard</option>
               {itemDish?.sizes.map((size) => (
                 <option key={size.name} value={size.name}>
-                  {size.name} (+{size.priceAdded})
+                  {formatSizeOption(size)}
                 </option>
               ))}
             </select>

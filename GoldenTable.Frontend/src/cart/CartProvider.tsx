@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { OrderItem } from "../types/order";
 import { CartContext } from "./CartContext";
+import { forgetOrderKey, getOrderKey } from "./orderKey";
 import type { CartContextValue } from "./types";
 
 const STORAGE_KEY = "goldentable-cart";
@@ -24,14 +25,16 @@ function loadCart(): OrderItem[] {
   }
 }
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [items, setItems] = useState<OrderItem[]>(loadCart);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    // An empty cart ends the checkout attempt: the next cart is a new order
+    if (items.length === 0) forgetOrderKey();
   }, [items]);
 
-  function addItem(item: OrderItem) {
+  const addItem = useCallback((item: OrderItem) => {
     setItems((current) => {
       const existing = current.find(
         (i) => i.dishId === item.dishId && i.sizeName === item.sizeName,
@@ -41,15 +44,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
         i === existing ? { ...i, quantity: i.quantity + item.quantity } : i,
       );
     });
-  }
+  }, []);
 
-  const value: CartContextValue = {
-    items,
-    count: items.reduce((sum, i) => sum + i.quantity, 0),
-    addItem,
-    setItems,
-    clear: () => setItems([]),
-  };
+  const value = useMemo<CartContextValue>(
+    () => ({
+      items,
+      count: items.reduce((sum, i) => sum + i.quantity, 0),
+      addItem,
+      setItems,
+      clear: () => setItems([]),
+      orderKey: getOrderKey,
+      renewOrderKey: forgetOrderKey,
+    }),
+    [items, addItem],
+  );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

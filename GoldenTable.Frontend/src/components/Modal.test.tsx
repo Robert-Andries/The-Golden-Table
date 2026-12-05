@@ -36,7 +36,7 @@ describe("Modal", () => {
 
     await user.click(screen.getByRole("button", { name: "Close modal" }));
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("presentation"));
+    await user.click(screen.getByRole("dialog").previousElementSibling as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(3);
   });
 

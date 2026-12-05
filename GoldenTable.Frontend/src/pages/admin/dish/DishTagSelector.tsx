@@ -7,7 +7,7 @@ type Props = {
   onTagClick: (tagValue: string) => void;
 };
 
-export default function DishTagSelector({ tagData, activeTags, onTagClick }: Props) {
+export default function DishTagSelector({ tagData, activeTags, onTagClick }: Readonly<Props>) {
   return (
     <div className={styles.tagsSection}>
       <p className={styles.tagsTitle}>Tags</p>
@@ -15,14 +15,15 @@ export default function DishTagSelector({ tagData, activeTags, onTagClick }: Pro
         {tagData.map((tag) => {
           const isActive = activeTags.includes(tag.value);
           return (
-            <h4
+            <button
               key={tag.id}
+              type="button"
               className={`${styles.tag} ${isActive ? styles.active : ""}`}
               onClick={() => onTagClick(tag.value)}
-              role="button"
+              aria-pressed={isActive}
             >
               {tag.value}
-            </h4>
+            </button>
           );
         })}
       </div>

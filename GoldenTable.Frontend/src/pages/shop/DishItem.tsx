@@ -39,14 +39,17 @@ function DisplayDishItem({ dish }: Readonly<Props>): ReactNode {
               alt={dish.name}
             />
             <div className={styles.thumbnails}>
-              {dish.imagesUris.map((image) => (
-                <img
+              {dish.imagesUris.map((image, index) => (
+                <button
                   key={image}
-                  src={image}
-                  alt={`Dish thumbnail`}
+                  type="button"
+                  aria-label={`Show ${dish.name} picture ${index + 1}`}
+                  aria-pressed={image === selectedDishImage}
                   onClick={() => handleSelectImage(image)}
                   className={`${styles.thumbnail} ${image === selectedDishImage ? styles.thumbnailActive : ""}`}
-                />
+                >
+                  <img src={image} alt="" className={styles.thumbnailImage} />
+                </button>
               ))}
             </div>
           </>

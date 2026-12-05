@@ -1,4 +1,4 @@
-import { fetchCreateDish } from "../../../communication/dish/createDish/fetchCreateDish";
+import createDish from "../../../communication/dish/createDish/createDish";
 import type { CreateDishPayload } from "../../../communication/dish/createDish/createDishPayload";
 import {
   hasMinLength,
@@ -8,6 +8,7 @@ import {
 import { getInputNutritionsFromFormData } from "../../../components/EditableNutritionalInformation";
 import type { NutritionalInformation } from "../../../types/dish";
 import type { DishTag } from "../../../types/dishTag";
+import { readDishSizes } from "./dishSizes";
 
 export type ActionObject = {
   errors: string[] | null;
@@ -26,12 +27,14 @@ export async function addAction(
   formData: FormData,
   activeTags: string[],
   tagData: DishTag[],
-  imageIds: string[]
+  imageIds: string[],
+  /** The form's key: the same on every submit, so a retry can't create the dish twice. */
+  idempotencyKey: string
 ): Promise<ActionObject> {
-  const errors: string[] = [];
   const nameValue = formData.get("Name") as string;
   const descriptionValue = formData.get("Description") as string;
   const basePriceValue = Number(formData.get("Base price amount"));
+  const { sizes, errors } = readDishSizes(formData, basePriceValue);
   const basePriceCurrencyValue = formData.get("Base price currency") as string;
   const nutritionalInfoValue = getInputNutritionsFromFormData(formData);
 
@@ -71,7 +74,7 @@ export async function addAction(
     description: descriptionValue,
     basePriceAmount: basePriceValue,
     basePriceCurrency: basePriceCurrencyValue,
-    dishSizes: [],
+    dishSizes: sizes,
     nutritionalInformation: {
       kcal: nutritionalInfoValue.enteredValues.energy.kcal,
       gramsOfFat: nutritionalInfoValue.enteredValues.gramsOfFat,
@@ -86,7 +89,7 @@ export async function addAction(
   };
 
   try {
-    await fetchCreateDish(payload);
+    await createDish(payload, idempotencyKey);
     output.success = true;
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Failed to create dish";

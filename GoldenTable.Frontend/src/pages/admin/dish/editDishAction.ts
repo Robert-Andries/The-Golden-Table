@@ -8,6 +8,7 @@ import {
 import { getInputNutritionsFromFormData } from "../../../components/EditableNutritionalInformation";
 import type { Dish, NutritionalInformation } from "../../../types/dish";
 import type { DishTag } from "../../../types/dishTag";
+import { readDishSizes } from "./dishSizes";
 
 export type ActionObject = {
   errors: string[] | null;
@@ -22,21 +23,17 @@ export type ActionObject = {
 };
 
 export async function editAction(
-  prevFormState: unknown,
+  _prevFormState: unknown,
   formData: FormData,
   originalData: Dish,
   activeTags: string[],
   tagData: DishTag[],
   imageIds: string[]
 ): Promise<ActionObject> {
-  if(prevFormState !== FormData) {
-    // TODO return if that is the case
-  }
-
-  const errors: string[] = [];
   const nameValue = formData.get("Name") as string;
   const descriptionValue = formData.get("Description") as string;
   const basePriceValue = Number(formData.get("Base price amount"));
+  const { sizes, errors } = readDishSizes(formData, basePriceValue);
   const basePriceCurrencyValue = formData.get("Base price currency") as string;
   const nutritionalInfoValue = getInputNutritionsFromFormData(formData);
 
@@ -76,7 +73,7 @@ export async function editAction(
     description: descriptionValue,
     basePriceAmount: basePriceValue,
     basePriceCurrency: basePriceCurrencyValue,
-    dishSizes: originalData.sizes || [],
+    dishSizes: sizes,
     nutritionalInformation: {
       kcal: nutritionalInfoValue.enteredValues.energy.kcal,
       gramsOfFat: nutritionalInfoValue.enteredValues.gramsOfFat,

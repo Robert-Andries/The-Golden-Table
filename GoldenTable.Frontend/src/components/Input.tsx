@@ -2,7 +2,7 @@ import { useId, type ReactNode, type InputHTMLAttributes } from "react";
 import styles from "./Input.module.css";
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
-  defaultText: string | number;
+  defaultText?: string | number;
 }
 
 export default function Input({
