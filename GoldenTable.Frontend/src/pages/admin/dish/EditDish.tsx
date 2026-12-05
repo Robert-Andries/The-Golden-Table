@@ -43,7 +43,7 @@ function EditDish(): ReactNode {
     return null;
   }
 
-  return <EditDishForm data={data} tagData={tagData} />;
+  return <EditDishForm key={data.id} data={data} tagData={tagData} />;
 }
 
 export default EditDish;

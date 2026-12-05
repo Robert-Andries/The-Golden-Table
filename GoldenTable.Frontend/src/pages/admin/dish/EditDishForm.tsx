@@ -9,6 +9,7 @@ import placeholderImg from "../../../assets/default-placeholder-food.png";
 import styles from "./EditDish.module.css";
 import { editAction } from "./editDishAction";
 import DishTagSelector from "./DishTagSelector";
+import DishSizesEditor from "./DishSizesEditor";
 import type { Image } from "../../../types/image";
 import type { Dish } from "../../../types/dish";
 import type { DishTag } from "../../../types/dishTag";
@@ -91,7 +92,7 @@ export default function EditDishForm({ data, tagData }: Readonly<Props>): ReactN
           </div>
           <button
             type="button"
-            className={styles.editImagesButton}
+            className={styles.secondaryButton}
             onClick={imageModal.open}
           >
             Edit Images
@@ -122,6 +123,7 @@ export default function EditDishForm({ data, tagData }: Readonly<Props>): ReactN
                 defaultText={formState.enteredValues.basePriceCurrency}
               />
             </div>
+            <DishSizesEditor initialSizes={data.sizes} disabled={pending} />
           </div>
           <EditableNutritionalInformation
             nutritional={formState.enteredValues.nutritionalInformation}
