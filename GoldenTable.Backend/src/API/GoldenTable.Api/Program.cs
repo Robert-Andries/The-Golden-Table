@@ -62,6 +62,8 @@ builder.Host.UseSerilog(
 
 WebApplication app = builder.Build();
 
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseCors("AllowLocalFrontend");
@@ -80,8 +82,6 @@ app.UseLogContextTraceLogging();
 app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
-
-app.UseExceptionHandler();
 
 app.UseAuthentication();
 
