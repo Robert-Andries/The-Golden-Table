@@ -76,6 +76,52 @@ public sealed class DishRequestValidation : DishesBaseTest
     }
 
     [Fact]
+    public async Task Should_Return400_When_CreateDishHasNegativeGramsOfFat()
+    {
+        await ClearDatabaseAsync();
+        Dish dish = DishBuilder.Build();
+        await PutTagsInDb(dish.Tags);
+        using HttpClient client = CreateClient(Permissions.CreateDish);
+        client.DefaultRequestHeaders.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        Dictionary<string, object?> body = CreateDishBody(dish);
+        body["nutritionalInformation"] = new
+        {
+            kcal = 200, gramsOfFat = -1, gramsOfCarbohydrates = 50, gramsOfSugar = 10, gramsOfProtein = 20,
+            gramsOfSalt = 1
+        };
+
+        HttpResponseMessage response = await client.PostAsJsonAsync("dishes/create", body);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        context.Dishes.Count().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Should_Return400_AndKeepTheDish_When_UpdateNutritionalInfoHasNegativeCarbohydrates()
+    {
+        await ClearDatabaseAsync();
+        Dish dish = DishBuilder.Build();
+        await PutDishInDb(dish);
+        using HttpClient client = CreateClient(Permissions.UpdateNutritionalInformation);
+
+        HttpResponseMessage response = await client.PatchAsJsonAsync(
+            "dishes/update-nutritional-information/",
+            new
+            {
+                dishId = dish.Id,
+                nutritionalInfo = new
+                {
+                    kcal = 200, gramsOfFat = 5, gramsOfCarbohydrates = -5, gramsOfSugar = -10,
+                    gramsOfProtein = 20, gramsOfSalt = 1
+                }
+            });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        Dish saved = await GetDishFromDb(dish.Id);
+        saved.NutritionalInformation.Should().BeEquivalentTo(dish.NutritionalInformation);
+    }
+
+    [Fact]
     public async Task Should_Return400_When_CreateDishNutritionalInformationIsNull()
     {
         // Arrange

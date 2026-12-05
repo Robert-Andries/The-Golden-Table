@@ -13,4 +13,7 @@ public static class NutritionalValuesErrors
 
     public static Error InvalidKcal { get; } = new("NutritionalValuesErrors.InvalidKcal",
         "The provided kcal cannot be less then 0.", ErrorType.Validation);
+
+    public static Error NegativeGrams { get; } = new("NutritionalValuesErrors.NegativeGrams",
+        "The grams of fat, carbohydrates, sugar, protein and salt cannot be less than 0.", ErrorType.Validation);
 }
