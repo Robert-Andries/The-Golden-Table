@@ -10,6 +10,7 @@ import styles from "./EditDish.module.css";
 import { addAction } from "./addDishAction";
 import { newUuid } from "../../../common/uuid";
 import DishTagSelector from "./DishTagSelector";
+import DishSizesEditor from "./DishSizesEditor";
 import type { DishTag } from "../../../types/dishTag";
 import type { Image } from "../../../types/image";
 
@@ -97,7 +98,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
           </div>
           <button
             type="button"
-            className={styles.editImagesButton}
+            className={styles.secondaryButton}
             onClick={imageModal.open}
           >
             Select Images
@@ -128,6 +129,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
                 defaultText={formState.enteredValues.basePriceCurrency}
               />
             </div>
+            <DishSizesEditor disabled={pending} />
           </div>
           <EditableNutritionalInformation
             nutritional={formState.enteredValues.nutritionalInformation}

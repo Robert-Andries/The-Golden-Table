@@ -34,6 +34,15 @@ describe("AddToCart", () => {
     expect(screen.queryByLabelText("Size")).not.toBeInTheDocument();
   });
 
+  it("shows a discounted size and applies its price adjustment", async () => {
+    const smallDish = makeDish({ sizes: [{ name: "Small", priceAdded: -3.5, weight: 180 }] });
+    const { user } = renderWithProviders(<AddToCart dish={smallDish} />);
+
+    await user.selectOptions(screen.getByLabelText("Size"), screen.getByRole("option", { name: "Small (-3.5)" }));
+
+    expect(screen.getByText("26.50 RON")).toBeInTheDocument();
+  });
+
   it("blocks an invalid quantity", async () => {
     const { user } = renderWithProviders(<AddToCart dish={dish} />);
 

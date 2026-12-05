@@ -1,4 +1,4 @@
-import type { Dish } from "../types/dish";
+import type { Dish, Size } from "../types/dish";
 import type { Address, OrderItem } from "../types/order";
 import { OrderStatus } from "../types/orderStatus";
 
@@ -33,6 +33,11 @@ export function isOrderFinished(status: OrderStatus): boolean {
 
 export function formatMoney(amount: number, currency: string): string {
   return `${amount.toFixed(2)} ${currency}`;
+}
+
+export function formatSizeOption(size: Size): string {
+  const adjustment = size.priceAdded >= 0 ? `+${size.priceAdded}` : String(size.priceAdded);
+  return `${size.name} (${adjustment})`;
 }
 
 export function formatDate(isoDate: string): string {

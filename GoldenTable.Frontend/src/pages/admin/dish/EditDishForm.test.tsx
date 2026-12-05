@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { Route } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { makeDish, makeTag } from "../../../test/fixtures";
@@ -35,6 +35,9 @@ describe("EditDishForm", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Pizza Margherita");
     expect(screen.getByLabelText("Base price amount")).toHaveValue(30);
     expect(screen.getByLabelText("Energy (Kcal)")).toHaveValue(250);
+    expect(screen.getByLabelText("Size name")).toHaveValue("Large");
+    expect(screen.getByLabelText("Weight (g)")).toHaveValue(500);
+    expect(screen.getByLabelText("Price adjustment")).toHaveValue(10);
     expect(screen.getByRole("button", { name: "Italian" })).toHaveClass("active");
     expect(screen.getByRole("img", { name: "Pizza Margherita 1" })).toHaveAttribute("src", "https://images.test/pizza.png");
   });
@@ -70,6 +73,44 @@ describe("EditDishForm", () => {
 
     expect(await screen.findByText("Salt field is invalid!")).toBeInTheDocument();
     expect(api.calls("/dishes/edit/dish-1")).toHaveLength(0);
+  });
+
+  it("retains size edits after validation and saves the corrected sizes", async () => {
+    const { user, api } = renderForm({ "PUT /dishes/edit/dish-1": { status: 204 } });
+    await user.clear(screen.getByLabelText("Size name"));
+    await user.type(screen.getByLabelText("Size name"), "Family");
+    await user.clear(screen.getByLabelText("Weight (g)"));
+    await user.type(screen.getByLabelText("Weight (g)"), "800");
+    await user.clear(screen.getByLabelText("Price adjustment"));
+    await user.type(screen.getByLabelText("Price adjustment"), "15.5");
+    await user.click(screen.getByRole("button", { name: "Add size" }));
+
+    const added = within(screen.getByRole("group", { name: "Size 2" }));
+    await user.type(added.getByLabelText("Size name"), "Family");
+    await user.type(added.getByLabelText("Weight (g)"), "0");
+    await user.clear(added.getByLabelText("Price adjustment"));
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Size 2 needs a unique name.")).toBeInTheDocument();
+    expect(screen.getByText("Size 2 needs a weight greater than 0 g.")).toBeInTheDocument();
+    expect(screen.getByText(/Size 2 needs a price adjustment/)).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")).toHaveLength(0);
+
+    await user.click(added.getByRole("button", { name: "Remove size 2" }));
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")[0].body).toMatchObject({
+      dishSizes: [{ name: "Family", weight: 800, priceAdded: 15.5 }],
+    });
+  });
+
+  it("saves a dish with only its base size after removing the last size", async () => {
+    const { user, api } = renderForm({ "PUT /dishes/edit/dish-1": { status: 204 } });
+    await user.click(screen.getByRole("button", { name: "Remove size 1" }));
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")[0].body).toMatchObject({ dishSizes: [] });
   });
 
   it("shows the server's refusal", async () => {

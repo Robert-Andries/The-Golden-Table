@@ -94,6 +94,31 @@ describe("AddDishForm", () => {
     expect(screen.getByLabelText("Name")).toHaveValue("Lasagna");
   });
 
+  it("creates multiple sizes with weights and price adjustments", async () => {
+    const { user, api } = renderForm({ "POST /dishes/create": { status: 201, body: { id: "dish-1" } } });
+    await fillValidDish(user);
+    await user.click(screen.getByRole("button", { name: "Add size" }));
+    await user.click(screen.getByRole("button", { name: "Add size" }));
+
+    const regular = within(screen.getByRole("group", { name: "Size 1" }));
+    await user.type(regular.getByLabelText("Size name"), "Regular");
+    await user.type(regular.getByLabelText("Weight (g)"), "350");
+    const small = within(screen.getByRole("group", { name: "Size 2" }));
+    await user.type(small.getByLabelText("Size name"), "Small");
+    await user.type(small.getByLabelText("Weight (g)"), "210.5");
+    await user.clear(small.getByLabelText("Price adjustment"));
+    await user.type(small.getByLabelText("Price adjustment"), "-3.5");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(api.calls("/dishes/create")[0].body).toMatchObject({
+      dishSizes: [
+        { name: "Regular", weight: 350, priceAdded: 0 },
+        { name: "Small", weight: 210.5, priceAdded: -3.5 },
+      ],
+    });
+  });
+
   it("blocks a second submit while the dish is being created", async () => {
     const { user, api } = renderForm({ "POST /dishes/create": { status: 204, delayMs: 50 } });
     await fillValidDish(user);
