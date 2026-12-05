@@ -75,4 +75,26 @@ public sealed class CreateNutritionalValue : BaseTest
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(NutritionalValuesErrors.GramsOfSugarShouldNotExceedGramsOfCarbohydrates);
     }
+
+    [Theory]
+    [InlineData(-1, 50, 10, 20, 1)]
+    [InlineData(10, -5, -10, 20, 1)]
+    [InlineData(10, 50, -1, 20, 1)]
+    [InlineData(10, 50, 10, -0.1f, 1)]
+    [InlineData(10, 50, 10, 20, -1)]
+    [InlineData(float.NaN, 50, 10, 20, 1)]
+    public void Should_NotCreateNutritionalValue_WhenAnyGramsAreNegative(
+        float fat, float carbohydrates, float sugar, float protein, float salt)
+    {
+        Result<NutritionalValues> result = NutritionalValues.Create(200, fat, carbohydrates, sugar, protein, salt);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Should().Be(NutritionalValuesErrors.NegativeGrams);
+    }
+
+    [Fact]
+    public void Should_CreateNutritionalValue_WhenEveryValueIsZero()
+    {
+        NutritionalValues.Create(0, 0, 0, 0, 0, 0).IsSuccess.Should().BeTrue();
+    }
 }

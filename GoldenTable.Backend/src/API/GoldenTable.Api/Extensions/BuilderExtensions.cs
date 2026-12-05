@@ -1,5 +1,6 @@
 using Npgsql;
 using OpenTelemetry;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
@@ -7,7 +8,7 @@ namespace GoldenTable.Api.Extensions;
 
 internal static class BuilderExtensions
 {
-    internal static WebApplicationBuilder AddDistributedTracing(this WebApplicationBuilder builder)
+    internal static WebApplicationBuilder AddObservability(this WebApplicationBuilder builder)
     {
         builder.Services.AddOpenTelemetry()
             .ConfigureResource(r => r.AddService("GoldenTable.Api"))
@@ -16,8 +17,10 @@ internal static class BuilderExtensions
                 options.IncludeScopes = true;
                 options.IncludeFormattedMessage = true;
             })
-            // No metrics backend yet (Loki = logs, Tempo = traces). Add .WithMetrics(...)
-            // back together with Prometheus/Mimir and an OTEL_EXPORTER_OTLP_METRICS_ENDPOINT.
+            .WithMetrics(metrics => metrics
+                .AddAspNetCoreInstrumentation()
+                .AddHttpClientInstrumentation()
+                .AddMeter("System.Runtime", "Npgsql"))
             .WithTracing(tracing => tracing
                 .AddHttpClientInstrumentation()
                 .AddAspNetCoreInstrumentation()

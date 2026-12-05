@@ -75,6 +75,19 @@ services:
       - "4317:4317" # OTLP gRPC
       - "4318:4318" # OTLP HTTP
 
+  goldentable.prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: GoldenTable.Prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --web.enable-otlp-receiver
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./.containers/prometheus:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+
   goldentable.grafana:
     image: grafana/grafana:13.3.2
     container_name: GoldenTable.Grafana
@@ -90,5 +103,4 @@ services:
     depends_on:
       - goldentable.loki
       - goldentable.tempo
-
-    
+      - goldentable.prometheus

@@ -29,6 +29,12 @@ public sealed record Carbohydrates
     /// <returns>Result indicating success, the error that occured and the newly created object</returns>
     public static Result<Carbohydrates> Create(float total, float ofWhichSugar)
     {
+        // Written as !(x >= 0) so NaN is rejected too
+        if (!(total >= 0f) || !(ofWhichSugar >= 0f))
+        {
+            return Result.Failure<Carbohydrates>(NutritionalValuesErrors.NegativeGrams);
+        }
+
         if (total < ofWhichSugar)
         {
             return Result.Failure<Carbohydrates>(

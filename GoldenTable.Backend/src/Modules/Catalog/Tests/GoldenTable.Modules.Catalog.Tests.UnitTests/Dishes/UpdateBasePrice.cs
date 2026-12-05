@@ -35,6 +35,22 @@ public sealed class UpdateBasePrice : DishBaseTest
     }
 
     [Fact]
+    public void Should_RejectLowerBasePrice_WhenAnExistingSizeWouldCostLessThanZero()
+    {
+        Dish dish = DishFaker.Generate();
+        dish.UpdatePricing(Money.Create(30, Currency.Ron).Value, [new("Small", -20, 200)], SometimeUtc)
+            .IsSuccess.Should().BeTrue();
+        dish.ClearDomainEvents();
+        Dish original = dish.DeepClone();
+
+        Result result = dish.UpdateBasePrice(Money.Create(19.99m, Currency.Ron).Value, SometimeUtc.AddHours(1));
+
+        result.Error.Should().Be(DishErrors.NegativeSizePrice);
+        dish.Should().BeEquivalentTo(original);
+        dish.UpdateBasePrice(Money.Create(20, Currency.Ron).Value, SometimeUtc.AddHours(1)).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
     public void Should_NotUpdateBasePrice_OldPriceSameAsNewOne()
     {
         // Arrange

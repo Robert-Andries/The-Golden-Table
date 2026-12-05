@@ -103,14 +103,6 @@ internal sealed class EditDishCommandHandler(
             return basePriceResult;
         }
 
-        Result priceResult = IgnoreUnchanged(
-            dish.UpdateBasePrice(basePriceResult.Value, now),
-            DishErrors.SamePrice);
-        if (priceResult.IsFailure)
-        {
-            return priceResult;
-        }
-
         Result<NutritionalValues> nutritionalInformationResult = NutritionalValues.Create(
             request.Kcal,
             request.GramsOfFat,
@@ -145,7 +137,7 @@ internal sealed class EditDishCommandHandler(
             return catResult;
         }
 
-        return dish.UpdateSizes(request.Sizes, now);
+        return dish.UpdatePricing(basePriceResult.Value, request.Sizes, now);
     }
 
     private static Result IgnoreUnchanged(Result result, Error unchanged)

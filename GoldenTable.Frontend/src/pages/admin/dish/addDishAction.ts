@@ -31,10 +31,10 @@ export async function addAction(
   /** The form's key: the same on every submit, so a retry can't create the dish twice. */
   idempotencyKey: string
 ): Promise<ActionObject> {
-  const { sizes, errors } = readDishSizes(formData);
   const nameValue = formData.get("Name") as string;
   const descriptionValue = formData.get("Description") as string;
   const basePriceValue = Number(formData.get("Base price amount"));
+  const { sizes, errors } = readDishSizes(formData, basePriceValue);
   const basePriceCurrencyValue = formData.get("Base price currency") as string;
   const nutritionalInfoValue = getInputNutritionsFromFormData(formData);
 

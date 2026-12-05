@@ -30,10 +30,10 @@ export async function editAction(
   tagData: DishTag[],
   imageIds: string[]
 ): Promise<ActionObject> {
-  const { sizes, errors } = readDishSizes(formData);
   const nameValue = formData.get("Name") as string;
   const descriptionValue = formData.get("Description") as string;
   const basePriceValue = Number(formData.get("Base price amount"));
+  const { sizes, errors } = readDishSizes(formData, basePriceValue);
   const basePriceCurrencyValue = formData.get("Base price currency") as string;
   const nutritionalInfoValue = getInputNutritionsFromFormData(formData);
 

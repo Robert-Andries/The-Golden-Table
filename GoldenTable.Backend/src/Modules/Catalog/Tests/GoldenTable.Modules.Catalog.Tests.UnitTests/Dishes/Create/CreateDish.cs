@@ -189,4 +189,44 @@ public sealed class CreateDish : BaseTest
         dishResult.IsFailure.Should().BeTrue();
         dishResult.Error.Should().Be(DishErrors.InvalidDescription);
     }
+
+    public static TheoryData<string, decimal, decimal, string> InvalidSizes => new()
+    {
+        { "Large", 0, 100, DishErrors.SizeAlreadyPresent.Code },
+        { "Small", 0, 0, DishErrors.InvalidSize.Code },
+        { " ", 0, 100, DishErrors.InvalidSize.Code },
+        { "Small", -30.01m, 100, DishErrors.NegativeSizePrice.Code }
+    };
+
+    [Theory]
+    [MemberData(nameof(InvalidSizes))]
+    public void Should_NotCreateDish_WhenASizeIsInvalid(string name, decimal priceAdded, decimal weight,
+        string errorCode)
+    {
+        Money basePrice = Money.Create(30, "RON").Value;
+        List<DishSize> sizes = [new("Large", 10, 400), new(name, priceAdded, weight)];
+
+        Result<Dish> result = Dish.Create(
+            new DishDetails(_validName, _validDescription, basePrice, sizes, _validNutritionalValues,
+                _validCategory, _validTags),
+            _validSometimeUtc);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be(errorCode);
+    }
+
+    [Fact]
+    public void Should_CreateDish_WhenASizeAdjustmentBringsThePriceToExactlyZero()
+    {
+        Money basePrice = Money.Create(30, "RON").Value;
+        List<DishSize> sizes = [new("Free sample", -30, 50)];
+
+        Result<Dish> result = Dish.Create(
+            new DishDetails(_validName, _validDescription, basePrice, sizes, _validNutritionalValues,
+                _validCategory, _validTags),
+            _validSometimeUtc);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Sizes.Should().Equal(sizes);
+    }
 }
