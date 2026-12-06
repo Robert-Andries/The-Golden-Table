@@ -7,9 +7,6 @@
 
 [![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Robert-Andries_The-Golden-Table&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Robert-Andries_The-Golden-Table)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Robert-Andries_The-Golden-Table&metric=coverage)](https://sonarcloud.io/summary/new_code?id=Robert-Andries_The-Golden-Table)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Robert-Andries_The-Golden-Table&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Robert-Andries_The-Golden-Table)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Robert-Andries_The-Golden-Table&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Robert-Andries_The-Golden-Table)
-[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Robert-Andries_The-Golden-Table&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=Robert-Andries_The-Golden-Table)
 
 A full-stack restaurant ordering app built as a **modular monolith** in .NET 10 with a React 19 frontend.
 Customers browse the menu and order; staff manage dishes and move orders through their lifecycle.
@@ -161,7 +158,7 @@ can be followed from the endpoint down to its SQL queries.
 | Backend unit | 230 |
 | Backend integration (Testcontainers: PostgreSQL + Redis) | 223 |
 | Architecture (module boundaries, layer rules) | 72 |
-| Frontend (Vitest + Testing Library) | 285 |
+| Frontend (Vitest + Testing Library) | 287 |
 
 **CI and code quality**
 Separate backend and frontend pipelines on GitHub Actions. Each pull request runs the build, tests with coverage,
