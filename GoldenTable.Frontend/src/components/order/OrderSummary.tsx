@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { formatDate, formatMoney, unitPrice } from "../../common/orders";
 import type { Dish } from "../../types/dish";
 import type { Order } from "../../types/order";
+import { OrderStatus } from "../../types/orderStatus";
 import OrderStatusBadge from "./OrderStatusBadge";
 import styles from "./Order.module.css";
 
@@ -22,7 +23,7 @@ export default function OrderSummary({ order, dishes, showCustomer = false }: Re
           <dt>Status</dt>
           <dd>
             <OrderStatusBadge status={order.status} />{" "}
-            {order.cancelRequested && <span className={styles.cancelFlag}>Cancellation requested</span>}
+            {order.cancelRequested && order.status !== OrderStatus.Cancelled && <span className={styles.cancelFlag}>Cancellation requested</span>}
           </dd>
           <dt>Order id</dt>
           <dd>{order.id}</dd>
