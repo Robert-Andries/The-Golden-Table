@@ -22,9 +22,9 @@ gates.
 |---|---|---|
 | ![Shop](docs/images/user-shop.png) | ![Admin dashboard](docs/images/admin-edit-dish.png) | ![Order management](docs/images/admin-orders.png) |
 
-| Grafana (Loki logs) | Keycloak (permissions) |
-|---|---|
-| ![Grafana](docs/images/grafana-loki.png) | ![Keycloak](docs/images/keycloak.png) |
+| Grafana (Loki logs) | Keycloak (permissions) | Grafana (Tempo traces) |
+|---|---|---|
+| ![Grafana Loki](docs/images/grafana-loki.png) | ![Keycloak](docs/images/keycloak.png) | ![Grafana Tempo](docs/images/tempo.png) |
 
 ## Features
 
