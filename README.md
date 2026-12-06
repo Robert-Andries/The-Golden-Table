@@ -292,7 +292,3 @@ There are two GitHub Actions workflows. Each runs on pushes and pull requests to
 - Runs the tests with coverage and sends the results to a separate SonarQube Cloud project.
 
 SonarQube Cloud and Snyk are skipped for pull requests from forks, because those runs have no access to the secrets.
-
-## How this was built
-
-The backend architecture builds on Milan Jovanović's Modular Monolith course. I adapted it to the restaurant domain and implemented the React frontend, Keycloak authentication and authorization, database work, idempotency, optimistic concurrency, observability and the CI pipelines.
