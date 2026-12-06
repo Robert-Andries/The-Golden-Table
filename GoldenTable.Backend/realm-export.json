@@ -370,6 +370,15 @@
           "attributes": {}
         },
         {
+          "id": "3c7e2f4a-9b1d-4e58-a6c2-7d0f5b8e1a93",
+          "name": "dishes:delete",
+          "description": "",
+          "composite": false,
+          "clientRole": true,
+          "containerId": "31fc4045-e5a9-4bc4-919c-d86a8f3bbd5a",
+          "attributes": {}
+        },
+        {
           "id": "f1be28a1-31b4-49a1-b6d4-51d9e7ad7960",
           "name": "dishes:edit",
           "description": "",
@@ -434,6 +443,7 @@
                 "dishes:create-image",
                 "dishes:delete-image",
                 "dishes:edit",
+                "dishes:delete",
                 "dishes:create",
                 "dishes:edit-tag",
                 "dishes:update-nutritional-information",

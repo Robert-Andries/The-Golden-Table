@@ -25,31 +25,43 @@ export default function EditableNutritionalInformation({
         <Input
           name="Energy (Kcal)"
           type="number"
+          step="any"
+          min="0"
           defaultText={nutritional.energy.kcal}
         />
         <Input
           name="Carbohydrates (g)"
           type="number"
+          step="any"
+          min="0"
           defaultText={nutritional.gramsOfCarbohydrates.total}
         />
         <Input
           name="Of which sugars (g)"
           type="number"
+          step="any"
+          min="0"
           defaultText={nutritional.gramsOfCarbohydrates.ofWhichSugar}
         />
         <Input
           name="Fats (g)"
           type="number"
+          step="any"
+          min="0"
           defaultText={nutritional.gramsOfFat}
         />
         <Input
           name="Protein (g)"
           type="number"
+          step="any"
+          min="0"
           defaultText={nutritional.gramsOfProtein}
         />
         <Input
           name="Salt (g)"
           type="number"
+          step="any"
+          min="0"
           defaultText={nutritional.gramsOfSalt}
         />
       </div>

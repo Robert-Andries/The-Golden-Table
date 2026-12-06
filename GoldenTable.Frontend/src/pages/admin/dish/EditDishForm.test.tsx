@@ -61,6 +61,36 @@ describe("EditDishForm", () => {
     });
   });
 
+  it("saves decimal prices and nutritional values", async () => {
+    const { user, api } = renderForm({ "PUT /dishes/edit/dish-1": { status: 204 } });
+
+    async function replace(label: string, value: string) {
+      await user.clear(screen.getByLabelText(label));
+      await user.type(screen.getByLabelText(label), value);
+    }
+    await replace("Base price amount", "29.99");
+    await replace("Energy (Kcal)", "245.5");
+    await replace("Carbohydrates (g)", "30.25");
+    await replace("Of which sugars (g)", "4.1");
+    await replace("Fats (g)", "9.75");
+    await replace("Protein (g)", "12.3");
+    await replace("Salt (g)", "0.85");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    expect(await screen.findByText("Admin dashboard")).toBeInTheDocument();
+    expect(api.calls("/dishes/edit/dish-1")[0].body).toMatchObject({
+      basePriceAmount: 29.99,
+      nutritionalInformation: {
+        kcal: 245.5,
+        gramsOfCarbohydrates: 30.25,
+        gramsOfSugar: 4.1,
+        gramsOfFat: 9.75,
+        gramsOfProtein: 12.3,
+        gramsOfSalt: 0.85,
+      },
+    });
+  });
+
   it("sends no edit when a lower base price makes an existing size price negative", async () => {
     const { user, api } = renderForm({}, { ...dish, sizes: [{ name: "Small", priceAdded: -20, weight: 200 }] });
     const basePrice = screen.getByLabelText("Base price amount");
@@ -75,9 +105,9 @@ describe("EditDishForm", () => {
   it("shows invalid nutritional values and sends nothing", async () => {
     const { user, api } = renderForm();
 
-    // Typing "-" alone is not a number, so set the whole value at once. jsdom's own
-    // constraint check then blocks a click on Submit (a browser does not: the field has
-    // no min), so submit the form directly to reach the app's validation.
+    // Typing "-" alone is not a number, so set the whole value at once. The field's min
+    // makes the browser's constraint check block a click on Submit, so submit the form
+    // directly to reach the app's own validation behind it.
     fireEvent.change(screen.getByLabelText("Salt (g)"), { target: { value: "-1" } });
     fireEvent.submit(screen.getByRole("button", { name: "Submit" }).closest("form")!);
     await user.tab();
