@@ -115,6 +115,8 @@ export default function EditDishForm({ data, tagData }: Readonly<Props>): ReactN
               <Input
                 name="Base price amount"
                 type="number"
+                step="0.01"
+                min="0"
                 defaultText={formState.enteredValues.basePriceAmount}
               />
               <Input

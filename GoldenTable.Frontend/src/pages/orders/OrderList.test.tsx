@@ -42,6 +42,14 @@ describe("OrderList", () => {
     expect(screen.getByText("Order #OLDER-OR")).toBeInTheDocument();
   });
 
+  it("hides the cancellation flag once the order is cancelled", () => {
+    const cancelled = makeOrder({ status: "Cancelled", cancelRequested: true });
+    renderWithProviders(<OrderList orders={[cancelled]} dishes={[dish]} />);
+
+    expect(screen.getByText("Cancelled")).toBeInTheDocument();
+    expect(screen.queryByText("Cancellation requested")).not.toBeInTheDocument();
+  });
+
   it("shows the customer only when asked", () => {
     renderWithProviders(<OrderList orders={[older]} dishes={[]} showCustomer />);
 

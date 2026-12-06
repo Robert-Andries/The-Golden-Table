@@ -47,7 +47,8 @@ internal sealed class CreateDishCommandHandler(
 
         if (dishDbSets.Dishes.Any(d => d.Name.Value == request.Name))
         {
-            return Result.Failure<Guid>(DishErrors.DishAlreadyExists);
+            // A copy of this request with the same key may have saved between the key check and the name check
+            return await AnswerTakenNameAsync(request.IdempotencyKey, requestHash, cancellationToken);
         }
 
         List<DishTag> tags = await dishTagRepository.GetByIdsAsync(request.TagIds, cancellationToken);
@@ -131,16 +132,27 @@ internal sealed class CreateDishCommandHandler(
         {
             // Either the same key arrived twice at the same time and the other copy saved first,
             // or someone else created a dish with this name at the same time
-            created = await dishRepository.GetByIdempotencyKeyAsync(request.IdempotencyKey, cancellationToken);
-            return created is not null
-                ? AnswerRepeat(created, requestHash)
-                : Result.Failure<Guid>(DishErrors.DishAlreadyExists);
+            return await AnswerTakenNameAsync(request.IdempotencyKey, requestHash, cancellationToken);
         }
 
         await dishCacheService.UpdateAsync(dish, cancellationToken);
 
         DishLogs.DishCreatedSuccessfully(logger, dish.Id);
         return Result.Success(dish.Id);
+    }
+
+    /// <summary>
+    ///     The name is taken: by a dish this key created (a repeat that raced its first copy) or by someone else's dish
+    /// </summary>
+    private async Task<Result<Guid>> AnswerTakenNameAsync(
+        Guid idempotencyKey,
+        string requestHash,
+        CancellationToken cancellationToken)
+    {
+        Dish? created = await dishRepository.GetByIdempotencyKeyAsync(idempotencyKey, cancellationToken);
+        return created is not null
+            ? AnswerRepeat(created, requestHash)
+            : Result.Failure<Guid>(DishErrors.DishAlreadyExists);
     }
 
     /// <summary>

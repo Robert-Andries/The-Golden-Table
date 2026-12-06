@@ -121,6 +121,8 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
               <Input
                 name="Base price amount"
                 type="number"
+                step="0.01"
+                min="0"
                 defaultText={formState.enteredValues.basePriceAmount}
               />
               <Input

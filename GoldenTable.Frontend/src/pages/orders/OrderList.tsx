@@ -6,6 +6,7 @@ import OrderStatusBadge from "../../components/order/OrderStatusBadge";
 import orderStyles from "../../components/order/Order.module.css";
 import type { Dish } from "../../types/dish";
 import type { Order } from "../../types/order";
+import { OrderStatus } from "../../types/orderStatus";
 import styles from "./Orders.module.css";
 
 type Props = {
@@ -35,7 +36,7 @@ export default function OrderList({
             <h2 className={styles.rowTitle}>Order #{shortId(order.id)}</h2>
             <div className={styles.rowMeta}>
               <OrderStatusBadge status={order.status} />
-              {order.cancelRequested && <span className={orderStyles.cancelFlag}>Cancellation requested</span>}
+              {order.cancelRequested && order.status !== OrderStatus.Cancelled && <span className={orderStyles.cancelFlag}>Cancellation requested</span>}
               <span>{formatDate(order.createdOnUtc)}</span>
               {showCustomer && <span>Customer {shortId(order.customerId)}</span>}
             </div>

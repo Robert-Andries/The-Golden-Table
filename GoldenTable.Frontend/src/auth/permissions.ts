@@ -9,6 +9,7 @@ import type { KeycloakResourceAccess } from "keycloak-js";
 export const Permissions = {
   CreateDish: "dishes:create",
   EditDish: "dishes:edit",
+  DeleteDish: "dishes:delete",
   CreateTag: "dishes:create-tag",
   EditTag: "dishes:edit-tag",
   DeleteTag: "dishes:delete-tag",
@@ -49,6 +50,7 @@ export const StaffOrderPermissions: Permission[] = [
 export const AdminAreaPermissions: Permission[] = [
   Permissions.CreateDish,
   Permissions.EditDish,
+  Permissions.DeleteDish,
   ...TagPermissions,
   ...ImagePermissions,
   ...StaffOrderPermissions,

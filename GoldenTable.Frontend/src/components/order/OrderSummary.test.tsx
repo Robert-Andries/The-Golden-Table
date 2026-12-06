@@ -36,6 +36,13 @@ describe("OrderSummary", () => {
     expect(screen.getByText("400000")).toBeInTheDocument();
   });
 
+  it("hides the cancellation flag once the order is cancelled", () => {
+    render(<OrderSummary order={makeOrder({ status: "Cancelled", cancelRequested: true })} dishes={[dish]} />);
+
+    expect(screen.getByText("Cancelled")).toBeInTheDocument();
+    expect(screen.queryByText("Cancellation requested")).not.toBeInTheDocument();
+  });
+
   it("shows the customer only to staff", () => {
     const { rerender } = render(<OrderSummary order={makeOrder()} dishes={[dish]} />);
     expect(screen.queryByText("Customer id")).not.toBeInTheDocument();

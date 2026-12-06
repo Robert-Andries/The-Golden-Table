@@ -3,9 +3,13 @@ import { NavLink, useLocation } from "react-router-dom";
 
 import placeholderImg from "../../assets/default-placeholder-food.png";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
+import useDeleteDish from "../../communication/dish/deleteDish/useDeleteDish";
 import { Can } from "../../auth/Can";
-import { ImagePermissions, TagPermissions } from "../../auth/permissions";
+import { ImagePermissions, Permissions, TagPermissions } from "../../auth/permissions";
+import { errorMessage } from "../../common/orders";
+import ConfirmationDialog from "../../components/ConfirmationDialog";
 import QueryError from "../../components/QueryError";
+import type { Dish } from "../../types/dish";
 import styles from "./AdminIndex.module.css";
 
 export default function AdminIndex(): ReactNode {
@@ -15,6 +19,33 @@ export default function AdminIndex(): ReactNode {
   const [notification, setNotification] = useState<string | undefined>(
     locationState?.message
   );
+  const [dishToDelete, setDishToDelete] = useState<Dish | null>(null);
+  // Destructured: the mutation object is new on every render, but mutate and reset are stable,
+  // so the callbacks below only change when the dish to delete does
+  const {
+    mutate: mutateDeleteDish,
+    reset: resetDeleteDish,
+    isPending: isDeletingDish,
+    isError: deleteDishFailed,
+    error: deleteDishError,
+  } = useDeleteDish();
+
+  function askToDelete(dish: Dish) {
+    resetDeleteDish();
+    setDishToDelete(dish);
+  }
+
+  function deleteDish() {
+    if (!dishToDelete) return;
+    const { id, name } = dishToDelete;
+    // The dialog stays open until the server answers, so a failure is shown in it
+    mutateDeleteDish(id, {
+      onSuccess: () => {
+        setDishToDelete(null);
+        setNotification(`"${name}" was deleted`);
+      },
+    });
+  }
 
   useEffect(() => {
     if (notification) {
@@ -65,6 +96,17 @@ export default function AdminIndex(): ReactNode {
                 Edit
               </NavLink>
             </Can>
+            <Can permission={Permissions.DeleteDish}>
+              <button
+                type="button"
+                className={styles.deleteButton}
+                onClick={() => askToDelete(dish)}
+                disabled={isDeletingDish}
+                aria-label={`Delete ${dish.name}`}
+              >
+                Delete
+              </button>
+            </Can>
           </div>
         ))}
       </div>
@@ -102,6 +144,15 @@ export default function AdminIndex(): ReactNode {
         </Can>
       </div>
       {content}
+      <ConfirmationDialog
+        isOpen={dishToDelete !== null}
+        onClose={() => setDishToDelete(null)}
+        onSubmit={deleteDish}
+        pending={isDeletingDish}
+        errors={deleteDishFailed ? [errorMessage(deleteDishError)] : []}
+        title={`Are you sure you want to delete "${dishToDelete?.name ?? ""}"?`}
+        message="This action is irreversible and permanent!"
+      />
     </div>
   );
 }

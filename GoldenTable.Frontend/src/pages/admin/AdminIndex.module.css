@@ -111,6 +111,30 @@
   border-color: var(--color-primary-600);
 }
 
+.deleteButton {
+  background-color: transparent;
+  color: #ef4444;
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  border: 1px solid #ef4444;
+  margin-left: 1rem;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.deleteButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .loading, .error {
   text-align: center;
   padding: 2rem;
@@ -146,7 +170,8 @@
 @media (prefers-reduced-motion: reduce) {
   .addButton,
   .row,
-  .editButton {
+  .editButton,
+  .deleteButton {
     transition: none;
   }
 
