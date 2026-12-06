@@ -161,7 +161,7 @@ can be followed from the endpoint down to its SQL queries.
 | Backend unit | 230 |
 | Backend integration (Testcontainers: PostgreSQL + Redis) | 223 |
 | Architecture (module boundaries, layer rules) | 72 |
-| Frontend (Vitest + Testing Library) | 269 |
+| Frontend (Vitest + Testing Library) | 285 |
 
 **CI and code quality**
 Separate backend and frontend pipelines on GitHub Actions. Each pull request runs the build, tests with coverage,
