@@ -20,10 +20,18 @@ export default function AdminIndex(): ReactNode {
     locationState?.message
   );
   const [dishToDelete, setDishToDelete] = useState<Dish | null>(null);
-  const deleteDishMutation = useDeleteDish();
+  // Destructured: the mutation object is new on every render, but mutate and reset are stable,
+  // so the callbacks below only change when the dish to delete does
+  const {
+    mutate: mutateDeleteDish,
+    reset: resetDeleteDish,
+    isPending: isDeletingDish,
+    isError: deleteDishFailed,
+    error: deleteDishError,
+  } = useDeleteDish();
 
   function askToDelete(dish: Dish) {
-    deleteDishMutation.reset();
+    resetDeleteDish();
     setDishToDelete(dish);
   }
 
@@ -31,7 +39,7 @@ export default function AdminIndex(): ReactNode {
     if (!dishToDelete) return;
     const { id, name } = dishToDelete;
     // The dialog stays open until the server answers, so a failure is shown in it
-    deleteDishMutation.mutate(id, {
+    mutateDeleteDish(id, {
       onSuccess: () => {
         setDishToDelete(null);
         setNotification(`"${name}" was deleted`);
@@ -93,7 +101,7 @@ export default function AdminIndex(): ReactNode {
                 type="button"
                 className={styles.deleteButton}
                 onClick={() => askToDelete(dish)}
-                disabled={deleteDishMutation.isPending}
+                disabled={isDeletingDish}
                 aria-label={`Delete ${dish.name}`}
               >
                 Delete
@@ -140,8 +148,8 @@ export default function AdminIndex(): ReactNode {
         isOpen={dishToDelete !== null}
         onClose={() => setDishToDelete(null)}
         onSubmit={deleteDish}
-        pending={deleteDishMutation.isPending}
-        errors={deleteDishMutation.isError ? [errorMessage(deleteDishMutation.error)] : []}
+        pending={isDeletingDish}
+        errors={deleteDishFailed ? [errorMessage(deleteDishError)] : []}
         title={`Are you sure you want to delete "${dishToDelete?.name ?? ""}"?`}
         message="This action is irreversible and permanent!"
       />
