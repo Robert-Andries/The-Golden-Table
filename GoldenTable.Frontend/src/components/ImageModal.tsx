@@ -9,6 +9,7 @@ import type { Image } from "../types/image";
 type Props = {
   isOpen: boolean;
   onClose: () => void;
+  dishId?: string;
   preSelectedImageIds?: string[];
   extractedImages: (selectedImages: Image[]) => void;
 };
@@ -16,10 +17,12 @@ type Props = {
 export default function ImageModal({
   isOpen,
   onClose,
-  preSelectedImageIds = [],
+  dishId,
+  preSelectedImageIds,
   extractedImages,
 }: Readonly<Props>): ReactNode {
-  const { data: images, isLoading, isError, error, refetch, isFetching } = useGetAllImages();
+  const { data: allImages, isLoading, isError, error, refetch, isFetching } = useGetAllImages();
+  const images = allImages?.filter((image) => !image.dishId || image.dishId === dishId);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     new Set(preSelectedImageIds)
   );

@@ -4,7 +4,7 @@ import { Can } from "../../auth/Can";
 import { Permissions } from "../../auth/permissions";
 
 import { ApplicationError } from "../../common/ApplicationError";
-import { errorMessage, isOrderFinished, shortId } from "../../common/orders";
+import { canEditOrder, errorMessage, isOrderFinished, shortId } from "../../common/orders";
 import useGetAllDishes from "../../communication/dish/getAllDishes/useGetAllDishes";
 import QueryError from "../../components/QueryError";
 import useGetMyOrderById from "../../communication/order/getMyOrderById/useGetMyOrderById";
@@ -33,6 +33,7 @@ function DisplayMyOrder({ order, dishes }: Readonly<Props>): ReactNode {
   const requestCancel = useRequestCancel();
   const [errors, setErrors] = useState<string[]>([]);
 
+  const editable = canEditOrder(order.status);
   const finished = isOrderFinished(order.status);
 
   function handleRequestCancel() {
@@ -52,16 +53,20 @@ function DisplayMyOrder({ order, dishes }: Readonly<Props>): ReactNode {
           <p className={styles.note}>This order is {order.status.toLowerCase()} and can no longer be changed.</p>
         ) : (
           <div className={styles.actions}>
-            <Can permission={Permissions.ModifyItems}>
-              <button type="button" className={styles.secondaryBtn} onClick={itemsModal.open}>
-                Modify items
-              </button>
-            </Can>
-            <Can permission={Permissions.UpdateAddress}>
-              <button type="button" className={styles.secondaryBtn} onClick={addressModal.open}>
-                Change address
-              </button>
-            </Can>
+            {editable && (
+              <>
+                <Can permission={Permissions.ModifyItems}>
+                  <button type="button" className={styles.secondaryBtn} onClick={itemsModal.open}>
+                    Modify items
+                  </button>
+                </Can>
+                <Can permission={Permissions.UpdateAddress}>
+                  <button type="button" className={styles.secondaryBtn} onClick={addressModal.open}>
+                    Change address
+                  </button>
+                </Can>
+              </>
+            )}
             <Can permission={Permissions.RequestCancel}>
               <button
                 type="button"
@@ -79,10 +84,10 @@ function DisplayMyOrder({ order, dishes }: Readonly<Props>): ReactNode {
 
       <OrderSummary order={order} dishes={dishes} />
 
-      {itemsModal.isOpen && (
+      {editable && itemsModal.isOpen && (
         <ModifyItemsModal order={order} dishes={dishes} onClose={itemsModal.close} onSaved={notify} />
       )}
-      {addressModal.isOpen && (
+      {editable && addressModal.isOpen && (
         <UpdateAddressModal order={order} onClose={addressModal.close} onSaved={notify} />
       )}
       <ConfirmationDialog

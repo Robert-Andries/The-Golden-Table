@@ -108,11 +108,11 @@ public sealed class Order : Entity
     ///     Updates the order address
     /// </summary>
     /// <param name="newAddress">The new address</param>
-    /// <param name="nowUtc">When the action occured</param>
+    /// <param name="nowUtc">When the action occurred</param>
     /// <returns>Result indicating success or failure</returns>
     public Result UpdateAddress(Address newAddress, DateTime nowUtc)
     {
-        if (IsFinished)
+        if (Status is not (OrderStatus.Placed or OrderStatus.Confirmed))
         {
             return Result.Failure(OrderErrors.CannotUpdateAddress);
         }
@@ -139,7 +139,7 @@ public sealed class Order : Entity
     ///     Changes the status of the order
     /// </summary>
     /// <param name="newStatus">The new status</param>
-    /// <param name="nowUtc">When the action occured</param>
+    /// <param name="nowUtc">When the action occurred</param>
     /// <returns>Result indicating success or failure</returns>
     public Result UpdateStatus(OrderStatus newStatus, DateTime nowUtc)
     {
@@ -164,7 +164,7 @@ public sealed class Order : Entity
     /// <summary>
     ///     Request the order to be canceled. This action is typically done by the customer.
     /// </summary>
-    /// <param name="nowUtc">When this action occured</param>
+    /// <param name="nowUtc">When this action occurred</param>
     /// <returns>Result indicating success</returns>
     public Result RequestCancel(DateTime nowUtc)
     {
@@ -189,11 +189,11 @@ public sealed class Order : Entity
     /// </summary>
     /// <param name="items">The new items</param>
     /// <param name="totalPrice">The new total price</param>
-    /// <param name="nowUtc">When this action occured</param>
+    /// <param name="nowUtc">When this action occurred</param>
     /// <returns>Result indicating success or failure</returns>
     public Result ModifyItems(List<DishItem> items, Money totalPrice, DateTime nowUtc)
     {
-        if (IsFinished)
+        if (Status is not (OrderStatus.Placed or OrderStatus.Confirmed))
         {
             return Result.Failure(OrderErrors.CannotModifyItems);
         }

@@ -23,6 +23,7 @@ internal sealed class CreateDishCommandHandler(
     IDishRepository dishRepository,
     IDishTagRepository dishTagRepository,
     IImageRepository imageRepository,
+    IImageCacheService imageCacheService,
     IDishCacheService dishCacheService,
     ILogger<CreateDishCommandHandler> logger,
     IDateTimeProvider dateTimeProvider)
@@ -57,7 +58,6 @@ internal sealed class CreateDishCommandHandler(
             return Result.Failure<Guid>(DishTagErrors.SomeTagsNotFound);
         }
 
-        // Loaded tracked from the database, not the cache: the new dish takes them over, and EF must know they exist
         List<Image> images = [];
         foreach (Guid imageId in request.ImageIds ?? [])
         {
@@ -65,6 +65,11 @@ internal sealed class CreateDishCommandHandler(
             if (image is null)
             {
                 return Result.Failure<Guid>(ImageErrors.NotFound);
+            }
+
+            if (image.DishId is not null)
+            {
+                return Result.Failure<Guid>(ImageErrors.AlreadyAssigned);
             }
 
             images.Add(image);
@@ -136,6 +141,10 @@ internal sealed class CreateDishCommandHandler(
         }
 
         await dishCacheService.UpdateAsync(dish, cancellationToken);
+        foreach (Guid imageId in dish.Images.Select(i => i.Id))
+        {
+            await imageCacheService.DeleteAsync(imageId, cancellationToken);
+        }
 
         DishLogs.DishCreatedSuccessfully(logger, dish.Id);
         return Result.Success(dish.Id);

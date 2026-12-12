@@ -17,6 +17,6 @@ export default async function fetchRequestCancel(orderId: string, expectedVersio
         body: JSON.stringify({ expectedVersion } satisfies RequestBody)
     });
     if (!response.ok) {
-        throw await fetchError.createAsync(`An error occured trying to request the cancellation of specified order`, response);
+        throw await fetchError.createAsync(`An error occurred trying to request the cancellation of specified order`, response);
     }
 } 

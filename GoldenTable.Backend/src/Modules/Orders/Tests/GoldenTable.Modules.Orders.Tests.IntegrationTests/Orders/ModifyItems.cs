@@ -30,7 +30,9 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         // Assert
         result.IsSuccess.Should().BeTrue();
         Order dbOrder = await GetOrderFromDbAsync(order.Id);
-        dbOrder.Items.Should().BeEquivalentTo([new DishItem(pizza.Id, "Large", 2), new DishItem(drink.Id, null, 1)]);
+        dbOrder.Items.Should().BeEquivalentTo([
+            new DishItem(pizza.Id, "Large", 2, pizza.Name.Value, 14m),
+            new DishItem(drink.Id, null, 1, drink.Name.Value, 3m)]);
         dbOrder.TotalPrice.Amount.Should().Be(31m);
         dbOrder.ModifiedOnUtc.Should().BeAfter(order.ModifiedOnUtc);
     }
@@ -57,7 +59,7 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
         second.IsSuccess.Should().BeTrue();
         Order dbOrder = await GetOrderFromDbAsync(order.Id);
         dbOrder.Items.Should().HaveCount(2);
-        dbOrder.Items.Should().ContainEquivalentOf(new DishItem(dish.Id, null, 5));
+        dbOrder.Items.Should().ContainEquivalentOf(new DishItem(dish.Id, null, 5, dish.Name.Value, 2m));
         dbOrder.TotalPrice.Amount.Should().Be(10m + order.TotalPrice.Amount);
     }
 
@@ -173,7 +175,6 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
 
     [Theory]
     [InlineData(OrderStatus.Confirmed)]
-    [InlineData(OrderStatus.Preparing)]
     public async Task Should_ReplaceItems_WhenOrderIsInProgress(OrderStatus status)
     {
         // Arrange
@@ -186,14 +187,15 @@ public sealed class ModifyItems(IntegrationTestWebAppFactory factory) : BaseInte
 
         // Assert
         result.IsSuccess.Should().BeTrue();
-        (await GetOrderFromDbAsync(order.Id)).Items.Should().BeEquivalentTo([new DishItem(dish.Id, null, 2)]);
+        (await GetOrderFromDbAsync(order.Id)).Items.Should().BeEquivalentTo([new DishItem(dish.Id, null, 2, dish.Name.Value, dish.BasePrice.Amount)]);
     }
 
     [Theory]
+    [InlineData(OrderStatus.Preparing)]
     [InlineData(OrderStatus.Sent)]
     [InlineData(OrderStatus.Cancelled)]
     [InlineData(OrderStatus.Rejected)]
-    public async Task Should_ReturnError_AndKeepItems_WhenOrderIsFinished(OrderStatus status)
+    public async Task Should_ReturnError_AndKeepItems_WhenOrderIsLocked(OrderStatus status)
     {
         // Arrange
         var customerId = Guid.NewGuid();

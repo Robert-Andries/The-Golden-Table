@@ -8,6 +8,8 @@ namespace GoldenTable.Modules.Catalog.Domain.Common.Image;
 /// </summary>
 public sealed class Image : Entity
 {
+    public Guid? DishId { get; private set; }
+
     private Image()
     {
     }
@@ -57,7 +59,7 @@ public sealed class Image : Entity
     ///     Method to update Name property
     /// </summary>
     /// <param name="name">The new name</param>
-    /// <param name="nowUtc">When operation occured</param>
+    /// <param name="nowUtc">When operation occurred</param>
     /// <returns>Result indicating success and respective error</returns>
     public Result Rename(Name name, DateTime nowUtc)
     {
@@ -81,7 +83,7 @@ public sealed class Image : Entity
     ///     Method used to update Description property
     /// </summary>
     /// <param name="description">The new description</param>
-    /// <param name="nowUtc">When operation occured</param>
+    /// <param name="nowUtc">When operation occurred</param>
     /// <returns>Result indicating success and respective error</returns>
     public Result UpdateDescription(Description? description, DateTime nowUtc)
     {
@@ -99,7 +101,7 @@ public sealed class Image : Entity
     ///     Method used to update uri property
     /// </summary>
     /// <param name="uri">The new uri</param>
-    /// <param name="nowUtc">When operation occured</param>
+    /// <param name="nowUtc">When operation occurred</param>
     /// <returns>Result indicating success and respective error</returns>
     public Result UpdateUri(Uri uri, DateTime nowUtc)
     {

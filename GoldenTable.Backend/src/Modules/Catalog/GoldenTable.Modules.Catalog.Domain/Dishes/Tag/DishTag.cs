@@ -20,7 +20,7 @@ public sealed class DishTag : Entity
     ///     Factory method to create a dish tag
     /// </summary>
     /// <param name="value">The dish tag</param>
-    /// <returns>Result indicating success, the error that occured and the newly created object</returns>
+    /// <returns>Result indicating success, the error that occurred and the newly created object</returns>
     public static Result<DishTag> Create(string value)
     {
         if (string.IsNullOrEmpty(value))

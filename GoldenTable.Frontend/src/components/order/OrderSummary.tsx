@@ -48,7 +48,7 @@ export default function OrderSummary({ order, dishes, showCustomer = false }: Re
               <th>Dish</th>
               <th>Size</th>
               <th className={styles.numeric}>Quantity</th>
-              <th className={styles.numeric}>Current price</th>
+              <th className={styles.numeric}>Line total</th>
             </tr>
           </thead>
           <tbody>
@@ -56,11 +56,13 @@ export default function OrderSummary({ order, dishes, showCustomer = false }: Re
               const itemDish = dishes.find((d) => d.id === item.dishId);
               return (
                 <tr key={`${item.dishId}-${index}`}>
-                  <td>{itemDish?.name ?? "Unavailable dish"}</td>
+                  <td>{item.dishName ?? itemDish?.name ?? "Unavailable dish"}</td>
                   <td>{item.sizeName ?? "Standard"}</td>
                   <td className={styles.numeric}>{item.quantity}</td>
                   <td className={styles.numeric}>
-                    {itemDish
+                    {item.unitPrice != null
+                      ? formatMoney(item.unitPrice * item.quantity, order.totalPriceCurrency)
+                      : itemDish
                       ? formatMoney(unitPrice(itemDish, item.sizeName) * item.quantity, itemDish.basePriceCurrency)
                       : "—"}
                   </td>

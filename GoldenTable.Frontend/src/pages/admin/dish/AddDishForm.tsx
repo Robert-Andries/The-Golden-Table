@@ -67,6 +67,7 @@ export default function AddDishForm({ tagData }: Readonly<Props>): ReactNode {
   useEffect(() => {
     if (formState.success) {
       void queryClient.invalidateQueries({ queryKey: ["dishes"] });
+      void queryClient.invalidateQueries({ queryKey: ["images"] });
       void navigate("/admin", { state: { message: "Dish created successfully" } });
     }
   }, [formState.success, navigate, queryClient]);

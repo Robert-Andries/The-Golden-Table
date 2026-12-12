@@ -11,29 +11,11 @@ internal static partial class DishLogs
     [LoggerMessage(LogLevel.Information, "Dishes - Image {imageId} not found")]
     internal static partial void ImageIdNotFound(ILogger logger, Guid imageId);
 
-    [LoggerMessage(LogLevel.Information, "Dishes - Could not add size to dish with id: {dishId}. Error: {error}")]
-    internal static partial void AddSizeError(ILogger logger, Guid dishId, Error error);
-
-    [LoggerMessage(LogLevel.Information, "Dishes - Could not add tags to dish with id: {dishId}. Error: {error}")]
-    internal static partial void AddTagsError(ILogger logger, Guid dishId, Error error);
-
     [LoggerMessage(LogLevel.Information, "Dishes - Attempted to create a dish but failed. Error: {error}")]
     internal static partial void CreateError(ILogger logger, Error error);
 
     [LoggerMessage(LogLevel.Information, "Dishes - Dish created successfully. Id: '{dishId}'")]
     internal static partial void DishCreatedSuccessfully(ILogger logger, Guid dishId);
-
-    [LoggerMessage(LogLevel.Information,
-        "Dishes - There was a problem removing an image with id: {imageId} for a dish with id: {dishId}" +
-        "Error: {error}")]
-    internal static partial void RemoveImageError(ILogger logger, Guid imageId, Guid dishId, Error error);
-
-    [LoggerMessage(LogLevel.Information,
-        "Dishes - Cannot remove Size: {size} from dish with id: {dishId}. Error: {error}")]
-    internal static partial void RemoveSizeError(ILogger logger, string size, Guid dishId, Error error);
-
-    [LoggerMessage(LogLevel.Information, "Dishes - Cannot remove tags from dish with id: {dishId}. Error: {error}")]
-    internal static partial void RemoveTagsError(ILogger logger, Guid dishId, Error error);
 
     [LoggerMessage(LogLevel.Information, "Dishes - Cannot rename dish with id: {dishId}. Error: {error}")]
     internal static partial void RenameError(ILogger logger, Guid dishId, Error error);

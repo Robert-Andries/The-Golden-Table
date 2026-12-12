@@ -16,8 +16,16 @@ internal sealed class GetImageByIdQueryHandler(
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        Image? image = await imageCacheService.GetAsync(request.ImageId, cancellationToken) ??
-                       await imageRepository.GetAsync(request.ImageId, cancellationToken);
+        Image? image = await imageCacheService.GetAsync(request.ImageId, cancellationToken);
+        if (image is null)
+        {
+            image = await imageRepository.GetAsync(request.ImageId, cancellationToken);
+            if (image is not null)
+            {
+                await imageCacheService.UpdateAsync(image, cancellationToken);
+            }
+        }
+
         if (image is null)
         {
             ImagesLogs.ImageNotFound(logger, request.ImageId);

@@ -19,17 +19,6 @@ internal sealed class ImageRepository(CatalogDbContext context) : IImageReposito
         return images;
     }
 
-    public Task UpdateAsync(Image image, CancellationToken cancellationToken = default)
-    {
-        if (!context.Images.Any(i => i.Id == image.Id))
-        {
-            return Task.CompletedTask;
-        }
-
-        context.Images.Update(image);
-        return Task.CompletedTask;
-    }
-
     public async Task AddAsync(Image image, CancellationToken cancellationToken = default)
     {
         await context.Images.AddAsync(image, cancellationToken);

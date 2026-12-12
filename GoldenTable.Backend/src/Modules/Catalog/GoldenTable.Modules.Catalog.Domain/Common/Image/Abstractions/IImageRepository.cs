@@ -22,15 +22,6 @@ public interface IImageRepository
     Task<List<Image>> GetAllAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
-    ///     Updates the specified image
-    /// </summary>
-    /// <param name="image">What to update</param>
-    /// <remarks>
-    ///     If the provided image is not in the repository the method will mark itself as completed
-    /// </remarks>
-    Task UpdateAsync(Image image, CancellationToken cancellationToken = default);
-
-    /// <summary>
     ///     Method to add image to the repository
     /// </summary>
     /// <param name="image">What to add</param>

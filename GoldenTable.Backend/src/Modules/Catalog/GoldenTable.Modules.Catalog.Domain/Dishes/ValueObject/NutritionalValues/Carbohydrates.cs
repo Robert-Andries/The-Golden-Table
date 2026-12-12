@@ -26,7 +26,7 @@ public sealed record Carbohydrates
     /// </summary>
     /// <param name="total">Total grams</param>
     /// <param name="ofWhichSugar">Sugar grams</param>
-    /// <returns>Result indicating success, the error that occured and the newly created object</returns>
+    /// <returns>Result indicating success, the error that occurred and the newly created object</returns>
     public static Result<Carbohydrates> Create(float total, float ofWhichSugar)
     {
         // Written as !(x >= 0) so NaN is rejected too

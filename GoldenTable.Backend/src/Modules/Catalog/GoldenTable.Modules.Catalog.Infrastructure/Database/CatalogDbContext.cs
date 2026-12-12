@@ -43,6 +43,10 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         {
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyException("Image ownership changed. Reload the images and try again.", exception);
+        }
         catch (DbUpdateException exception)
             when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } postgres)
         {

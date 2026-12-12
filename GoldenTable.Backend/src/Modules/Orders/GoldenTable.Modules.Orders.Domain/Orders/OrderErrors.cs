@@ -21,11 +21,11 @@ public static class OrderErrors
 
     public static Error CannotUpdateAddress { get; } =
         new("OrderErrors.CannotUpdateAddress",
-            "You cannot update the address of a sent, cancelled or rejected order.", ErrorType.Validation);
+            "You cannot update the address once preparation has started or the order is closed.", ErrorType.Validation);
 
     public static Error CannotModifyItems { get; } =
         new("OrderErrors.CannotModifyItems",
-            "You cannot change the items of a sent, cancelled or rejected order.", ErrorType.Validation);
+            "You cannot change the items once preparation has started or the order is closed.", ErrorType.Validation);
 
     public static Error CannotRequestCancel { get; } =
         new("OrderErrors.CannotRequestCancel",

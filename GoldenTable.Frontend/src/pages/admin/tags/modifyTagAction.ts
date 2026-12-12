@@ -34,7 +34,7 @@ export default async function modifyTagAction(_formState: unknown, formData : Fo
   catch(ex : unknown) {
     if(ex instanceof ApplicationError) errors.push(ex.message);
     else if(ex instanceof Error) errors.push(ex.message);
-    else errors.push("An unknown error occured");
+    else errors.push("An unknown error occurred");
   }
   return output;
 }

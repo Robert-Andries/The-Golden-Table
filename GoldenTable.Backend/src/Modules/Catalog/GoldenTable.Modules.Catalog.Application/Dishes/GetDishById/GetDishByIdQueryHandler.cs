@@ -18,13 +18,21 @@ internal sealed class GetDishByIdQueryHandler(
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        Dish? dish = await dishCacheService.GetAsync(request.DishId, cancellationToken) ??
-                     await dishDbSets.Dishes
-                         .AsNoTracking()
-                         .Include(d => d.Images)
-                         .Include(d => d.Tags)
-                         .AsSplitQuery()
-                         .FirstOrDefaultAsync(d => d.Id == request.DishId, cancellationToken);
+        Dish? dish = await dishCacheService.GetAsync(request.DishId, cancellationToken);
+        if (dish is null)
+        {
+            dish = await dishDbSets.Dishes
+                .AsNoTracking()
+                .Include(d => d.Images)
+                .Include(d => d.Tags)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(d => d.Id == request.DishId, cancellationToken);
+            if (dish is not null)
+            {
+                await dishCacheService.UpdateAsync(dish, cancellationToken);
+            }
+        }
+
         if (dish is null)
         {
             DishLogs.DishNotFound(logger, request.DishId);

@@ -61,6 +61,7 @@ export default function EditDishForm({ data, tagData }: Readonly<Props>): ReactN
     if (formState.success) {
       queryClient.removeQueries({ queryKey: ['dish', data.id] });
       void queryClient.invalidateQueries({ queryKey: ['dishes'] });
+      void queryClient.invalidateQueries({ queryKey: ["images"] });
       void navigate("/admin", { state: { message: "Dish saved successfully" } });
     }
   }, [formState.success, navigate, queryClient, data.id]);
@@ -147,6 +148,7 @@ export default function EditDishForm({ data, tagData }: Readonly<Props>): ReactN
       <ImageModal
         isOpen={imageModal.isOpen}
         onClose={imageModal.close}
+        dishId={data.id}
         preSelectedImageIds={imageIds}
         extractedImages={handleImagesSelected}
       />

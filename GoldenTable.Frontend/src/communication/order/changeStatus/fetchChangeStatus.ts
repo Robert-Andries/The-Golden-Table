@@ -30,6 +30,6 @@ export default async function fetchChangeStatus(
   });
   
   if(!response.ok) {
-    throw await FetchError.createAsync("An error occured while trying to edit status", response);
+    throw await FetchError.createAsync("An error occurred while trying to edit status", response);
   }
 }

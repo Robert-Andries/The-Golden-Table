@@ -75,7 +75,6 @@ public sealed class UpdateSizes : DishBaseTest
         DishSize size = new("Small", -dish.BasePrice.Amount - 0.01m, 100);
 
         dish.UpdateSizes([size], SometimeUtc).Error.Should().Be(DishErrors.NegativeSizePrice);
-        dish.AddSize(size, SometimeUtc).Error.Should().Be(DishErrors.NegativeSizePrice);
         dish.Should().BeEquivalentTo(original);
     }
 

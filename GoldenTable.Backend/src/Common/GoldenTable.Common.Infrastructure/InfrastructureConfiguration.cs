@@ -1,16 +1,13 @@
 ﻿using GoldenTable.Common.Application.Caching;
 using GoldenTable.Common.Application.Clock;
-using GoldenTable.Common.Application.Data;
 using GoldenTable.Common.Application.EventBus;
 using GoldenTable.Common.Infrastructure.Authentication;
 using GoldenTable.Common.Infrastructure.Caching;
 using GoldenTable.Common.Infrastructure.Clock;
-using GoldenTable.Common.Infrastructure.Data;
 using GoldenTable.Common.Infrastructure.Outbox;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Npgsql;
 using Quartz;
 using StackExchange.Redis;
 
@@ -21,15 +18,9 @@ public static class InfrastructureConfiguration
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         Action<IRegistrationConfigurator>[] moduleConfigureConsumers,
-        string databaseConnectionString,
         string redisConnectionString)
     {
         services.AddAuthenticationInternal();
-
-        NpgsqlDataSource npgsqlDataSource = new NpgsqlDataSourceBuilder(databaseConnectionString).Build();
-        services.TryAddSingleton(npgsqlDataSource);
-
-        services.TryAddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 
         services.TryAddSingleton<IDateTimeProvider, DateTimeProvider>();
 

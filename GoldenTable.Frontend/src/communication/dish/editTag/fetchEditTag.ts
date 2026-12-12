@@ -22,6 +22,6 @@ export default async function fetchEditTag(id: string, tag: DishTag) {
   });
 
   if (!response.ok) {
-    throw await fetchError.createAsync(`An error occured while editing tag`, response);
+    throw await fetchError.createAsync(`An error occurred while editing tag`, response);
   }
 }

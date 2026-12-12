@@ -96,8 +96,8 @@ public sealed class Dish : Entity
     ///     Method used to update the BasePrice property
     /// </summary>
     /// <param name="newPrice">The new price</param>
-    /// <param name="nowUtc">When update occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When update occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateBasePrice(Money newPrice, DateTime nowUtc)
     {
         if (BasePrice == newPrice)
@@ -115,8 +115,8 @@ public sealed class Dish : Entity
     ///     Assigns the provided sizes to the dish, removing the previous sizes
     /// </summary>
     /// <param name="sizes">The sizes to assign</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured</returns>
+    /// <param name="nowUtc">When the operation occurred</param>
+    /// <returns>Result indicating success and the error that occurred</returns>
     public Result UpdateSizes(IReadOnlyList<DishSize> sizes, DateTime nowUtc)
     {
         if (sizes.Any(s => string.IsNullOrEmpty(s.Name) || s.Weight <= 0))

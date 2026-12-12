@@ -16,8 +16,15 @@ internal sealed class GetOrderByIdQueryHandler(
     {
         cancellationToken.ThrowIfCancellationRequested();
         
-        Order? order = await orderCacheService.GetAsync(request.OrderId, cancellationToken) ??
-                       await orderRepository.GetAsync(request.OrderId, cancellationToken);
+        Order? order = await orderCacheService.GetAsync(request.OrderId, cancellationToken);
+        if (order is null)
+        {
+            order = await orderRepository.GetAsync(request.OrderId, cancellationToken);
+            if (order is not null)
+            {
+                await orderCacheService.UpdateAsync(order, cancellationToken);
+            }
+        }
 
         if (order is null || request.CustomerId is { } customerId && order.CustomerId != customerId)
         {

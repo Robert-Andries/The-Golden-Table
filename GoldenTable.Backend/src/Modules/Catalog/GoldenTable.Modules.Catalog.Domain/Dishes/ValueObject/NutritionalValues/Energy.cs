@@ -27,7 +27,7 @@ public sealed record Energy
     ///     Factory method to create a Energy object
     /// </summary>
     /// <param name="kcal">The amount of kcal</param>
-    /// <returns>Result indicating success, the error that occured and the newly created object</returns>
+    /// <returns>Result indicating success, the error that occurred and the newly created object</returns>
     public static Result<Energy> Create(float kcal)
     {
         if (kcal < 0f)

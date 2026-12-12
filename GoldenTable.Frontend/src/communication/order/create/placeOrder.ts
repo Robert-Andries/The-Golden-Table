@@ -1,5 +1,5 @@
 import { ApplicationError } from "../../../common/ApplicationError";
-import { errorMessage, isOrderFinished, shortId } from "../../../common/orders";
+import { errorMessage, canEditOrder, shortId } from "../../../common/orders";
 import type { Address, Order, OrderItem } from "../../../types/order";
 import fetchGetMyOrderById from "../getMyOrderById/fetchGetMyOrderById";
 import fetchModifyItems from "../modifyItems/fetchModifyItems";
@@ -9,7 +9,7 @@ import fetchCreateOrder from "./fetchCreateOrder";
 import OrderAlreadyPlacedError from "./orderAlreadyPlacedError";
 
 /**
- * The checkout key already placed an order that can no longer change (sent, cancelled or rejected), so the cart
+ * The checkout key already placed an order that can no longer change (preparing, sent, cancelled or rejected), so the cart
  * can't be applied to it. Placing the cart again needs a new key.
  */
 export class PlacedOrderClosedError extends ApplicationError {
@@ -37,7 +37,7 @@ export default async function placeOrder(payload: CreateOrderPayload, idempotenc
 }
 
 async function applyCartToOrder(order: Order, { items, address }: CreateOrderPayload): Promise<Order> {
-  if (isOrderFinished(order.status)) throw new PlacedOrderClosedError(order);
+  if (!canEditOrder(order.status)) throw new PlacedOrderClosedError(order);
 
   try {
     let version = order.version;

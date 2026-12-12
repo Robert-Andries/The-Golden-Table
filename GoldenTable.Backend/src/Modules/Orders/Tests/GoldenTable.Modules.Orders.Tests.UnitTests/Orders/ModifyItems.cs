@@ -91,7 +91,6 @@ public sealed class ModifyItems : OrderBaseTest
 
     [Theory]
     [InlineData(OrderStatus.Confirmed)]
-    [InlineData(OrderStatus.Preparing)]
     public void Should_ModifyItems_WhenOrderIsInProgress(OrderStatus status)
     {
         // Arrange
@@ -108,10 +107,11 @@ public sealed class ModifyItems : OrderBaseTest
     }
 
     [Theory]
+    [InlineData(OrderStatus.Preparing)]
     [InlineData(OrderStatus.Sent)]
     [InlineData(OrderStatus.Cancelled)]
     [InlineData(OrderStatus.Rejected)]
-    public void Should_NotModifyItems_OrderIsFinished(OrderStatus status)
+    public void Should_NotModifyItems_OrderIsLocked(OrderStatus status)
     {
         // Arrange
         Order original = MoveToStatus(OrderFaker.Generate(), status);

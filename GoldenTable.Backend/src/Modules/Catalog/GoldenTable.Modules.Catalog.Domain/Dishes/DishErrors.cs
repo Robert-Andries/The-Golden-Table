@@ -13,14 +13,8 @@ public static class DishErrors
     public static Error InvalidDescription { get; } = new("DishErrors.InvalidDescription",
         "The provided description is invalid.", ErrorType.Validation);
 
-    public static Error ImageAlreadyPresent { get; } = new("DishErrors.ImageAlreadyPresent",
-        "The provided image is already present.", ErrorType.Validation);
-
     public static Error ImagesAlreadyPresent { get; } = new("DishErrors.ImagesAlreadyPresent",
         "The provided images are already present.", ErrorType.Validation);
-
-    public static Error ImageNotPresent { get; } = new("DishErrors.ImageNotPresent",
-        "The provided image is not present.", ErrorType.Validation);
 
     public static Error InvalidTags { get; } = new("DishErrors.InvalidTags",
         "The provided tags are invalid.", ErrorType.Validation);
@@ -33,9 +27,6 @@ public static class DishErrors
 
     public static Error SizeAlreadyPresent { get; } = new("DishErrors.SizeAlreadyPresent",
         "The dish already have the provided size.", ErrorType.Validation);
-
-    public static Error SizeDoesNotExist { get; } = new("DishErrors.SizeDoesNotExist",
-        "The provided size does not exist and cannot be removed.", ErrorType.Validation);
 
     public static Error NutritionalInformationIsTheSame { get; } = new(
         "DishErrors.NutritionalInformationIsTheSame",

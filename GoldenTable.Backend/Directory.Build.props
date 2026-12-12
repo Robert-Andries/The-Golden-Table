@@ -12,6 +12,7 @@
     </PropertyGroup>
 
     <ItemGroup Condition="'$(MSBuildProjectExtension)' != '.dcproj'">
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16"/>
         <PackageReference Include="SonarAnalyzer.CSharp" Version="9.24.0.89429">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

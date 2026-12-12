@@ -48,6 +48,14 @@ describe("MyOrderDetail", () => {
     expect(screen.queryByRole("button", { name: "Request cancellation" })).not.toBeInTheDocument();
   });
 
+  it("only allows a cancellation request during preparation", async () => {
+    renderDetail(makeOrder({ status: "Preparing" }));
+
+    expect(await screen.findByRole("button", { name: "Request cancellation" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Modify items" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change address" })).not.toBeInTheDocument();
+  });
+
   it("offers no change on a finished order", async () => {
     renderDetail(makeOrder({ status: "Sent" }));
 

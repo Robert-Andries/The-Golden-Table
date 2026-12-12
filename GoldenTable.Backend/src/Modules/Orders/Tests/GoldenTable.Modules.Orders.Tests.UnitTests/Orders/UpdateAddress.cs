@@ -82,10 +82,11 @@ public sealed class UpdateAddress : OrderBaseTest
     }
 
     [Theory]
+    [InlineData(OrderStatus.Preparing)]
     [InlineData(OrderStatus.Sent)]
     [InlineData(OrderStatus.Cancelled)]
     [InlineData(OrderStatus.Rejected)]
-    public void Should_NotUpdateAddress_OrderIsFinished(OrderStatus status)
+    public void Should_NotUpdateAddress_OrderIsLocked(OrderStatus status)
     {
         // Arrange
         Order original = MoveToStatus(OrderFaker.Generate(), status);
