@@ -63,7 +63,7 @@ public sealed record Money
     ///     Adds the amount of the other money object to this one.
     /// </summary>
     /// <remarks>Neither object is modified: the sum is returned as a new money object</remarks>
-    /// <returns>Result holding the sum, or the error that occured</returns>
+    /// <returns>Result holding the sum, or the error that occurred</returns>
     public Result<Money> Add(Money other)
     {
         if (Currency != other.Currency)
@@ -78,7 +78,7 @@ public sealed record Money
     ///     Subtracts the amount of the other money object from this one.
     /// </summary>
     /// <remarks>Neither object is modified: the difference is returned as a new money object</remarks>
-    /// <returns>Result holding the difference, or the error that occured</returns>
+    /// <returns>Result holding the difference, or the error that occurred</returns>
     public Result<Money> Subtract(Money other)
     {
         if (Currency != other.Currency)

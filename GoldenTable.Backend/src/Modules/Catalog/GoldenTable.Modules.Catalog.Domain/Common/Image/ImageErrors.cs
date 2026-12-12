@@ -4,6 +4,9 @@ namespace GoldenTable.Modules.Catalog.Domain.Common.Image;
 
 public static class ImageErrors
 {
+    public static Error AlreadyAssigned { get; } = new("Image.AlreadyAssigned",
+        "The image belongs to another dish.", ErrorType.Conflict);
+
     public static Error InvalidName { get; } = new("Image.InvalidName",
         "The provided name is invalid.", ErrorType.Validation);
 

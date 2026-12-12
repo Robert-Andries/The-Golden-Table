@@ -31,7 +31,7 @@ public sealed class CreateOrder(IntegrationTestWebAppFactory factory) : BaseInte
         dbOrder.Status.Should().Be(OrderStatus.Placed);
         dbOrder.CancelRequested.Should().BeFalse();
         dbOrder.Address.Should().Be(address);
-        dbOrder.Items.Should().BeEquivalentTo([new DishItem(dish.Id, null, 2)]);
+        dbOrder.Items.Should().BeEquivalentTo([new DishItem(dish.Id, null, 2, dish.Name.Value, 12.5m)]);
         dbOrder.TotalPrice.Should().Be(Money.Create(25m, "EUR").Value);
         dbOrder.CreatedOnUtc.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromSeconds(10));
     }

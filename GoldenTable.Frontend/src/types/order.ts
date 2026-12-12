@@ -2,6 +2,8 @@ import type { OrderStatus } from "./orderStatus";
 
 export type OrderItem = {
   dishId: string;
+  dishName?: string | null;
+  unitPrice?: number | null;
   sizeName: string | null;
   quantity: number;
 };

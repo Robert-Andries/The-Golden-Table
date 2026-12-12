@@ -39,7 +39,7 @@ public sealed record NutritionalValues
     /// <summary>
     ///     Factory method used to create an NutritionalValues object
     /// </summary>
-    /// <returns>Result indicating success, the error that occured and the newly created object</returns>
+    /// <returns>Result indicating success, the error that occurred and the newly created object</returns>
     public static Result<NutritionalValues> Create(
         float kcal,
         float gramsOfFat,

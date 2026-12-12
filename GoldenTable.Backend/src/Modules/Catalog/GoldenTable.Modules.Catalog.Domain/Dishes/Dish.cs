@@ -73,7 +73,7 @@ public sealed class Dish : Entity
     /// <param name="images">The images of the dish, none when omitted</param>
     /// <param name="idempotencyKey">The client's key for the attempt, see <see cref="IdempotencyKey" /></param>
     /// <param name="requestHash">Fingerprint of the request, see <see cref="RequestHash" /></param>
-    /// <returns>Result indicating success, the error that occured and the newly created object</returns>
+    /// <returns>Result indicating success, the error that occurred and the newly created object</returns>
     public static Result<Dish> Create(DishDetails details, DateTime nowUtc, IReadOnlyList<Image>? images = null,
         Guid? idempotencyKey = null, string? requestHash = null)
     {
@@ -129,7 +129,7 @@ public sealed class Dish : Entity
     /// </summary>
     /// <param name="name">The new name</param>
     /// <param name="nowUtc">When the update occurs</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result Rename(Name name, DateTime nowUtc)
     {
         if (Name == name)
@@ -152,8 +152,8 @@ public sealed class Dish : Entity
     ///     Method used to update the Description property
     /// </summary>
     /// <param name="description">The new description</param>
-    /// <param name="nowUtc">When update occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When update occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateDescription(Description description, DateTime nowUtc)
     {
         if (Description == description)
@@ -171,8 +171,8 @@ public sealed class Dish : Entity
     ///     Method used to update the BasePrice property
     /// </summary>
     /// <param name="newPrice">The new price</param>
-    /// <param name="nowUtc">When update occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When update occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateBasePrice(Money newPrice, DateTime nowUtc)
     {
         if (BasePrice == newPrice)
@@ -184,42 +184,11 @@ public sealed class Dish : Entity
     }
 
     /// <summary>
-    ///     Method to add a size to the dish
-    /// </summary>
-    /// <param name="size">Size to add</param>
-    /// <param name="nowUtc">When add operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
-    public Result AddSize(DishSize size, DateTime nowUtc)
-    {
-        return UpdateSizes([.. _sizes, size], nowUtc);
-    }
-
-    /// <summary>
-    ///     Remove a size by its name
-    /// </summary>
-    /// <param name="sizeName">The name of the size you want to remove</param>
-    /// <param name="nowUtc">When remove operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
-    public Result RemoveSize(string sizeName, DateTime nowUtc)
-    {
-        if (Sizes.All(d => d.Name != sizeName))
-        {
-            return DishErrors.SizeDoesNotExist;
-        }
-
-        DishSize size = Sizes.First(d => d.Name == sizeName);
-        _sizes.Remove(size);
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedSizesDomainEvent(Id, _sizes.ToList()));
-        return Result.Success();
-    }
-
-    /// <summary>
     ///     Assigns the provided sizes to the dish, removing the previous sizes
     /// </summary>
     /// <param name="sizes">The sizes to assign</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured</returns>
+    /// <param name="nowUtc">When the operation occurred</param>
+    /// <returns>Result indicating success and the error that occurred</returns>
     public Result UpdateSizes(IReadOnlyList<DishSize> sizes, DateTime nowUtc)
     {
         return UpdatePricing(BasePrice, sizes, nowUtc);
@@ -289,8 +258,8 @@ public sealed class Dish : Entity
     ///     Updates the nutritional information of the dish
     /// </summary>
     /// <param name="nutritionalInformation">The new nutritional information</param>
-    /// <param name="nowUtc">When the update occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When the update occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateNutritionalInformation(NutritionalValues nutritionalInformation, DateTime nowUtc)
     {
         if (NutritionalInformation == nutritionalInformation)
@@ -305,49 +274,11 @@ public sealed class Dish : Entity
     }
 
     /// <summary>
-    ///     Adds an image to the dish
-    /// </summary>
-    /// <param name="image">The image to add</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
-    public Result AddImage(Image image, DateTime nowUtc)
-    {
-        if (Images.Any(i => i.Id == image.Id))
-        {
-            return DishErrors.ImageAlreadyPresent;
-        }
-
-        _images.Add(image);
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedImagesDomainEvent(Id, _images.Select(i => i.Id).ToList()));
-        return Result.Success();
-    }
-
-    /// <summary>
-    ///     Removes an image to the dish by its id
-    /// </summary>
-    /// <param name="imageId">The id of the image to remove</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
-    public Result RemoveImage(Guid imageId, DateTime nowUtc)
-    {
-        if (Images.All(i => i.Id != imageId))
-        {
-            return DishErrors.ImageNotPresent;
-        }
-
-        _images.Remove(Images.First(i => i.Id == imageId));
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedImagesDomainEvent(Id, _images.Select(i => i.Id).ToList()));
-        return Result.Success();
-    }
-
-    /// <summary>
     ///     Updates the images of the dish. The old images are removed
     /// </summary>
     /// <param name="images">The new images</param>
-    /// <param name="nowUtc">When the update occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When the update occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateImages(IReadOnlyList<Image> images, DateTime nowUtc)
     {
         if (images.Any(i => string.IsNullOrEmpty(i.Uri.AbsoluteUri) || string.IsNullOrEmpty(i.Name.Value)))
@@ -376,8 +307,8 @@ public sealed class Dish : Entity
     ///     Updates the dish category
     /// </summary>
     /// <param name="category">The new category</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When the operation occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateDishCategory(DishCategory category, DateTime nowUtc)
     {
         if (Category == category)
@@ -392,70 +323,11 @@ public sealed class Dish : Entity
     }
 
     /// <summary>
-    ///     Adds tags to the tag list
-    /// </summary>
-    /// <param name="tags">Tags to add</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
-    public Result AddTags(List<DishTag> tags, DateTime nowUtc)
-    {
-        if (tags.Count == 0)
-        {
-            return DishErrors.InvalidTags;
-        }
-
-        var uniqueTags = tags.Where(t => Tags.All(dt => dt.Id != t.Id)).ToList();
-        if (uniqueTags.Count == 0)
-        {
-            return DishErrors.TagsAlreadyPresent;
-        }
-
-        foreach (DishTag uniqueTag in uniqueTags)
-        {
-            _tags.Add(uniqueTag);
-        }
-
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedTagsDomainEvent(Id, _tags.Select(t => t.Id).ToList()));
-        return Result.Success();
-    }
-
-    /// <summary>
-    ///     Removes tags to the tag list
-    /// </summary>
-    /// <param name="tags">Tags to remove</param>
-    /// <param name="nowUtc">When the operation occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
-    public Result RemoveTags(List<DishTag> tags, DateTime nowUtc)
-    {
-        if (tags.Count == 0)
-        {
-            return DishErrors.InvalidTags;
-        }
-
-        var tagIds = tags.Select(t => t.Id).ToHashSet();
-        var usefulTags = Tags.Where(t => tagIds.Contains(t.Id)).ToList();
-        if (usefulTags.Count == 0)
-        {
-            return Result.Success();
-        }
-
-        foreach (DishTag uniqueTag in usefulTags)
-        {
-            _tags.Remove(uniqueTag);
-        }
-
-        ModifiedOnUtc = nowUtc;
-        Raise(new DishUpdatedTagsDomainEvent(Id, _tags.Select(t => t.Id).ToList()));
-        return Result.Success();
-    }
-
-    /// <summary>
     ///     Updates the tags of the dish. The old ones are removed
     /// </summary>
     /// <param name="tags">The new tags</param>
-    /// <param name="nowUtc">When the update occured</param>
-    /// <returns>Result indicating success and the error that occured </returns>
+    /// <param name="nowUtc">When the update occurred</param>
+    /// <returns>Result indicating success and the error that occurred </returns>
     public Result UpdateTags(IReadOnlyList<DishTag> tags, DateTime nowUtc)
     {
         if (tags.DistinctBy(t => t.Id).Count() != tags.Count)

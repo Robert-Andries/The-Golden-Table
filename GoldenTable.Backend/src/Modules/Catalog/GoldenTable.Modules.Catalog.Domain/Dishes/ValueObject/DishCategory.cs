@@ -3,7 +3,7 @@
 namespace GoldenTable.Modules.Catalog.Domain.Dishes.ValueObject;
 
 /// <summary>
-///     Value object holding the data necesarry for a dish category
+///     Value object holding the data necessary for a dish category
 /// </summary>
 public record DishCategory
 {
@@ -20,7 +20,7 @@ public record DishCategory
     ///     Factory method used to create a DishCategory object
     /// </summary>
     /// <param name="name">The category name</param>
-    /// <returns>Result indicating success, the error that occured and the newly created object</returns>
+    /// <returns>Result indicating success, the error that occurred and the newly created object</returns>
     public static Result<DishCategory> Create(string name)
     {
         if (string.IsNullOrEmpty(name))

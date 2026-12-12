@@ -142,6 +142,7 @@ namespace GoldenTable.Modules.Catalog.Infrastructure.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("DishId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Name")

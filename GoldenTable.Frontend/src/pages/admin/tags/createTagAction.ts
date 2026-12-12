@@ -33,7 +33,7 @@ export default async function createTagAction(_prevState: unknown, formData : Fo
       errors.push(ex.message);
     }
     else {
-      errors.push(`An unknown error occured ${ex}`);
+      errors.push(`An unknown error occurred ${ex}`);
     }
   }
 

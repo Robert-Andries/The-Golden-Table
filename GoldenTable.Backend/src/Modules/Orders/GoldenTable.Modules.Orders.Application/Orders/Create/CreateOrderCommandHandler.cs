@@ -2,12 +2,10 @@
 using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Application.Messaging;
 using GoldenTable.Common.Domain;
-using GoldenTable.Common.Domain.Money;
 using GoldenTable.Modules.Orders.Application.Abstractions.Data;
 using GoldenTable.Modules.Orders.Domain.Dishes.Abstractions;
 using GoldenTable.Modules.Orders.Domain.Orders;
 using GoldenTable.Modules.Orders.Domain.Orders.Abstractions;
-using GoldenTable.Modules.Orders.Domain.Orders.ValueObjects;
 
 namespace GoldenTable.Modules.Orders.Application.Orders.Create;
 
@@ -42,20 +40,16 @@ internal sealed class CreateOrderCommandHandler(
             return Result.Failure<Order>(OrderErrors.InvalidItems);
         }
 
-        Result<Money> priceResult = await OrderPricing.CalculateTotalAsync(
+        Result<OrderPricing.PricedOrder> pricing = await OrderPricing.CalculateAsync(
             request.Items, dishCacheService, dishRepository, cancellationToken);
-        if (priceResult.IsFailure)
+        if (pricing.IsFailure)
         {
-            return Result.Failure<Order>(priceResult.Error);
+            return Result.Failure<Order>(pricing.Error);
         }
 
-        var items = request.Items
-            .Select(item => new DishItem(item.id, item.itemSizeName, item.quantity))
-            .ToList();
-
         Result<Order> orderResult = Order.Create(request.CustomerId,
-            priceResult.Value,
-            items,
+            pricing.Value.Total,
+            pricing.Value.Items,
             request.Address,
             dateTimeProvider.UtcNow,
             request.IdempotencyKey,

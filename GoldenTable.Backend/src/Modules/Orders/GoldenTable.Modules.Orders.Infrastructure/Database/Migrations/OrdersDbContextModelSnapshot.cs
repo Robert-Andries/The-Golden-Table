@@ -292,9 +292,13 @@ namespace GoldenTable.Modules.Orders.Infrastructure.Database.Migrations
 
                             b1.Property<Guid>("DishId");
 
+                            b1.Property<string>("DishName");
+
                             b1.Property<int>("Quantity");
 
                             b1.Property<string>("SelectedSizeName");
+
+                            b1.Property<decimal?>("UnitPrice");
 
                             b1.HasKey("OrderId", "__synthesizedOrdinal");
 

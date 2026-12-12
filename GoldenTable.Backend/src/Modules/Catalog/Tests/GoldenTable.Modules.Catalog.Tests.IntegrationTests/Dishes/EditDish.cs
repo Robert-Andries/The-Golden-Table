@@ -1,6 +1,9 @@
 ﻿using FluentAssertions;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Domain.Money;
+using GoldenTable.Modules.Catalog.Application.Images.EditImage;
+using GoldenTable.Modules.Catalog.Application.Images.GetImageById;
+using GoldenTable.Modules.Catalog.Domain.Common.Image;
 using GoldenTable.Modules.Catalog.Domain.Dishes;
 using GoldenTable.Modules.Catalog.Domain.Dishes.ValueObject;
 using GoldenTable.Modules.Catalog.Tests.IntegrationTests.Abstractions;
@@ -12,6 +15,69 @@ public sealed class EditDish : DishesBaseTest
 {
     public EditDish(IntegrationTestWebAppFactory factory) : base(factory)
     {
+    }
+
+    [Fact]
+    public async Task Should_RefreshCachedImage_WhenAssignedAndReleased()
+    {
+        await ClearDatabaseAsync();
+        Image image = ImageBuilder.Build();
+        await PutImageInDb(image);
+        Dish dish = DishBuilder.Build();
+        await PutDishInDb(dish);
+        var query = new GetImageByIdQuery(image.Id);
+        (await Sender.Send(query)).Value.DishId.Should().BeNull();
+
+        (await Sender.Send(CreateEditDishCommand(dish) with { ImageIds = [image.Id] })).IsSuccess.Should().BeTrue();
+        context.ChangeTracker.Clear();
+        (await Sender.Send(query)).Value.DishId.Should().Be(dish.Id);
+
+        (await Sender.Send(CreateEditDishCommand(dish) with { ImageIds = [] })).IsSuccess.Should().BeTrue();
+        context.ChangeTracker.Clear();
+        (await Sender.Send(query)).Value.DishId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Should_KeepRecentlyEditedImage_WhenAddingAnother()
+    {
+        await ClearDatabaseAsync();
+        Image first = ImageBuilder.WithName(new Name("First")).Build();
+        Image second = ImageBuilder.WithName(new Name("Second")).Build();
+        Dish dish = DishBuilder.Build();
+        dish.UpdateImages([first], DateTime.UtcNow).IsSuccess.Should().BeTrue();
+        await PutDishInDb(dish);
+        await PutImageInDb(second);
+        Result edited = await Sender.Send(new EditImageCommand(
+            first.Id, "Updated", "Changed", new Uri("https://example.com/new.png")));
+        edited.IsSuccess.Should().BeTrue();
+        context.ChangeTracker.Clear();
+
+        Result result = await Sender.Send(CreateEditDishCommand(dish) with { ImageIds = [first.Id, second.Id] });
+
+        result.IsSuccess.Should().BeTrue();
+        (await GetDishFromDb(dish.Id)).Images.Select(i => i.Id).Should().BeEquivalentTo([first.Id, second.Id]);
+    }
+
+    [Fact]
+    public async Task Should_RejectImageOwnedByAnotherDish_OnCreateAndEdit()
+    {
+        await ClearDatabaseAsync();
+        Image image = ImageBuilder.Build();
+        Dish owner = DishBuilder.WithName(new Name("Owner")).Build();
+        owner.UpdateImages([image], DateTime.UtcNow).IsSuccess.Should().BeTrue();
+        await PutDishInDb(owner);
+        Dish other = DishBuilder.WithName(new Name("Other")).Build();
+        await PutDishInDb(other);
+        Dish candidate = DishBuilder.WithName(new Name("Candidate")).Build();
+        await PutTagsInDb(candidate.Tags);
+        context.ChangeTracker.Clear();
+
+        Result<Guid> create = await Sender.Send(ToCreateDishCommand(candidate) with { ImageIds = [image.Id] });
+        Result edit = await Sender.Send(CreateEditDishCommand(other) with { ImageIds = [image.Id] });
+
+        create.Error.Should().Be(ImageErrors.AlreadyAssigned);
+        edit.Error.Should().Be(ImageErrors.AlreadyAssigned);
+        (await GetImageFromDb(image.Id)).DishId.Should().Be(owner.Id);
     }
 
     [Fact]

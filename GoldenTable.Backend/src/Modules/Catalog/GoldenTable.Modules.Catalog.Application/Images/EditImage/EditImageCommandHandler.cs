@@ -4,6 +4,7 @@ using GoldenTable.Common.Domain;
 using GoldenTable.Modules.Catalog.Application.Abstractions.Data;
 using GoldenTable.Modules.Catalog.Domain.Common.Image;
 using GoldenTable.Modules.Catalog.Domain.Common.Image.Abstractions;
+using GoldenTable.Modules.Catalog.Domain.Dishes.Abstractions;
 using Microsoft.Extensions.Logging;
 
 namespace GoldenTable.Modules.Catalog.Application.Images.EditImage;
@@ -12,6 +13,7 @@ internal sealed class EditImageCommandHandler(
     IImageRepository imageRepository,
     IUnitOfWork unitOfWork,
     IImageCacheService imageCacheService,
+    IDishCacheService dishCacheService,
     IDateTimeProvider dateTimeProvider,
     ILogger<EditImageCommandHandler> logger)
     : ICommandHandler<EditImageCommand>
@@ -20,8 +22,7 @@ internal sealed class EditImageCommandHandler(
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        Image? image = await imageCacheService.GetAsync(request.ImageId, cancellationToken) ??
-                       await imageRepository.GetAsync(request.ImageId, cancellationToken);
+        Image? image = await imageRepository.GetAsync(request.ImageId, cancellationToken);
         if (image is null)
         {
             ImagesLogs.ImageNotFound(logger, request.ImageId);
@@ -46,15 +47,19 @@ internal sealed class EditImageCommandHandler(
         }
 
         Result uriResult = image.UpdateUri(request.Uri, now);
-        if (descriptionResult.IsFailure)
+        if (uriResult.IsFailure)
         {
             ImagesLogs.EditImageError(logger, request.ImageId, uriResult.Error);
-            return Result.Failure(descriptionResult.Error);
+            return Result.Failure(uriResult.Error);
         }
 
-        await imageRepository.UpdateAsync(image, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await imageCacheService.UpdateAsync(image, cancellationToken);
+
+        if (image.DishId is { } dishId)
+        {
+            await dishCacheService.RemoveAsync(dishId, cancellationToken);
+        }
 
         return Result.Success();
     }

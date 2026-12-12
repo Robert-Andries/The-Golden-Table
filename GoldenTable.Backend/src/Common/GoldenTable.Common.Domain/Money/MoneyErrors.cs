@@ -9,7 +9,7 @@ public static class MoneyErrors
         new("Money.InvalidCurrency", "The provided currency is invalid.", ErrorType.Validation);
 
     public static Error CurrencyDiffer { get; } =
-        new("Money.CurrencyDiffer", "The provided currency is different then the other currency.",
+        new("Money.CurrencyDiffer", "The provided currency is different from the other currency.",
             ErrorType.Validation);
 
     public static Error NotEnoughMoneyToSubtract { get; } =

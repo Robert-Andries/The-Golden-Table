@@ -41,6 +41,14 @@ describe("ImageModal", () => {
     expect(extractedImages).toHaveBeenCalledWith([]);
   });
 
+  it("shows the current dish's images and hides images belonging to other dishes", async () => {
+    mockApi({ "GET /images/get-all": { body: [{ ...pizza, dishId: "a" }, { ...pasta, dishId: "b" }] } });
+    renderWithProviders(<ImageModal isOpen dishId="a" onClose={vi.fn()} extractedImages={vi.fn()} />);
+
+    expect(await screen.findByRole("checkbox", { name: "Pizza" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Pasta" })).not.toBeInTheDocument();
+  });
+
   it("says when there are no images", async () => {
     mockApi({ "GET /images/get-all": { body: [] } });
     renderWithProviders(<ImageModal isOpen onClose={vi.fn()} extractedImages={vi.fn()} />);

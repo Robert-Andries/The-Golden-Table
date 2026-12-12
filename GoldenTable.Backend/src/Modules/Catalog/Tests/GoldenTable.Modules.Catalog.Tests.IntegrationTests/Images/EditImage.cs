@@ -13,6 +13,21 @@ public sealed class EditImage : ImageBaseTest
     }
 
     [Fact]
+    public async Task Should_RejectInvalidUri_WithoutSavingOtherChanges()
+    {
+        await ClearDatabaseAsync();
+        Image image = ImageBuilder.Build();
+        await PutImageInDb(image);
+        Name original = image.Name;
+
+        Result result = await Sender.Send(new EditImageCommand(
+            image.Id, "Changed", "Changed", new Uri("https://example.com/invalid path")));
+
+        result.Error.Should().Be(ImageErrors.InvalidUri);
+        (await GetImageFromDb(image.Id)).Name.Should().Be(original);
+    }
+
+    [Fact]
     public async Task Should_EditImage_Successfully()
     {
         // Arrange

@@ -21,6 +21,14 @@ describe("OrderSummary", () => {
     expect(screen.getByText("Total charged").closest("tr")).toHaveTextContent("60.00 RON");
   });
 
+  it("keeps the original name and price after catalog deletion", () => {
+    const order = makeOrder({
+      items: [{ dishId: "gone", dishName: "Soup", unitPrice: 12, sizeName: null, quantity: 2 }],
+    });
+    render(<OrderSummary order={order} dishes={[]} />);
+    expect(screen.getByText("Soup").closest("tr")).toHaveTextContent("24.00 RON");
+  });
+
   it("marks a dish that no longer exists", () => {
     render(<OrderSummary order={makeOrder()} dishes={[]} />);
 

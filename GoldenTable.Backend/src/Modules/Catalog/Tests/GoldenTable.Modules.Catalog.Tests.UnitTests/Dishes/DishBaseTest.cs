@@ -41,17 +41,8 @@ public abstract class DishBaseTest : BaseTest
                     nutritionalValues,
                     category,
                     tags),
-                sometimeUtc)
+                sometimeUtc, images)
                 .Value;
-
-            foreach (Image image in images)
-            {
-                Result result = dish.AddImage(image, sometimeUtc);
-                if (result.IsFailure)
-                {
-                    throw new Exception(result.Error.ToString());
-                }
-            }
 
             dish.ClearDomainEvents();
 

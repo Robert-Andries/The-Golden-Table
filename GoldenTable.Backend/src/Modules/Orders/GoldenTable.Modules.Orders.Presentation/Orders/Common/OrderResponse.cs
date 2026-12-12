@@ -28,7 +28,7 @@ internal sealed record OrderResponse(
             order.CancelRequested,
             order.TotalPrice.Amount,
             order.TotalPrice.Currency.Code,
-            order.Items.Select(i => new OrderItemResponse(i.DishId, i.SelectedSizeName, i.Quantity)).ToList(),
+            order.Items.Select(i => new OrderItemResponse(i.DishId, i.SelectedSizeName, i.Quantity, i.DishName, i.UnitPrice)).ToList(),
             new AddressResponse(order.Address.County, order.Address.City, order.Address.Street,
                 order.Address.StreetNumber, order.Address.ZipCode),
             order.CreatedOnUtc,
@@ -42,6 +42,7 @@ internal sealed record OrderResponse(
     }
 }
 
-internal sealed record OrderItemResponse(Guid DishId, string? SizeName, int Quantity);
+internal sealed record OrderItemResponse(Guid DishId, string? SizeName, int Quantity,
+    string? DishName, decimal? UnitPrice);
 
 internal sealed record AddressResponse(string County, string City, string Street, string StreetNumber, string ZipCode);

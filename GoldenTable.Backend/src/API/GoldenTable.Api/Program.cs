@@ -34,7 +34,6 @@ builder.Services.AddOrdersModule(builder.Configuration);
 
 builder.Services.AddInfrastructure(
     [CatalogModule.ConfigureConsumers, OrdersModule.ConfigureConsumers],
-    databaseConnectionString,
     cacheConnectionString);
 
 builder.Services.AddHealthChecks()

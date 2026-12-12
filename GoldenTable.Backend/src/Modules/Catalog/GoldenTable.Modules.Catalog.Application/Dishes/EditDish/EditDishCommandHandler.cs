@@ -59,12 +59,14 @@ internal sealed class EditDishCommandHandler(
             return tagsResult;
         }
 
-        Result<List<Image>> imagesResult = await GetImagesAsync(request.ImageIds, cancellationToken);
+        Result<List<Image>> imagesResult = await GetImagesAsync(dish.Id, request.ImageIds, cancellationToken);
         if (imagesResult.IsFailure)
         {
             return imagesResult;
         }
 
+        var changedImageIds = dish.Images.Select(i => i.Id).ToHashSet();
+        changedImageIds.SymmetricExceptWith(request.ImageIds);
         Result imageResult = dish.UpdateImages(imagesResult.Value, now);
         if (imageResult.IsFailure)
         {
@@ -73,6 +75,10 @@ internal sealed class EditDishCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await dishCacheService.UpdateAsync(dish, cancellationToken);
+        foreach (Guid imageId in changedImageIds)
+        {
+            await imageCacheService.DeleteAsync(imageId, cancellationToken);
+        }
 
         return Result.Success();
     }
@@ -145,16 +151,20 @@ internal sealed class EditDishCommandHandler(
         return result.IsFailure && result.Error == unchanged ? Result.Success() : result;
     }
 
-    private async Task<Result<List<Image>>> GetImagesAsync(List<Guid> imageIds, CancellationToken cancellationToken)
+    private async Task<Result<List<Image>>> GetImagesAsync(Guid dishId, List<Guid> imageIds, CancellationToken cancellationToken)
     {
         List<Image> images = [];
         foreach (Guid id in imageIds)
         {
-            Image? image = await imageCacheService.GetAsync(id, cancellationToken) ??
-                           await imageRepository.GetAsync(id, cancellationToken);
+            Image? image = await imageRepository.GetAsync(id, cancellationToken);
             if (image is null)
             {
                 return Result.Failure<List<Image>>(ImageErrors.NotFound);
+            }
+
+            if (image.DishId is { } owner && owner != dishId)
+            {
+                return Result.Failure<List<Image>>(ImageErrors.AlreadyAssigned);
             }
 
             images.Add(image);

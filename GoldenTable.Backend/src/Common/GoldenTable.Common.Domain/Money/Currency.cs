@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace GoldenTable.Common.Domain.Money;
 
 /// <summary>
-///     Record used to storing data related to money's currency
+///     Record used to store data related to money's currency
 /// </summary>
 public record Currency
 {

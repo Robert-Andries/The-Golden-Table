@@ -22,7 +22,10 @@ export const allOrderStatuses: OrderStatus[] = [
   OrderStatus.Cancelled,
 ];
 
-/** A sent, cancelled or rejected order can no longer be changed by the customer. */
+export function canEditOrder(status: OrderStatus): boolean {
+  return status === OrderStatus.Placed || status === OrderStatus.Confirmed;
+}
+
 export function isOrderFinished(status: OrderStatus): boolean {
   return (
     status === OrderStatus.Sent ||
@@ -82,7 +85,7 @@ export function estimateTotal(items: OrderItem[], dishes: Dish[]): EstimatedTota
 
 export function describeItem(item: OrderItem, dishes: Dish[]): string {
   const itemDish = dishes.find((d) => d.id === item.dishId);
-  const name = itemDish?.name ?? "Unknown dish";
+  const name = item.dishName ?? itemDish?.name ?? "Unknown dish";
   return item.sizeName ? `${name} (${item.sizeName})` : name;
 }
 

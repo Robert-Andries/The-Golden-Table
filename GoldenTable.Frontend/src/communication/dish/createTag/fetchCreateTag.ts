@@ -20,6 +20,6 @@ export default async function fetchCreateTag(name: string): Promise<void> {
   });
 
   if (!response.ok) {
-    throw await FetchError.createAsync(`An error occured while trying to create a tag`, response);
+    throw await FetchError.createAsync(`An error occurred while trying to create a tag`, response);
   }
 }

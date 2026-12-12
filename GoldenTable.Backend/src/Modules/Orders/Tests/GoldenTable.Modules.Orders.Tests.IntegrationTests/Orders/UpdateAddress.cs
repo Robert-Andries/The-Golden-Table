@@ -12,8 +12,7 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
     [Theory]
     [InlineData(OrderStatus.Placed)]
     [InlineData(OrderStatus.Confirmed)]
-    [InlineData(OrderStatus.Preparing)]
-    public async Task Should_UpdateAddress_WhenOrderIsNotFinished(OrderStatus status)
+    public async Task Should_UpdateAddress_WhenOrderIsEditable(OrderStatus status)
     {
         // Arrange
         var customerId = Guid.NewGuid();
@@ -87,10 +86,11 @@ public sealed class UpdateAddress(IntegrationTestWebAppFactory factory) : BaseIn
     }
 
     [Theory]
+    [InlineData(OrderStatus.Preparing)]
     [InlineData(OrderStatus.Sent)]
     [InlineData(OrderStatus.Cancelled)]
     [InlineData(OrderStatus.Rejected)]
-    public async Task Should_ReturnError_WhenOrderIsFinished(OrderStatus status)
+    public async Task Should_ReturnError_WhenOrderIsLocked(OrderStatus status)
     {
         // Arrange
         var customerId = Guid.NewGuid();

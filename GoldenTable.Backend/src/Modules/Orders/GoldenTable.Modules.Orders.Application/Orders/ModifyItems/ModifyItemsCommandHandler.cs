@@ -2,12 +2,10 @@
 using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Application.Messaging;
 using GoldenTable.Common.Domain;
-using GoldenTable.Common.Domain.Money;
 using GoldenTable.Modules.Orders.Application.Abstractions.Data;
 using GoldenTable.Modules.Orders.Domain.Dishes.Abstractions;
 using GoldenTable.Modules.Orders.Domain.Orders;
 using GoldenTable.Modules.Orders.Domain.Orders.Abstractions;
-using GoldenTable.Modules.Orders.Domain.Orders.ValueObjects;
 
 namespace GoldenTable.Modules.Orders.Application.Orders.ModifyItems;
 
@@ -43,18 +41,14 @@ internal sealed class ModifyItemsCommandHandler (
             return Result.Failure(OrderErrors.ConcurrencyConflict);
         }
         
-        Result<Money> totalPriceResult = await OrderPricing.CalculateTotalAsync(
+        Result<OrderPricing.PricedOrder> pricing = await OrderPricing.CalculateAsync(
             request.Items, dishCacheService, dishRepository, cancellationToken);
-        if (totalPriceResult.IsFailure)
+        if (pricing.IsFailure)
         {
-            return Result.Failure(totalPriceResult.Error);
+            return Result.Failure(pricing.Error);
         }
 
-        var items = request.Items
-            .Select(item => new DishItem(item.id, item.itemSizeName, item.quantity))
-            .ToList();
-
-        Result modifyItemsResult = order.ModifyItems(items, totalPriceResult.Value, dateTimeProvider.UtcNow);
+        Result modifyItemsResult = order.ModifyItems(pricing.Value.Items, pricing.Value.Total, dateTimeProvider.UtcNow);
         if (modifyItemsResult.IsFailure)
         {
             return Result.Failure(modifyItemsResult.Error);
