@@ -54,7 +54,7 @@ public sealed class ChangeStatus : OrderBaseTest
         }
     }
 
-    public static TheoryData<OrderStatus> AllStatuses => [.. Enum.GetValues<OrderStatus>()];
+    public static TheoryData<OrderStatus> AllStatuses => new(Enum.GetValues<OrderStatus>());
 
     [Theory]
     [MemberData(nameof(AllowedTransitions))]

@@ -3,11 +3,13 @@ using GoldenTable.Common.Application.Exceptions;
 using GoldenTable.Common.Domain;
 using GoldenTable.Common.Domain.Money;
 using GoldenTable.Modules.Orders.Application.Orders.ChangeStatus;
+using GoldenTable.Modules.Orders.Application.Orders.GetOrderById;
 using GoldenTable.Modules.Orders.Application.Orders.ModifyItems;
 using GoldenTable.Modules.Orders.Application.Orders.RequestCancel;
 using GoldenTable.Modules.Orders.Application.Orders.UpdateAddress;
 using GoldenTable.Modules.Orders.Domain.Dishes;
 using GoldenTable.Modules.Orders.Domain.Orders;
+using GoldenTable.Modules.Orders.Domain.Orders.Abstractions;
 using GoldenTable.Modules.Orders.Domain.Orders.ValueObjects;
 using GoldenTable.Modules.Orders.Infrastructure.Database;
 using GoldenTable.Modules.Orders.Tests.IntegrationTests.Abstractions;
@@ -156,6 +158,33 @@ public sealed class ConcurrentChanges(IntegrationTestWebAppFactory factory) : Ba
 
         // Assert
         result.Error.Should().Be(OrderErrors.NotFound);
+    }
+
+    [Fact]
+    public async Task Should_RefreshStaleCacheEntry_WhenAChangeIsRejectedAsStale()
+    {
+        // Arrange
+        var customerId = Guid.NewGuid();
+        Order order = await PutOrderInDbAsync(customerId);
+        await SendAsync(new ChangeStatusCommand(order.Id, OrderStatus.Confirmed, order.Version));
+        // A read that loaded the order before the change wrote its copy to the cache after it
+        await using (AsyncServiceScope scope = Factory.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IOrderCacheService>().UpdateAsync(order);
+        }
+
+        Result<Order> staleRead = await SendAsync(new GetOrderByIdQuery(order.Id, customerId));
+
+        // Act
+        Result rejected = await SendAsync(new RequestCancelCommand(customerId, order.Id, staleRead.Value.Version));
+        Result<Order> freshRead = await SendAsync(new GetOrderByIdQuery(order.Id, customerId));
+        Result retried = await SendAsync(new RequestCancelCommand(customerId, order.Id, freshRead.Value.Version));
+
+        // Assert
+        staleRead.Value.Version.Should().Be(order.Version);
+        rejected.Error.Should().Be(OrderErrors.ConcurrencyConflict);
+        freshRead.Value.Version.Should().Be(order.Version + 1);
+        retried.IsSuccess.Should().BeTrue();
     }
 
     [Fact]
