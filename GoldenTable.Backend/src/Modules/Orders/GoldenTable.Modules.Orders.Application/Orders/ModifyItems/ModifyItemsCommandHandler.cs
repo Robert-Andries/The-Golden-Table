@@ -38,6 +38,9 @@ internal sealed class ModifyItemsCommandHandler (
         // The client acted on the version it read; if the order changed since, its request is based on stale data
         if (order.Version != request.ExpectedVersion)
         {
+            // The client read a stale copy, possibly an outdated cache entry: refresh it from this database read so the
+            // client gets the current version on its next read instead of failing until the cache entry expires
+            await orderCacheService.UpdateAsync(order, cancellationToken);
             return Result.Failure(OrderErrors.ConcurrencyConflict);
         }
         
@@ -61,6 +64,8 @@ internal sealed class ModifyItemsCommandHandler (
         catch (ConcurrencyException)
         {
             // Someone else saved the order between loading it above and saving it here
+            // The order held here is not what was saved, so drop the entry and let the next read load it from the database
+            await orderCacheService.RemoveAsync(request.OrderId, cancellationToken);
             return Result.Failure(OrderErrors.ConcurrencyConflict);
         }
 
