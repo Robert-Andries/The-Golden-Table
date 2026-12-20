@@ -19,7 +19,7 @@ Customers browse the menu and place orders. Staff manage the dishes and move eac
 ## Features
 
 - **Menu:** dishes with prices, sizes, tags, images and nutritional information.
-- **Orders:** customers fill a cart, place an order and follow its status. Until the order is finished, they can change its items or address, or ask to cancel it.
+- **Orders:** customers fill a cart, place an order and follow its status. If the order status is *Placed* or *Confirmed*, they can change its items or address, or ask to cancel it.
 - **Staff dashboard:** staff manage dishes, tags and images, and update order statuses.
 - **Accounts:** sign-in and role-based permissions through Keycloak.
 
@@ -216,10 +216,10 @@ The menu starts empty, so add the first dishes from the dashboard.
 
 | Suite | Tests |
 |---|---|
-| Backend unit | 230 |
+| Backend unit | 215 |
 | Backend integration (real PostgreSQL and Redis) | 223 |
 | Backend architecture | 72 |
-| Frontend | 287 |
+| Frontend | 290 |
 
 Run the backend tests from the root of the repository. Docker must be running, because the integration tests start their own containers.
 
